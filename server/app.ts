@@ -30,13 +30,22 @@ export function createApp(deps: AppDeps = defaultDeps) {
   });
 
   app.post('/api/notes', async (context) => {
-    const body: unknown = await context.req.json().catch(() => null);
-    const rawText = typeof body === 'object' && body !== null && 'text' in body ? body.text : undefined;
-    const text = typeof rawText === 'string' ? rawText.trim() : '';
+    let body: unknown = null;
+    try {
+      body = await context.req.json();
+    } catch {
+      return context.json({ error: 'Send valid JSON with a "text" string.' }, 400);
+    }
+
+    let text = '';
+    if (typeof body === 'object' && body !== null && 'text' in body && typeof body.text === 'string') {
+      text = body.text.trim();
+    }
 
     if (!text) {
       return context.json({ error: 'Provide a non-empty "text" string.' }, 400);
     }
+
     if (text.length > MAX_NOTE_LENGTH) {
       return context.json({ error: `Note text must be ${MAX_NOTE_LENGTH} characters or fewer.` }, 400);
     }
@@ -51,6 +60,7 @@ export function createApp(deps: AppDeps = defaultDeps) {
     return context.json({ error: 'Not found' }, 404);
   });
 
+  // Log details on the server, but return a generic message so internals never leak to clients.
   app.onError((error, context) => {
     console.error('Unhandled server error:', error);
     return context.json({ error: 'Internal server error' }, 500);

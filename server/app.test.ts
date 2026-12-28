@@ -3,16 +3,23 @@ import { test } from 'node:test';
 import { createApp } from './app.ts';
 import type { NoteRecord } from './db.ts';
 
+// Uses an in-memory array instead of PostgreSQL so tests stay fast and isolated.
 function makeTestApp() {
   const saved: NoteRecord[] = [];
+
   const app = createApp({
     listNotes: async () => saved,
     addNote: async (text) => {
-      const note: NoteRecord = { id: saved.length + 1, text, createdAt: new Date('2026-12-28T06:40:00Z') };
+      const note: NoteRecord = {
+        id: saved.length + 1,
+        text,
+        createdAt: new Date('2026-12-28T06:40:00Z'),
+      };
       saved.unshift(note);
       return note;
     },
   });
+
   return { app, saved };
 }
 
@@ -82,8 +89,10 @@ test('unexpected errors return a generic JSON 500 without leaking details', asyn
     throw new Error('sensitive internal detail');
   });
 
+  // Silence expected error logging while verifying clients never receive internal error details.
   const originalError = console.error;
   console.error = () => {};
+
   try {
     const response = await app.request('/api/test-error');
 
