@@ -11,7 +11,7 @@ Open-source, web-based document editor and workspace: Notion-style blocks and wo
 - **Stage:** Phase 0 — frontend baseline complete through Parts 1–3 (44/68 items in [docs/engineering/frontend.md](docs/engineering/frontend.md)); 24 items remain (Parts 4–6).
 - **Persistence today:** Frontend is browser-only (IndexedDB + `localStorage` for small UI preferences). Backend in `server/` has Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up with the starter `notes` smoke-test table (`GET`/`POST /api/notes` on port `5281`). No auth, sync, or live sharing yet.
 - **Repository:** Git is initialized on `main`, tracking `origin` (`SoujanyaDasRoy/Zuno-Docs`) with latest push `2053c27`. The folder sits under a `OneDrive` path, though the owner confirmed OneDrive is not syncing; do not enable sync for this folder without moving the repo first.
-- **Next step:** Verify the `notes` smoke-test endpoints end to end, then build the **offline merge prototype** (`Yjs` vs. `Automerge`) and **storage-scope prototype** (shared-only key) from [docs/engineering/backend.md](docs/engineering/backend.md) §7 before real `0.1` tables (`User`, `Session`). Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
+- **Next step:** After merging `docs/offline-first-architecture`, run **POC 0 (`poc/dependency-audit`)** and **POC 1 (`poc/automerge-editor`)** on an isolated branch to test `@automerge/prosemirror@0.3.0` + Automerge 3.6 / Repo 3 / Subduction against Zuno's real Tiptap 3 schema before adopting Automerge or writing real `0.1` tables (`User`, `Session`). Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
 
 ### Documentation map (read before acting)
 
@@ -23,7 +23,8 @@ Open-source, web-based document editor and workspace: Notion-style blocks and wo
 | [docs/engineering/architecture.md](docs/engineering/architecture.md) | Before touching storage, sync, accounts, sharing, or module boundaries. Only **Decided** lines are approved. |
 | [docs/engineering/backend.md](docs/engineering/backend.md) | Before backend work (read §1–§8, then search by feature name). Currently a **proposal**, not approved. |
 | [docs/assets/backend.html](docs/assets/backend.html) | Interactive visual walkthrough of `docs/engineering/backend.md`. When changing backend plan text, update `docs/engineering/backend.md` first, then mirror it here. |
-| [docs/engineering/stack.md](docs/engineering/stack.md) | Before adding or selecting libraries. Approved stack decisions are at the top; §11 lists what the app currently uses. |
+| [docs/engineering/stack.md](docs/engineering/stack.md) | Before adding or selecting libraries. Approved stack decisions and compatibility matrix live there; §11 lists what the app currently uses. |
+| [docs/engineering/offline-first-handoff.md](docs/engineering/offline-first-handoff.md) | Full offline-first architecture handoff, reuse audit, and POC 0–6 gates (working proposal; nothing adopted before POCs pass). |
 | [docs/product/monetization.md](docs/product/monetization.md) | Only when discussing a paid edition. Proposal only — do not build paid features, license checks, or usage limits. |
 | [.claude/rules/front-end.md](.claude/rules/front-end.md) | Before editing anything under `src/` (module-specific editor, CSS, and safety rules live there — do not duplicate them here). |
 
@@ -183,7 +184,13 @@ Only conventions grounded in this repository are listed below. Backend/server/AP
 - `npm run dev:server`: Node 24 backend server (`--watch --env-file-if-exists=.env`) on port **`5281`** (`PORT` override in `.env`).
 - `npm run build`: type-checks `src/`, `server/`, and `vite.config.ts`, and emits the frontend bundle to `dist/` (gitignored).
 - `npm run preview`: serves `dist/` on port `5280`.
-- No deployment pipeline or server container exists yet. Keep `node_modules/`, `dist/`, `.env`, `*.db`, and local agent files out of Git (see `.gitignore`).
+- Local PostgreSQL runs via `compose.yaml` (`docker compose up -d`); a starter `Dockerfile` exists for `server/` (static frontend serving and multi-stage `prisma generate` still pending). No deployment pipeline exists yet. Keep `node_modules/`, `dist/`, `server/generated/`, `.env`, `*.db`, and local agent files out of Git (see `.gitignore`).
+
+### Git Workflow
+- Develop each feature, prototype, or fix on a short-lived branch (e.g. `feat/auth-sessions`, `fix/empty-note`, `chore/docs`) instead of working directly on `main`.
+- Make small, logical commits using clear prefixes (`feat:`, `fix:`, `chore:`, `docs:`, `test:`). Pushing a branch is safe anytime for backup or review.
+- Keep `main` working and green: merge branches into `main` via a Pull Request (even when working solo) only after `npm test` passes and affected behavior is verified.
+- Never commit `.env`, secrets, `server/generated/`, `node_modules/`, `dist/`, or `*.db`.
 
 ---
 

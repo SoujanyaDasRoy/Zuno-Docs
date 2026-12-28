@@ -25,6 +25,39 @@
   - *PostgreSQL + plain SQL (`pg`):* fewer dependencies and direct SQL control with no code-generation step; owner prefers Prisma for typed queries and migrations.
 - **Consequences:** Database access stays isolated inside `server/db`. Self-hosting docs will use Docker Compose. Prisma packages, schema, and migrations are added once PostgreSQL (or Docker) is installed locally. `Zod` (first validated route), auth, and CRDT/live rooms remain open.
 
+**Decided 2026-12-28 (`DEC-20261228-04`, `2026-12-28T18:53:28+05:30`):**
+- **Status:** Approved
+- **Decision:** Keep guest **view** and optional **comment** access (no cloud account required) via a **transient Subduction WebSocket relay** on Zuno's Hono server (RAM only, never authoritative/persistent storage). Plaintext passes through relay memory until future audited E2E encryption (e.g. Keyhive) is ready.
+- **Supersedes:** Earlier `Hocuspocus` candidate wording (no Hocuspocus or Yjs package was ever installed in code).
+
+### Offline-First Reuse & Compatibility Matrix (checked 2026-12-28)
+
+Details and POC gates: [offline-first-handoff.md](offline-first-handoff.md) and [architecture.md](architecture.md). **No CRDT/sync package below is installed yet** (except `prosemirror-changeset@2.5.0`, already pulled in by Tiptap).
+
+| Component | Version (npm) | License | Status | Verified Notes & Risks |
+|---|---|---|---|---|
+| Tiptap 3 (`@tiptap/*`) | `3.35.3` (installed) | MIT | **Approved** | Retain existing editor across 72 files in `src/editor/`. |
+| `node --test` (Node 24) | Built in | MIT | **Approved** | Retain existing 233-test suite; skip migrating to Vitest. |
+| `Hono` + `PostgreSQL` + `Prisma` | `5.0.6` / `17` / `7.10.1` | MIT / PG / Apache-2.0 | **Approved** | Front-desk metadata + future transient relay (`DEC-20261228-02/03/04`). |
+| `prosemirror-changeset` | `2.5.0` (installed; `2.5.1` latest) | MIT | **Proposed** | Already installed; reuse for diff spans & attribution metadata. |
+| `@automerge/automerge` | `3.6.0` | MIT | **Proposed** *(POC 0–1)* | Single CRDT engine candidate. Requires `vite-plugin-wasm` on Vite 8; also test loading under Node 24 `node --test`. |
+| `@automerge/automerge-repo` | `3.0.0` | MIT | **Proposed** *(POC 0–1)* | Only ~10 days old (2026-12-18). Do not combine with Yjs. |
+| `@automerge/automerge-repo-subduction` | `3.0.0` | MIT | **Experimental** *(POC 0–4)* | Pulls pre-release `@automerge/subduction: 0.29.0-automerge-repo-niceties.3`. Pin exact versions. |
+| `@automerge/automerge-repo-subduction-storage-indexeddb` | `3.0.0` | MIT | **Proposed** *(POC 0–1)* | Peer: `subduction@3.0.0`. **Avoid** legacy `@automerge/automerge-repo-storage-indexeddb@2.6.0-alpha.3` (Repo 2). |
+| `@automerge/automerge-repo-subduction-network-websocket` | `3.0.0` | MIT | **Proposed** *(POC 4+)* | Transient relay transport (`DEC-20261228-04`); also depends on pre-release `@automerge/subduction`. |
+| `@automerge/prosemirror` | `0.3.0` | MIT | **Experimental** *(POC 1 gate)* | Matches all installed ProseMirror versions (`model 1.26.0`, `state 1.4.4`, `transform 1.13.1`, `changeset 2.5.0`). **No Tiptap wrapper** — must pass Zuno's merged-cell tables & isolating `figure` captions. |
+| `vite-plugin-wasm` | `3.6.0` | MIT | **Proposed** *(POC 0)* | Officially supports Vite `^8`. |
+| `zod` | `4.6.7` | MIT | **Proposed** | Add with first validated API/schema boundary. |
+| `fast-check` / `@playwright/test` / `msw` | `5.0.1` / `1.66.1` / `3.0.13` | MIT / Apache-2.0 / MIT | **Proposed** *(POC 6)* | Property-based, multi-context offline, and API-mock testing. |
+| `@manuscripts/track-changes-plugin` | `2.4.0` | Apache-2.0 | **Experimental** *(POC 2 gate)* | **Collides with all 6 installed ProseMirror packages** (hard-pins `model 1.25.0`, `state 1.4.3`, `transform 1.10.4`, `view 1.41.0`, `commands 1.7.1`, `history 1.4.1`). Needs npm `overrides` + round-trip testing. |
+| `rxdb` (Drive / OneDrive replication) | `17.8.0` | Apache-2.0 | **Experimental** *(POC 4 only)* | Plugins are free Apache-2.0 core, **but** beta and single-account oriented. Must pass multi-account shared-folder test before use. |
+| `@automerge/automerge-repo-keyhive` | `0.0.0-alpha.53` (`next`: `0.9.0-alpha.3`) | Blank on `latest` / MIT on `next` | **Deferred** *(POC 5 only)* | Alpha, pre-red-team audit. Do not ship in production. |
+| `@pasblin/versioned-json` | `0.4.0` | MIT | **Deferred** | Optional migration helper (`zod@^3.20 \|\| ^4`); pre-1.0. |
+| `vitest` | `5.1.2` | MIT | **Deferred / Skip** | Redundant with existing `node --test` suite. |
+| Yjs + Hocuspocus | — | MIT | **Rejected (if Automerge passes)** | Never combine with Automerge. **No code existed in the repo.** |
+| Tiptap Track Changes | Paid/private | Commercial | **Rejected** | Closed-source add-on tied to Yjs collaboration stack. |
+| Cloud folder as Subduction `StorageAdapter` | — | — | **Rejected** | Drive/OneDrive/Dropbox lack atomic batches, consistent prefix reads, and CAS. Use `NetworkAdapter` mailbox instead. |
+
 **In use, not decided:** the front end also needed an editor, a build tool and fonts. Section 11 lists what it uses today and how hard each part would be to change.
 
 **Status of everything else:** on hold since 2026-12-24. Nothing else here is confirmed or ruled out, including Google Drive as the first storage service. The architecture is discussed first. Researched 2026-12-24. [backend.md](backend.md) suggests tools for the server in its section 9, which are on hold too; section 12 here has what I found while making it.

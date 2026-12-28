@@ -10,7 +10,29 @@
 
 **Decided 2026-12-25:** Zuno is one app, split into modules with rules about what each may use. The server that comes later is one program too. You asked me to choose; section 11 has the reasons.
 
-Everything else is open. [backend.md](backend.md) shows in pictures how all of it could work, feature by feature, and suggests an answer to each question in section 9. None of those answers is decided.
+**Decided 2026-12-28 (`DEC-20261228-04`, `2026-12-28T18:53:28+05:30`):**
+- **Status:** Approved *(clarifies guest sharing alongside offline-first sync)*
+- **Context:** Keeping guest access for people without a cloud storage account ([prd.md](../product/prd.md) §3.3) while adopting an offline-first, user-owned storage architecture ([offline-first-handoff.md](offline-first-handoff.md)).
+- **Decision:** Keep guest **view** and optional **comment** access (no cloud account required) via a **transient Subduction WebSocket relay** hosted on Zuno's own Hono server.
+- **Reasoning:** Preserves `prd.md` §3.3 without forcing guests onto Google Drive or OneDrive, and keeps self-hosting to a single server program.
+- **Consequences:** The relay holds shared document data in **RAM only** while active — it is never the authoritative document store or a persistent disk copy. Plaintext passes through relay memory until an audited end-to-end encryption layer (e.g. future Keyhive) is ready. Unshared documents never pass through the relay.
+
+## Offline-First Sync Direction (2026-12-28 — Proposed, Gated by POC 0–4)
+
+Detailed research lives in [offline-first-handoff.md](offline-first-handoff.md) and exact package compatibility in [stack.md](stack.md). **No CRDT code is installed yet** (`package-lock.json` contains zero `yjs`, `hocuspocus`, `automerge`, or `rxdb` packages; earlier Yjs/Hocuspocus mentions were markdown proposals only).
+
+- **Working direction (`Proposed`, gated):** Retain **Tiptap 3** (`src/editor/`), **Node `node --test`**, and **Hono + PostgreSQL + Prisma** (front-desk metadata only). Evaluate **Automerge 3.6 + Repo 3.0 + Subduction 3.0** as the single CRDT engine — **never combine Yjs and Automerge**.
+- **Storage vs. transport:** Use Subduction's IndexedDB adapter for local collaborative document persistence, *not* a cloud folder. Treat Google Drive / OneDrive / Dropbox as asynchronous **immutable-message transports** (`NetworkAdapter` mailbox or verified RxDB immutable envelope), never as transactional Subduction `StorageAdapter`s.
+- **Reuse vs. custom build:** Reuse existing CRDT, diff (`prosemirror-changeset` already installed at `2.5.0`), schema/validation (`Zod`), provider APIs, and test tooling (`fast-check`, Playwright, MSW). Zuno builds only: (1) versioned schema & Tiptap `SchemaAdapter`, (2) cloud mailbox transport bridge, (3) semantic conflict classifier & review bridge, (4) author-to-range attribution mapping, (5) permission/revocation UX, and (6) `fast-check` domain fault tests.
+- **`Doc` field classification (`Decision D`, from `src/library/types.ts` — `Proposed`):**
+  - *Collaborative Automerge doc:* `body`, `title`, `comments[]`, `about`, `facts[]`, `paper`, `heads`.
+  - *Shared library metadata (decide: library doc vs. DB):* `folder`, `parent`, `tags`, `template`, `from`, `binned`, `author`, `created`.
+  - *Personal / device-local (outside Automerge):* `opened`, `view`, `star`.
+  - *Derived / replaced:* `rev`, `edited`, `by`.
+  - *Separate binary/asset store (never inside CRDT text):* `pictures` blobs and asset `notes`.
+- **POC gates before adoption:** **POC 0** (`poc/dependency-audit`: lockfile, Vite 8 WASM, Node 24 WASM) → **POC 1** (`poc/automerge-editor`: real Tiptap 3 schema — merged-cell tables, isolating `figure` captions, `comment` marks, formulas, RTL) → **POC 2** (track-changes & attribution) → **POC 3** (offline branch conflict review) → **POC 4** (cloud transport, incl. multi-account shared folders) → **POC 5** (Keyhive alpha isolation) → **POC 6** (`fast-check` + Playwright fault tests).
+
+Everything else is open. [backend.md](backend.md) shows in pictures how all of it could work, feature by feature, and suggests an answer to each question in section 9. None of those answers is decided unless marked **Decided**.
 
 *Architecture* means the main parts of Zuno, what each one is responsible for, and how they work together. It says nothing about which programming tools to use; that question is on hold, apart from the front end ([stack.md](stack.md)).
 

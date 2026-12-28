@@ -316,7 +316,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 | Which tools do we build the server with? | The ones listed in [section 9](#9-suggested-tools). | **Partly decided 2026-12-28 (`DEC-20261228-01`, `DEC-20261228-02`, `DEC-20261228-03`):** core backend in **TypeScript + Node.js 24 + Hono 5** (foundation set up in `server/`); server database in **PostgreSQL + Prisma** *(supersedes the SQLite suggestion)*; optional future AI service (`1.1`) in **Python + FastAPI**. `Zod` is added with the first validated route; auth and CRDT remain open. |
 | [Sign in](#sign-in): Which sign-in comes first? | Google. It stays a separate question from storage, as the PRD asks. |  |
 | [Connect your storage](#connect-your-storage): Which storage comes first? | Google Drive. I expect most people to have it already, and this permission needs only Google's lightest review. |  |
-| [Two devices, one document](#two-devices-one-document): Which tool joins the changes? | Yjs, if it passes prototype 1. Otherwise Automerge. |  |
+| [Two devices, one document](#two-devices-one-document): Which tool joins the changes? | Yjs, if it passes prototype 1. Otherwise Automerge. | **Updated 2026-12-28 (`Proposed`):** evaluating **Automerge 3.6 + Repo 3.0 + Subduction 3.0** first via **POC 0–4** ([stack.md](stack.md)). Do not combine Yjs and Automerge. No Yjs code exists in the repo. |
 | [Folders, tags and titles](#folders-tags-and-titles): Where do folder names and titles live? | In your storage. The server can't leak names that it doesn't have. |  |
 | [Version history](#version-history): How many old versions stay? | All of them for two days, then one a day for a month, then one a week. | **As suggested.** Decided 2026-12-26. A version with a name always stays. |
 | [Open without internet](#open-without-internet): How long may you work without signing in again? | No limit for documents that are already on your device. |  |
@@ -344,7 +344,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 | [Recycle Bin](#recycle-bin): What if the owner deletes a shared document? | Sharing pauses. Restoring it lets the same people back in. |  |
 | [Share with a person](#share-with-a-person): How does the server reach shared documents, but never private ones? | Two separate connections, one for each shelf. Prototype 4 tests it first. |  |
 | [Share a folder](#share-a-folder): Who owns a document that an editor adds to your folder? | You, the folder's owner. |  |
-| [Edit together live](#edit-together-live): What does "never stored" mean exactly? | Memory only: never on disk, in logs or in backups. |  |
+| [Edit together live](#edit-together-live): What does "never stored" mean exactly? | Memory only: never on disk, in logs or in backups. | **Partly decided 2026-12-28 (`DEC-20261228-04`):** guest view/comment uses a **transient Subduction WebSocket relay** on Zuno's Hono server (RAM only, never authoritative or persistent storage). Plaintext passes through memory until future audited E2E encryption. |
 | [Taking access away](#taking-access-away): What happens to changes someone made offline, before knowing they were removed? | They aren't added. That person keeps them as a copy. |  |
 | [Handing a document over](#handing-a-document-over): Can a document be handed over? | Yes, if the new owner accepts. |  |
 
@@ -387,8 +387,8 @@ Suggestions only. All of them are free, and none of them blocks a paid edition l
 | Checks what comes in | **Zod 4** | Door two: right form, right size. | MIT |
 | Sign-in | **Better Auth 1.7** | Has several accounts built in. It has belonged to the company Vercel since July 2026 and stays open source. | MIT |
 | Database | **PostgreSQL + Prisma** *(Decided `DEC-20261228-03`, supersedes SQLite)* | Multi-user/multi-server ready, typed queries, managed migrations; self-hostable via Docker Compose. | PostgreSQL License, Apache-2.0 |
-| Joins changes | **Yjs 13** | The most used. Only if it passes prototype 1. | MIT |
-| Live rooms | **Hocuspocus 4** | Made for Yjs. Can turn people away or make them read-only. | MIT |
+| Joins changes | **Automerge 3.6 + Repo 3.0 + Subduction 3.0** *(Proposed, POC 0–4)* | Single CRDT engine candidate; earlier Yjs suggestion superseded pending POCs (no Yjs code existed). | MIT |
+| Live rooms / guest relay | **Subduction WebSocket relay** *(Decided `DEC-20261228-04`)* | Transient RAM-only relay on Zuno's Hono server for guests without cloud accounts (replaces Hocuspocus candidate). | MIT |
 | Search | **MiniSearch 7** | Runs on the device. | MIT |
 
 ## 10. What I checked
