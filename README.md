@@ -203,14 +203,19 @@ The Hono + Better Auth backend listens on `http://localhost:5281` and proxies cl
 ## 💚 Sponsors, Contributors &amp; Donations
 
 > [!NOTE]
-> **100% open source and community-sustained — no venture funding, no paywalled files.**
-> Zuno Docs is built independently by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) and will survive and grow strictly through **contributors, sponsors, and donations**.
+> **Privacy shouldn't require owning servers at home — and Zuno shouldn't require subscriptions to fund servers.**
+> Zuno Docs is built independently by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) with no venture backing or paywalled files, and will survive and grow strictly through **contributors, sponsors, and donations**.
 
-Because Zuno keeps your documents on your own device, cloud drive, or NAS instead of selling central cloud lock-in, community support is what funds shared infrastructure as the project grows (such as a verified public domain for cloud OAuth apps and optional live collaboration relays):
+Even if you don't own a home NAS or large local server, your privacy stays possible: Zuno lets you store everything in your browser or your own **Google Drive**, **Dropbox**, or **Nextcloud** without copying documents to a vendor database. Community support is what unlocks and sustains the shared pieces for everyone:
 
-- ⭐ **Star & share** the repository so more writers, students, and self-hosters find it.
-- 🤝 **Contribute** bug reports, accessibility feedback, translations, and code PRs once public contributions open.
-- ☕ **Sponsor or donate** *(GitHub Sponsors / donation links coming soon)* to help keep Zuno independent, ad-free, and actively maintained.
+- 🌐 **Verified public domain** — lets **Google Drive** (`drive.file`) and **Dropbox** (`app_folder`) sync open cleanly for all public users, not just private test lists.
+- 🖥️ **Community VPS &amp; Zuno server** — runs the zero-document front desk (sign-in, device sessions, and optional live collaboration / guest-link relays).
+- ☁️ **More cloud storage integrations** — expands and maintains adapters across cloud drives, WebDAV, and NAS workflows.
+
+### How you can help
+- ⭐ **Star &amp; share** the repo so writers, students, and self-hosters discover it.
+- 🤝 **Contribute** bug reports, UI/accessibility feedback, translations, and code PRs once public contributions open.
+- ☕ **Sponsor or donate** *(GitHub Sponsors / donation links coming soon)* to help fund the domain, VPS, and ongoing cloud-sync work.
 
 ---
 
