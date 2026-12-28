@@ -1,5 +1,6 @@
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono, type Context } from 'hono';
+import { cors } from 'hono/cors';
 import {
   addNote,
   deleteAllUserSessions,
@@ -69,6 +70,17 @@ export function createApp(deps: AppDeps = defaultDeps) {
   const removeOneSession = deps.deleteUserSession || deleteUserSession;
   const removeAllSessions = deps.deleteAllUserSessions || deleteAllUserSessions;
   const allowedOrigins = deps.allowedOrigins || readAllowedOrigins();
+
+  // Allow only Zuno's frontend and server origins to send cookies and preflighted DELETEs.
+  app.use(
+    '/api/*',
+    cors({
+      origin: allowedOrigins,
+      credentials: true,
+      allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+      allowHeaders: ['Content-Type'],
+    }),
+  );
 
   async function requireSession(context: Context) {
     const check = await resolveSession(context.req.raw.headers);

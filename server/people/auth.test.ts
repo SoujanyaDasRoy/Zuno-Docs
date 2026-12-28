@@ -118,6 +118,38 @@ test('createApp forwards /api/auth/* but blocks built-in session JSON endpoints 
   }
 });
 
+test('CORS allows trusted frontend origin with credentials and rejects unknown origins', async () => {
+  const app = createApp({
+    listNotes: async () => [],
+    addNote: async () => {
+      throw new Error('not used');
+    },
+    allowedOrigins: ['http://localhost:5280', 'http://localhost:5281'],
+  });
+
+  const preflightOk = await app.request('/api/sessions/123', {
+    method: 'OPTIONS',
+    headers: {
+      origin: 'http://localhost:5280',
+      'access-control-request-method': 'DELETE',
+    },
+  });
+  assert.equal(preflightOk.status, 204);
+  assert.equal(preflightOk.headers.get('access-control-allow-origin'), 'http://localhost:5280');
+  assert.equal(preflightOk.headers.get('access-control-allow-credentials'), 'true');
+
+  const getOk = await app.request('/api/health', {
+    headers: { origin: 'http://localhost:5280' },
+  });
+  assert.equal(getOk.headers.get('access-control-allow-origin'), 'http://localhost:5280');
+  assert.equal(getOk.headers.get('access-control-allow-credentials'), 'true');
+
+  const evilRes = await app.request('/api/health', {
+    headers: { origin: 'https://evil.example' },
+  });
+  assert.equal(evilRes.headers.get('access-control-allow-origin'), null);
+});
+
 const hasDatabase = Boolean(process.env.DATABASE_URL);
 
 describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
