@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/React%2019-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
     <img src="https://img.shields.io/badge/Vite%208-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8" />
-    <img src="https://img.shields.io/badge/Tiptap%203-000000?style=flat-square&logo=tiptap&logoColor=white" alt="Tiptap 3" />
+    <img src="https://img.shields.io/badge/Tiptap%203-1E293B?style=flat-square&logo=prosemirror&logoColor=white" alt="Tiptap 3 / ProseMirror" />
     <img src="https://img.shields.io/badge/Hono%205-E36002?style=flat-square&logo=hono&logoColor=white" alt="Hono 5" />
     <img src="https://img.shields.io/badge/PostgreSQL%2017-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17" />
     <img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white" alt="Prisma" />
@@ -128,11 +128,11 @@ flowchart LR
 
 | Storage Option | How It Works | Availability |
 |---|---|---|
-| 🟢 **Browser Storage (IndexedDB)** | Instant local saving + full workspace ZIP backups | **Live today** |
-| 🔵 **Google Drive** (`drive.file`) | Isolated Zuno folder — Zuno only sees files it created | **Next (`v0.1`)** |
-| 🟣 **Self-Hosted / NAS Docker** | Run Zuno (`server/files`) straight on your own server or NAS | **Planned (`v0.2`)** |
-| 🟣 **Dropbox** (`app_folder`) | Isolated app folder sync with zero access to other files | **Planned (`v0.8`)** |
-| 🟣 **Nextcloud / WebDAV &amp; NAS** | Open-protocol sync for Nextcloud, CORS WebDAV, or mounted NAS folders | **Planned (`v0.8`)** |
+| <img src="https://cdn.simpleicons.org/googlechrome" width="16" height="16" alt="Browser" /> **Browser Storage** (`IndexedDB`) | Instant local saving + full workspace ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat-square) |
+| <img src="https://cdn.simpleicons.org/googledrive" width="16" height="16" alt="Google Drive" /> **Google Drive** (`drive.file`) | Isolated Zuno folder — Zuno only sees files it created | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat-square) |
+| <img src="https://cdn.simpleicons.org/docker" width="16" height="16" alt="Docker" /> **Self-Hosted / NAS Docker** | Run Zuno (`server/files`) straight on your own server or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat-square) |
+| <img src="https://cdn.simpleicons.org/dropbox" width="16" height="16" alt="Dropbox" /> **Dropbox** (`app_folder`) | Isolated app folder sync with zero access to other files | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat-square) |
+| <img src="https://cdn.simpleicons.org/nextcloud" width="16" height="16" alt="Nextcloud" /> <img src="https://cdn.simpleicons.org/truenas" width="16" height="16" alt="NAS" /> **Nextcloud / WebDAV &amp; NAS** | Open-protocol sync for Nextcloud, CORS WebDAV, or mounted NAS folders | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat-square) |
 
 > [!TIP]
 > **Built-in sample workspace:** First launch opens *Riverside Library* — sample folders, equations, tables, RTL text, and version history ready to explore. Clear sample items anytime under **Settings → Your data**.
@@ -191,12 +191,12 @@ The Hono + Better Auth backend listens on `http://localhost:5281` and proxies cl
 
 | Release | Focus | Status |
 |---|---|---|
-| **v0.1 · Write** | Sign-in & device sessions, Google Drive (`drive.file`), offline CRDT sync, Canvas editor, folders, RTL, Recycle Bin | 🟢 Auth backend done · Editor live · 🔵 Drive storage next |
-| **v0.2 · Organize &amp; find** | Self-hosted / NAS Docker storage, multi-account switching, search, backlinks, versions, templates, high contrast | 🟢 Workspace live locally · 🟣 Multi-account &amp; NAS server planned |
-| **v0.3 · Rich content** | Media, Asset Library, merged-cell tables, code blocks, LaTeX math, diagrams, Markdown source | 🟢 Core rich blocks live · 🟣 Diagrams planned |
-| **v0.4 · Pages** | Dual-mode Canvas/Pages, pagination, headers/footers, PDF &amp; `.docx` import/export | 🟢 Live locally · 🟣 Per-section setup planned |
-| **v0.5 · Collaborate** | Sharing, guest links, live co-editing, threaded comments, conflict review UI | 🟢 Single-user comments live · 🟣 Sharing &amp; live sync planned |
-| **v0.6 – v1.0+** | Suggestions, locks, passwords, access history, Dropbox &amp; Nextcloud/WebDAV, optional suggestion-only AI (`1.1`) | 🟣 Planned |
+| **v0.1 · Write** | Sign-in & device sessions, Google Drive (`drive.file`), offline CRDT sync, Canvas editor, folders, RTL, Recycle Bin | ✅ Auth backend &amp; Editor live · 🔜 Drive storage next |
+| **v0.2 · Organize &amp; find** | Self-hosted / NAS Docker storage, multi-account switching, search, backlinks, versions, templates, high contrast | ✅ Workspace live locally · 🗓️ Multi-account &amp; NAS server |
+| **v0.3 · Rich content** | Media, Asset Library, merged-cell tables, code blocks, LaTeX math, diagrams, Markdown source | ✅ Core rich blocks live · 🗓️ Diagrams |
+| **v0.4 · Pages** | Dual-mode Canvas/Pages, pagination, headers/footers, PDF &amp; `.docx` import/export | ✅ Live locally · 🗓️ Per-section page setup |
+| **v0.5 · Collaborate** | Sharing, guest links, live co-editing, threaded comments, conflict review UI | ✅ Single-user comments · 🗓️ Sharing &amp; live sync |
+| **v0.6 – v1.0+** | Suggestions, locks, passwords, access history, Dropbox &amp; Nextcloud/WebDAV, optional suggestion-only AI (`1.1`) | 🗓️ Planned |
 
 ---
 
