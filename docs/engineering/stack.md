@@ -30,6 +30,13 @@
 - **Decision:** Keep guest **view** and optional **comment** access (no cloud account required) via a **transient Subduction WebSocket relay** on Zuno's Hono server (RAM only, never authoritative/persistent storage). Plaintext passes through relay memory until future audited E2E encryption (e.g. Keyhive) is ready.
 - **Supersedes:** Earlier `Hocuspocus` candidate wording (no Hocuspocus or Yjs package was ever installed in code).
 
+**Decided 2026-12-28 (`DEC-20261228-05`, `2026-12-28T23:40:13+05:30`):**
+- **Status:** Approved
+- **Context:** Implementing `0.1` Sign-In & Sessions internally inside Zuno's self-hostable Hono + PostgreSQL server while requiring accounts to limit spam, keeping sign-in identity separate from storage permissions, and keeping security code small and reviewable.
+- **Decision:** Use **`better-auth@1.7.32`** (MIT) with Prisma/PostgreSQL for internal OAuth sign-in supporting **Google, Microsoft, and GitHub** (identity scopes only; Apple and external email alerts deferred; one account per browser; immediate account deletion; 30-day rolling expiry + 90-day hard lifetime cap; `cookieCache: false`; `accountLinking: { enabled: false }`; atomic database rate limiting).
+- **Alternatives considered:** Custom OAuth + PostgreSQL sessions (fewer abstractions, more hand-written security code to maintain across 3 providers); external hosted auth services like Auth0/Clerk (blocked by self-hosting and per-user scaling requirements).
+- **Consequences:** Implemented on `feat/auth-sessions` (`server/people/auth.ts`, `prisma/schema.prisma`, `/api/auth/*` in `server/app.ts`) and verified against local PostgreSQL for sessions, device revocation, 90-day cap, and rate limiting. Still requires OAuth app keys in `.env` for live provider redirects, and trusted-proxy configuration (`advanced.ipAddress`) before multi-user public deployment behind a reverse proxy.
+
 ### Offline-First Reuse & Compatibility Matrix (checked 2026-12-28)
 
 Details and POC gates: [offline-first-handoff.md](offline-first-handoff.md) and [architecture.md](architecture.md). **No CRDT/sync package below is installed yet** (except `prosemirror-changeset@2.5.0`, already pulled in by Tiptap).
@@ -39,6 +46,7 @@ Details and POC gates: [offline-first-handoff.md](offline-first-handoff.md) and 
 | Tiptap 3 (`@tiptap/*`) | `3.35.3` (installed) | MIT | **Approved** | Retain existing editor across 72 files in `src/editor/`. |
 | `node --test` (Node 24) | Built in | MIT | **Approved** | Retain existing 233-test suite; skip migrating to Vitest. |
 | `Hono` + `PostgreSQL` + `Prisma` | `5.0.6` / `17` / `7.10.1` | MIT / PG / Apache-2.0 | **Approved** | Front-desk metadata + future transient relay (`DEC-20261228-02/03/04`). |
+| `better-auth` | `1.7.32` (installed) | MIT | **Approved** *(`DEC-20261228-05`)* | Supports Google, Microsoft, and GitHub internally on Postgres (`cookieCache: false`, atomic DB rate limits, encrypted provider tokens, 90-day hard session cap). Note: `session.token` is stored raw in DB by default; configure `advanced.ipAddress` behind reverse proxies. |
 | `prosemirror-changeset` | `2.5.0` (installed; `2.5.1` latest) | MIT | **Proposed** *(POC 2–3 passed)* | Already installed; reuse for character-level diff spans, attribution metadata (POC 2), and causal conflict classification (`overlapping-edit`, `delete-vs-edit`, `split-vs-edit`, skewed-clock safe, non-destructive resolutions in POC 3 `9e25d7b`, 5/5 passed). Caveat: `authorsSince` should map each change's `actor` → Zuno `author` for multi-author branches. |
 | `@automerge/automerge` | `3.6.0` | MIT | **Proposed** *(POC 0–4 + 6 passed in Node)* | Single CRDT engine candidate. Requires `vite-plugin-wasm` on Vite 8; Node 24 WASM verified. `author` option is passed to `A.from`/`A.clone` and must be a hex string (POC 2). `A.save`/`A.load` preserves buffered missing-dependency changes across crash/restart (POC 6.6). |
 | `@automerge/automerge-repo` | `3.0.0` | MIT | **Proposed** *(POC 0–4 passed)* | Only ~10 days old (2026-12-18). Do not combine with Yjs. |

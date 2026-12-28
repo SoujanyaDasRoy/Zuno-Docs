@@ -13,7 +13,7 @@ Open-source, web-based document editor and workspace: Notion-style blocks and wo
 - **Stage:** Phase 0 — frontend baseline complete through Parts 1–3 (44/68 items in [docs/engineering/frontend.md](docs/engineering/frontend.md)); 24 items remain (Parts 4–6).
 - **Persistence today:** Frontend is browser-only (IndexedDB + `localStorage` for small UI preferences). Backend in `server/` has Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up with the starter `notes` smoke-test table (`GET`/`POST /api/notes` on port `5281`).
 - **Repository:** Git `main` tracks `origin` (`SoujanyaDasRoy/Zuno-Docs`) at `5cb0e75`. Offline-first POCs 0–4 + 6 passed on isolated local `poc/*` branches (never merged to `main`; browser IndexedDB, Playwright UI, and real cloud OAuth remain untested). The folder sits under a `OneDrive` path, though the owner confirmed OneDrive is not syncing; do not enable sync for this folder without moving the repo first.
-- **Current focus:** Building `0.1` Sign-In & Sessions on `feat/auth-sessions` (Google, Microsoft, and GitHub internally via Better Auth in Zuno's own server + PostgreSQL; tiny reviewable slices). Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
+- **Current focus:** `0.1` Sign-In & Sessions wired and DB-tested on `feat/auth-sessions` (`better-auth@1.7.32` supporting Google, Microsoft, and GitHub internally on Postgres, `DEC-20261228-05`); live OAuth provider `.env` keys, reverse-proxy IP header config, frontend login gate, and Drive storage connection are next. Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
 
 ### Documentation map (read before acting)
 
