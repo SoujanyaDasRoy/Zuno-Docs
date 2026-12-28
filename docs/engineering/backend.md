@@ -361,7 +361,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 | Question | My suggestion | Your answer |
 |---|---|---|
 | Does sharing in Zuno also share the file in Drive or Dropbox? | No. Guest lists stay in Zuno, and nobody is added to the file itself. |  |
-| [More storage services](#more-storage-services): Which services come next? | Ask the first testers what they use. My guess: OneDrive, then Dropbox. | **Decided 2026-12-29 (`DEC-20261229-01`):** **Dropbox (`app_folder`)** and **Nextcloud / WebDAV** (`0.8`), with **self-hosted `server/files`** earlier in `0.2`. OneDrive, Box, Apple iCloud Drive, and Proton Drive are excluded to avoid developer-portal friction, call-capped developer tiers, or closed APIs. |
+| [More storage services](#more-storage-services): Which services come next? | Ask the first testers what they use. My guess: OneDrive, then Dropbox. | **Decided 2026-12-29 (`DEC-20261229-01`):** **Dropbox (`app_folder`)** and **Nextcloud / WebDAV** (`0.8`), with **self-hosted `server/files`** earlier in `0.2` — plus **NAS** support via mounted folder (Chrome/Edge), Docker on the NAS (`server/files`), or Nextcloud/CORS-enabled WebDAV. OneDrive, Box, Apple iCloud Drive, and Proton Drive are excluded to avoid developer-portal friction, call-capped developer tiers, or closed APIs. |
 
 ### Before 1.1
 
@@ -1999,6 +1999,7 @@ sequenceDiagram
 3. Find out how each one tells apps about changes.
 4. Repeat prototype 4 for each. Dropbox gives every app a folder of its own, and Nextcloud/WebDAV uses a user-selected Zuno folder, fitting the two shelves.
 5. Apply for Dropbox's free production approval early. It is needed within two weeks after 50 users.
+6. Support NAS users via OS-mounted folders in Chrome/Edge, self-hosted Docker (`server/files`) on the NAS, or Nextcloud/CORS-proxied WebDAV (Synology/QNAP built-in WebDAV lacks browser CORS headers out of the box).
 
 | What can go wrong | What Zuno does |
 |---|---|

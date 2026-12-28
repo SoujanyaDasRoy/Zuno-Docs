@@ -1476,10 +1476,11 @@ const plan = {
         'Find out how each one tells apps about changes.',
         'Repeat prototype 4 for each. Dropbox gives every app a folder of its own, and Nextcloud/WebDAV uses a user-chosen Zuno folder, fitting the two shelves.',
         'Apply for Dropbox’s free production approval early. It is needed within two weeks after 50 users.',
+        'For NAS users: support mounted folders (Chrome/Edge), Docker on the NAS (server/files), or Nextcloud/CORS-proxied WebDAV (Synology/QNAP built-in WebDAV lacks UI CORS headers).',
       ],
       wrong: [['A service changes its rules or closes', 'Only its translator changes, and you can move to another storage.']],
       done: 'Every service passes the same tests.',
-      ask: ['Which services come next?', 'Decided 2026-12-29 (DEC-20261229-01): Dropbox (app_folder) and Nextcloud / WebDAV in 0.8 (plus self-hosted server/files in 0.2). OneDrive, Box, iCloud Drive, and Proton Drive are excluded to avoid portal friction, call-capped tiers, or closed APIs.'],
+      ask: ['Which services come next?', 'Decided 2026-12-29 (DEC-20261229-01): Dropbox (app_folder) and Nextcloud / WebDAV in 0.8, plus NAS paths and self-hosted server/files in 0.2. OneDrive, Box, iCloud Drive, and Proton Drive are excluded to avoid portal friction, call-capped tiers, or closed APIs.'],
       words: ['adapter'],
     },
     {
