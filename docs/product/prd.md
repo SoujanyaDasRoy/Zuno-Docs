@@ -117,9 +117,9 @@ The exact permissions available to guests, including commenting and editing, rem
 
 **Decided 2026-12-23:** Zuno Docs does not store or host users' files. Users choose where their documents live:
 
-- On their own device.
-- In a cloud storage service they connect.
-- On their own server.
+- On their own device (browser IndexedDB or a chosen local/OS-mounted folder).
+- In cloud or enterprise storage they connect (S3-compatible buckets such as Cloudflare R2, AWS S3, Google Cloud Storage, MinIO, or Backblaze B2; Dropbox; Nextcloud/WebDAV; and Google Drive once domain verification is in place).
+- On their own server or NAS.
 
 This covers everything that belongs to a document, including its assets and version history.
 
@@ -1246,7 +1246,11 @@ The following questions must be answered before the PRD is considered fully fina
 ### B. Storage and integrations
 
 - **Decided 2026-12-23:** Zuno hosts no files; users store them on their device, in connected cloud storage or on their own server (see 3.4).
-- **Decided 2026-12-29:** Support **Google Drive** first in `0.1` (strictly `drive.file` app-created files scope — zero API fees and no paid CASA security audit), **self-hosted server storage** in `0.2`, and **Dropbox (`app_folder`) + Nextcloud / WebDAV** in `0.8`. Do **not** build Microsoft OneDrive (high Entra/Partner Center portal friction), Box (free tier capped for prototyping), Apple iCloud Drive, or Proton Drive (no open public web REST APIs).
+- **Decided 2026-12-29 (`DEC-20261229-02`, updated from `DEC-20261229-01`):** Support zero-domain-gate consumer, power-user, and enterprise storage first:
+  - **`0.1`:** Browser IndexedDB + Local/OS-mounted NAS Folder Picker (`Chrome`/`Edge`) + **S3-compatible object storage** (**Cloudflare R2** `$0` user tier, **AWS S3**, **Google Cloud Storage** S3-interop, **MinIO**, **Backblaze B2**) + **Dropbox (`app_folder`)** *(dev mode covers up to 50 public users without manual test-user emails)*.
+  - **`0.2`:** Self-hosted Docker (`server/files`) on company servers, VPS, or NAS.
+  - **`0.8`:** **Nextcloud / WebDAV** (self-hosted & institutional private clouds).
+  - **Community-funded milestone:** **Google Drive (`drive.file` scope only)** publicly once community sponsors/donations fund a verified custom domain *(works in Google Testing mode for up to 100 invited testers meanwhile)*. Do **not** build Microsoft OneDrive, Box, Apple iCloud Drive, or Proton Drive due to portal/pricing/API barriers.
 - What may Zuno's own service keep, such as account details, storage connections and sharing permissions? Partly decided 2026-12-24: it may keep a storage key for people who share, but that key must not reach their unshared documents (see 3.4).
 - How do live collaboration and shared links work when the document lives in the owner's storage? Partly decided 2026-12-24: shared content may pass through a Zuno server but is never stored (see 3.4).
 - How should external file changes be detected?

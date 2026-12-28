@@ -82,7 +82,8 @@ No dates: they depend on who is building and for how many hours a week.
 
 **Decided 2026-12-28 / 2026-12-29**
 - Sign-in (`0.1`): Google, GitHub, and Discord internally (`better-auth`, identity scopes only).
-- Storage (`§25 B`): **Google Drive (`drive.file` scope only)** first in `0.1`, **self-hosted server storage** in `0.2`, and **Dropbox (`app_folder`) + Nextcloud / WebDAV** in `0.8`. OneDrive, Box, Apple iCloud Drive, and Proton Drive are dropped/deferred to avoid portal verification friction, paid/call-capped developer tiers, or missing open web REST APIs.
+- Frontend hosting (`0.1`): **Cloudflare Pages** (`$0`, unlimited static traffic, no credit card, sponsors/donations allowed).
+- Storage (`§25 B`, `DEC-20261229-02`): **S3-compatible object storage** (Cloudflare R2, AWS S3, Google Cloud Storage S3-interop, MinIO, Backblaze B2) + **Dropbox (`app_folder`)** + **Local/NAS Folder Picker** in `0.1` alongside browser IndexedDB; **self-hosted Docker `server/files`** in `0.2`; **Nextcloud / WebDAV** in `0.8`; **Google Drive (`drive.file`)** publicly once community support funds a verified domain *(Testing mode for ≤100 testers meanwhile)*. OneDrive, Box, Apple iCloud Drive, and Proton Drive are excluded.
 
 **Prototype, then throw away**
 1. Two devices edit one document offline, then sync through ordinary cloud storage with no Zuno server holding the file, and no text is lost. This is the riskiest part of the plan.
@@ -117,7 +118,7 @@ Buttons for missing features are already in place where the approved design has 
 ## 0.1: Write
 
 - Sign in with one provider (§3.2).
-- Choose where documents live: on this device, or in one cloud storage service (§3.4). Warn clearly that documents kept only in the browser are lost if its data is cleared.
+- Choose where documents live: on this device (IndexedDB or local/NAS folder), in S3-compatible object storage (Cloudflare R2, AWS S3, GCS, MinIO, Backblaze B2), or in Dropbox `app_folder` (§3.4). Warn clearly that documents kept only in the browser are lost if its data is cleared.
 - Canvas editor: headings, paragraphs, lists, task lists, basic code blocks, links and core formatting (§7.2, §7.5, §8.3).
 - Slash menu, Markdown typing shortcuts, and dragging, nesting and converting blocks (§7.1, §7.6, §7.7).
 - Create a blank document or one from Markdown (§4.5). Export Markdown, so alpha users can always take their work out.
@@ -220,7 +221,7 @@ Buttons for missing features are already in place where the approved design has 
 **Decide first:** how Zuno permissions map to connected storage permissions, and whether files Zuno didn't create are indexed (§25 B, §25 E).
 
 - Remaining document formats (§10.1), and import or preview for the other file types (§10.2 to §10.6). Publish a table saying which formats can be edited, imported or only previewed.
-- **Dropbox (`app_folder`)** and **Nextcloud / WebDAV** cloud storage connectors, always connected separately from sign-in (§3.1, §3.2, §3.4).
+- **Nextcloud / WebDAV** open-protocol storage connectors (and **Google Drive `drive.file`** once verified domain funding unlocks public OAuth), always connected separately from sign-in (§3.1, §3.2, §3.4).
 - Search and filtering across connected storage (§6.1, §6.2).
 - Asset metadata: view, edit and protect (§11.3, §11.4).
 - More sign-in providers (§3.2).

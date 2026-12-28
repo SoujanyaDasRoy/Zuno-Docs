@@ -30,22 +30,28 @@ accessibility, or maintainability.*
     `5281` with Better Auth tables (`users`, `sessions`, `accounts`,
     `verifications`, `rate_limits`).
 -   **Repository:** Git `main` tracks `origin`
-    (`SoujanyaDasRoy/Zuno-Docs`) with `0.1` Auth merged and pushed
-    (`fea3c0c`). Offline-first POCs 0--4 + 6 passed on isolated local
-    `poc/*` branches (never merged to `main`; browser IndexedDB,
-    Playwright UI, and real cloud OAuth remain untested). The folder
-    sits under a `OneDrive` path, though the owner confirmed OneDrive is
-    not syncing; do not enable sync for this folder without moving the
-    repo first.
+    (`SoujanyaDasRoy/Zuno-Docs`) with `0.1` Auth and updated storage/hosting
+    decisions merged and pushed. Offline-first POCs 0--4 + 6 passed on
+    isolated local `poc/*` branches (never merged to `main`; browser
+    IndexedDB, Playwright UI, S3 CORS, and real cloud OAuth remain
+    untested). The folder sits under a `OneDrive` path, though the owner
+    confirmed OneDrive is not syncing; do not enable sync for this
+    folder without moving the repo first.
 -   **Current focus:** `0.1` Sign-In & Sessions backend is complete
     and merged to `main` (`better-auth@1.7.32` with Google, GitHub, and
     Discord on Postgres, `DEC-20261228-05`; safe `/api/me` and
     `/api/sessions` routes hiding `session.token`; real socket IP
     capture; `vite.config.ts` `/api` proxy + `src/library/auth.ts`
-    client bridge). Next: owner builds the frontend Sign-In & Devices
-    UI, then `0.1` Connect your storage (**Google Drive `drive.file`
-    only** per `DEC-20261229-01`; `0.2` self-hosted; `0.8` **Dropbox
-    `app_folder` + Nextcloud/WebDAV**). Add the standalone AGPL-3.0
+    client bridge). **Hosting & storage (`DEC-20261229-02`):** static
+    frontend on **Cloudflare Pages** (`$0`, no credit card); `0.1`
+    backend finalists **Leapcell + Neon Postgres** vs. **Cloudflare
+    Workers + Hyperdrive + Neon** (`$0`, no card); `0.1` storage =
+    IndexedDB + local/NAS folder picker + **S3-compatible** (Cloudflare
+    R2, AWS S3, GCS, MinIO, Backblaze B2) + **Dropbox (`app_folder`)**;
+    `0.2` Docker `server/files`; `0.8` Nextcloud/WebDAV; **Google Drive
+    (`drive.file`)** publicly once community support funds a verified
+    domain. **Next:** finalize storage/sync architecture design, then
+    wire frontend Sign-In & storage/sync. Add the standalone AGPL-3.0
     `LICENSE` file before accepting contributions.
 
 ### Documentation map (read before acting)

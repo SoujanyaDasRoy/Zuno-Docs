@@ -188,16 +188,16 @@ Good to know:
 
 ### Part 4: Getting in, and where documents live
 
-**Without the backend:** 45, 46, 49 and 51 work for real on this device. Signing in and cloud storage are complete screens that [wait for the backend](#until-the-backend-exists).
+**Without the backend:** 45, 46, 49 and 51 work for real on this device. Signing in and cloud storage are complete screens that [wait for the backend](#until-the-backend-exists). **Hosting decided 2026-12-29:** the static frontend ships on **Cloudflare Pages** (`$0`, unlimited bandwidth, no credit card); sign-in/API backend evaluation targets **Leapcell + Neon Postgres** vs. **Cloudflare Workers + Hyperdrive + Neon** (`$0`, no credit card).
 
-**Decide first:** which sign-in and which storage come first, and when Zuno says "Saved". My suggestions are in [backend.md](backend.md#8-what-you-decide-and-when).
+**Decide first:** when Zuno says "Saved" (`storage` and sign-in order updated `2026-12-29`: **S3-compatible** buckets + **Dropbox `app_folder`** + local/NAS folder picker first in `0.1`; **Google Drive `drive.file`** stays in Testing mode for ≤100 testers until verified domain funding). See [backend.md](backend.md#8-what-you-decide-and-when).
 
 | # | What | Today | What it needs to do |
 |---|---|---|---|
 | 45 | **The "Saved" sign** | **Dead.** Nothing happens. | Open a small panel: where this document is kept, when it was saved, and what still waits to sync (§14.1). |
 | 46 | **Welcome** | **Missing.** A new person lands in someone else's made-up library. | Say what Zuno is, ask your name and your workspace's name, and start empty or with examples. |
 | 47 | **Sign in and sign out** | **Missing.** | Continue with an account you already have (§3.2). |
-| 48 | **Where documents live** | **Missing.** Nothing warns you that clearing the browser's data deletes your documents. | Choose this device, a cloud service or your own server, with that warning in plain words (§3.4). |
+| 48 | **Where documents live** | **Missing.** Nothing warns you that clearing the browser's data deletes your documents. | Choose browser storage (with that warning in plain words), local/NAS folder, **S3-compatible** bucket (Cloudflare R2, AWS S3, GCS, MinIO, Backblaze B2), **Dropbox**, or your own server (`0.2` Docker / `0.8` Nextcloud/WebDAV) (§3.4). |
 | 49 | **Several accounts** | **Missing.** | Add one, switch, sign out. Each has its own workspace (§3.1). |
 | 50 | **When something goes wrong** | **Missing.** | A clear screen for each: no internet, storage full, storage disconnected, a file that's gone (§14.1). |
 | 51 | **Opening Zuno without internet** | **Missing.** An open page keeps working, but Zuno can't start. | Start and work without internet. |

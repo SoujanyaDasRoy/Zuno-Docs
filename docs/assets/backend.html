@@ -650,7 +650,7 @@ const plan = {
         'Ask for the smallest permission there is: only files made with Zuno, or picked by you.',
         'Do the swap on the server, because it needs Zuno’s own secret.',
         'Lock the renewal key and hand it back. Once an hour the browser returns it, the server fetches a fresh one-hour key, and then forgets both.',
-        'Write one part of the app, `storage`, with five actions: list, read, write, remove, what’s new. Google Drive is the first to fill them in.',
+        'Write one part of the app, `storage`, with five actions: list, read, write, remove, what’s new. S3-compatible (R2, AWS S3, GCS, MinIO, Backblaze B2) and Dropbox (app_folder) fill it in first in 0.1.',
         'Offer “only on this device” too, with a clear warning that clearing the browser erases it.',
       ],
       wrong: [
@@ -659,7 +659,7 @@ const plan = {
         ['Your Drive is full', 'Changes stay on your device, marked as waiting, and Zuno says why.'],
       ],
       done: 'The next day Zuno saves to Drive without asking again, and the server’s database holds no key.',
-      ask: ['Which storage comes first?', 'Decided 2026-12-29 (DEC-20261229-01): Google Drive (drive.file scope only) first in 0.1 — zero API fee and standard free OAuth review without a paid CASA audit.'],
+      ask: ['Which storage comes first?', 'Decided 2026-12-29 (DEC-20261229-02): S3-compatible buckets (Cloudflare R2 $0 tier, AWS S3, GCS, MinIO, Backblaze B2), Dropbox (app_folder, ≤50 public users), and local/NAS folder picker first in 0.1 — no custom domain required. Frontend on Cloudflare Pages ($0); backend evaluation compares Leapcell + Neon vs. Cloudflare Workers + Hyperdrive + Neon ($0, no card).'],
       words: ['API', 'token', 'scope'],
     },
     {
@@ -1462,7 +1462,7 @@ const plan = {
     // ---------- 0.8 Files and storage ----------
     {
       id: 'more-storage', at: '0.8', name: 'More storage services', ref: '§3.4', icon: 'hard-drive', zone: 'st',
-      what: 'Dropbox, Nextcloud / WebDAV, and others. The app always asks for the same five things.',
+      what: 'Nextcloud / WebDAV, S3-compatible hosts, Dropbox, and future domain-verified Google Drive. The app always asks for the same five things.',
       lanes: ['me', 'g1', 'g2', 'g3'],
       flow: [
         ['me', 'g1', '“Write”, said Google’s way'],
@@ -1480,7 +1480,7 @@ const plan = {
       ],
       wrong: [['A service changes its rules or closes', 'Only its translator changes, and you can move to another storage.']],
       done: 'Every service passes the same tests.',
-      ask: ['Which services come next?', 'Decided 2026-12-29 (DEC-20261229-01): Dropbox (app_folder) and Nextcloud / WebDAV in 0.8, plus NAS paths and self-hosted server/files in 0.2. OneDrive, Box, iCloud Drive, and Proton Drive are excluded to avoid portal friction, call-capped tiers, or closed APIs.'],
+      ask: ['Which services come next?', 'Decided 2026-12-29 (DEC-20261229-02): Self-hosted Docker server/files (0.2), Nextcloud / WebDAV (0.8), and public Google Drive (drive.file) once community support funds a verified domain (Testing mode for ≤100 testers meanwhile). OneDrive, Box, iCloud Drive, and Proton Drive are excluded.'],
       words: ['adapter'],
     },
     {
@@ -1825,7 +1825,7 @@ const plan = {
       ['Suggest, lock, protect', 'Suggestions, locks, passwords, limits, access history.', 'You open a protected file straight from Drive and see only scrambled text.', ['encryption', 'audit log']],
     ]],
     ['0.8 and 1.0', '', [
-      ['More places', 'Dropbox, Nextcloud / WebDAV, moving, more sign-ins.', 'You move a whole workspace, and nothing is missing.', ['adapter', 'migration']],
+      ['More places', 'Nextcloud / WebDAV, community-funded Google Drive, moving workspaces, more sign-ins.', 'You move a whole workspace, and nothing is missing.', ['adapter', 'migration']],
       ['For real', 'A real address, backups, a security check.', 'You delete the database and bring it back from last night’s copy.', ['container', 'HTTPS']],
     ]],
     ['After 1.0', '', [
@@ -1844,7 +1844,7 @@ const plan = {
     ['0.5', 'Which rules must be impossible to get round?', 'Opening, commenting and editing: the server enforces them. Copying and printing: only discouraged. Guest view/comment without cloud accounts uses a transient Subduction WebSocket relay (DEC-20261228-04, RAM only).'],
     ['0.5', 'Whose storage holds a team’s documents?', 'One that belongs to the team, not to an employee who may leave.'],
     ['0.5', 'How does one workspace hold several people?', 'Start with shared folders, which need nothing new. A workspace that belongs to a team can come later.'],
-    ['0.8', 'Does sharing in Zuno also share the file in Drive or Dropbox?', 'No. Guest lists stay in Zuno, and nobody is added to the file itself.'],
+    ['0.8', 'Does sharing in Zuno also share the file in your cloud bucket or Dropbox?', 'No. Guest lists stay in Zuno, and nobody is added to the underlying bucket or folder itself.'],
   ],
 
   tools: [
@@ -1856,7 +1856,7 @@ const plan = {
     ['Database', 'PostgreSQL + Prisma', 'Decided DEC-20261228-03 (supersedes SQLite): multi-server ready, typed queries, managed migrations; self-hostable via Docker Compose.', 'PostgreSQL License, Apache-2.0'],
     ['Joins changes', 'Automerge 3.6 + Repo 3 + Subduction', 'Proposed (POC 0–4 + 6 passed in Node). Single CRDT candidate with minimal adapter fixes (POC 1b) and 5 fast-check production rules (POC 6); supersedes Yjs and rejects RxDB Drive/OneDrive.', 'MIT'],
     ['Live rooms / guest relay', 'Subduction WebSocket relay', 'Decided DEC-20261228-04 (Transport 1 of 2): transient RAM-only relay on Zuno’s Hono server for live peers and guests without cloud accounts (replaces Hocuspocus candidate).', 'MIT'],
-    ['Async offline cloud sync', 'Immutable change-envelope mailbox', 'Proposed (POC 4 passed; Transport 2 of 2): SHA-256-verified Automerge change files (schemaVersion: 1) in user-owned Drive / Dropbox / WebDAV folders; multi-account safe. RxDB Drive/OneDrive rejected.', 'Ours (on Automerge)'],
+    ['Async offline cloud sync', 'Immutable change-envelope mailbox', 'Proposed (POC 4 passed; Transport 2 of 2): SHA-256-verified Automerge change files (schemaVersion: 1) in S3-compatible / Dropbox / WebDAV (and future Google Drive) folders; multi-account safe. RxDB Drive/OneDrive rejected.', 'Ours (on Automerge)'],
     ['Search', 'MiniSearch 7', 'Runs on the device.', 'MIT'],
   ],
 
