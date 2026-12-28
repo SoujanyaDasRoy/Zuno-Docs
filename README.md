@@ -11,10 +11,10 @@
   </p>
 
   <p>
-    <a href="#how-zuno-works--tech-stack">Stack</a> &nbsp;&bull;&nbsp;
+    <a href="#how-zuno-works--tech-stack">Architecture &amp; Stack</a> &nbsp;&bull;&nbsp;
     <a href="#usage-plan-consumers--enterprises">Consumer &amp; Enterprise Guide</a> &nbsp;&bull;&nbsp;
-    <a href="#features">Features</a> &nbsp;&bull;&nbsp;
     <a href="#storage-matrix">Storage Matrix</a> &nbsp;&bull;&nbsp;
+    <a href="#features">Features</a> &nbsp;&bull;&nbsp;
     <a href="#getting-started">Getting Started</a> &nbsp;&bull;&nbsp;
     <a href="#sponsors-contributors--donations">Support</a>
   </p>
@@ -31,6 +31,20 @@
 ## How Zuno Works &amp; Tech Stack
 
 Most tools force you to choose between quick block workspaces and real paginated documents — and then lock all your files inside their cloud database. Zuno combines **Canvas** and **Pages** in one editor while keeping Zuno's server strictly a **front desk** (OAuth identity, device sessions, and future guest links — never file storage).
+
+```mermaid
+flowchart LR
+  device["<b>Your Device</b><br/>Editor, search &amp; offline IndexedDB"]:::blue
+  cloud["<b>Your Storage</b><br/>S3 (AWS / R2 / GCS / MinIO / B2) · Dropbox · Nextcloud · NAS"]:::green
+  server["<b>Zuno Front Desk</b><br/>Hono + Postgres + Better Auth<br/><i>Sign-in &amp; sharing lists only — zero files kept</i>"]:::violet
+
+  device <-->|"Your documents &amp; assets"| cloud
+  device <-->|"Identity &amp; active devices"| server
+
+  classDef blue fill:#dbeafe,stroke:#1259e6,color:#0f296b
+  classDef green fill:#dcfce7,stroke:#00824b,color:#003d22
+  classDef violet fill:#ede9fe,stroke:#5f3ddb,color:#2e1a6b
+```
 
 | Layer | Technologies Used | Purpose |
 |---|---|---|
@@ -67,6 +81,18 @@ Whether you're a student writing privately on one laptop, an everyday user wanti
 | **Self-Hosted Docker** *(v0.2)* | <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Docker Compose** (`server/files`) | Single-stack internal deployment (`Hono + Postgres + disk`) on VPS, bare metal, or corporate NAS. Zero data leaves your network. |
 | **Private Institutional Cloud** *(v0.8)* | <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud &amp; WebDAV** | Integrates cleanly with existing university, government, and European sovereign Nextcloud setups. |
 
+### Storage Matrix
+
+| Storage Option | Best For | Availability |
+|---|---|---|
+| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** (`IndexedDB`) | Zero-setup writing on one device + ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat) |
+| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local / NAS Folder** (`Chrome`/`Edge`) | Surviving browser-data clears + local/mapped drives | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="S3-Compatible" />&nbsp;**S3-Compatible** *(AWS, R2, GCS, MinIO, B2)* | Enterprises &amp; `$0` R2/B2 cross-platform sync | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** (`app_folder`) | Everyday consumer sync (first 50 public users need no domain) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Self-Hosted Docker** (`server/files`) | Full control on your own VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat) |
+| <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud / WebDAV** | Universities, sovereign teams &amp; NAS WebDAV (with CORS) | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat) |
+| <img src="https://api.iconify.design/logos/google-drive.svg" width="18" height="18" align="absmiddle" alt="Google Drive" />&nbsp;**Google Drive** (`drive.file`) | Everyday consumers once public domain is funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat) |
+
 ---
 
 ## Features
@@ -90,34 +116,6 @@ Whether you're a student writing privately on one laptop, an everyday user wanti
 | `Alt + ArrowUp / ArrowDown` | Move current block up or down |
 
 </details>
-
----
-
-## Storage Matrix
-
-```mermaid
-flowchart LR
-  device["<b>Your Device</b><br/>Editor, search &amp; offline IndexedDB"]:::blue
-  cloud["<b>Your Storage</b><br/>S3 (AWS / R2 / GCS / MinIO / B2) · Dropbox · Nextcloud · NAS"]:::green
-  server["<b>Zuno Front Desk</b><br/>Hono + Postgres + Better Auth<br/><i>Sign-in &amp; sharing lists only — zero files kept</i>"]:::violet
-
-  device <-->|"Your documents &amp; assets"| cloud
-  device <-->|"Identity &amp; active devices"| server
-
-  classDef blue fill:#dbeafe,stroke:#1259e6,color:#0f296b
-  classDef green fill:#dcfce7,stroke:#00824b,color:#003d22
-  classDef violet fill:#ede9fe,stroke:#5f3ddb,color:#2e1a6b
-```
-
-| Storage Option | Best For | Availability |
-|---|---|---|
-| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** (`IndexedDB`) | Zero-setup writing on one device + ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat) |
-| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local / NAS Folder** (`Chrome`/`Edge`) | Surviving browser-data clears + local/mapped drives | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="S3-Compatible" />&nbsp;**S3-Compatible** *(AWS, R2, GCS, MinIO, B2)* | Enterprises &amp; `$0` R2/B2 cross-platform sync | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** (`app_folder`) | Everyday consumer sync (first 50 public users need no domain) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Self-Hosted Docker** (`server/files`) | Full control on your own VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat) |
-| <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud / WebDAV** | Universities, sovereign teams &amp; NAS WebDAV (with CORS) | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat) |
-| <img src="https://api.iconify.design/logos/google-drive.svg" width="18" height="18" align="absmiddle" alt="Google Drive" />&nbsp;**Google Drive** (`drive.file`) | Everyday consumers once public domain is funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat) |
 
 ---
 
