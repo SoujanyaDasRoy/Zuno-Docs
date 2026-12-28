@@ -367,7 +367,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 
 | Question | My suggestion | Your answer |
 |---|---|---|
-| [Writing help (AI)](#writing-help-ai): Who pays for the AI? | Each person uses their own key, so it costs Zuno nothing to run. |  |
+| [Writing help (AI)](#writing-help-ai): Who pays for the AI? | Each person uses their own key, so it costs Zuno nothing to run. | **Decided 2026-12-29 (BYOK, `1.1`):** Each user brings their own API key (**BYOK**) or local model (e.g., Ollama). Browser-direct works for Ollama/CORS gateways; because `OpenAI`, `Gemini`, and `Anthropic` block direct browser CORS, hosted deployments can use a stateless RAM-only CORS pass-through (Cloudflare Pages Function/Worker, zero key/text logging, explicit consent) while full RAG/citations run in the optional Docker **Python + FastAPI** container (`server/ai` on self-hosted/Oracle/VPS). |
 
 ### Before 1.2
 
@@ -2268,14 +2268,14 @@ sequenceDiagram
 **We build it in this order:**
 
 1. Keep it off until you turn it on. Off means no button and no request.
-2. Use your own key, or a model that runs on your computer.
-3. Send text straight from the browser. Private documents may not pass through Zuno's server, so it can't go that way.
-4. Show what will be sent before the first time.
+2. Use your own API key (**BYOK**, kept on your device) or a local model on your computer (such as Ollama with `OLLAMA_ORIGINS` set).
+3. Because `OpenAI`, `Gemini`, and `Anthropic` block direct browser CORS calls, add either (a) a stateless RAM-only edge pass-through (e.g., Cloudflare Pages Function, keeping no key or text) for hosted convenience with explicit user consent, or (b) the optional Docker **Python + FastAPI** service (`1.1`) for self-hosters, Oracle VPS deployments, and workspace-wide RAG/citation search.
+4. Show clearly what text leaves the device before the first request.
 5. Bring every answer in as a suggestion, using the feature from 0.6.
 
 | What can go wrong | What Zuno does |
 |---|---|
-| The service doesn't accept requests from browsers | Then it can't be used for private documents. This has to be checked for each service. |
+| A provider blocks direct browser CORS (`OpenAI`, `Gemini`, `Anthropic`) | Route only through the user's explicit stateless edge pass-through (RAM only) or their Docker FastAPI service — never store keys or text on Zuno's server. |
 | A document contains hidden orders for the AI | The AI can only propose words. It can't share, delete or open anything. |
 | The answer is wrong | Nothing has changed until you accept it. |
 

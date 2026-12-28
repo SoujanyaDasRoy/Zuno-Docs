@@ -151,7 +151,7 @@ docker compose up -d && npm run db:migrate && npm run dev:server
 | **v0.3**<br/>*Rich Content* | Media, Assets, merged tables, code, LaTeX &amp; Markdown source (**live locally**); Mermaid diagrams | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
 | **v0.4**<br/>*Pages* | Canvas/Pages toggle, pagination, headers/footers, PDF &amp; `.docx` I/O (**live locally**); per-section setup | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
 | **v0.5**<br/>*Collaborate* | Single-user comments (**live**); sharing, guest links, live co-editing &amp; conflict review | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
-| **v0.6 – v1.0+** | Suggestions, locks, passwords, Nextcloud/WebDAV, Google Drive *(domain funded)*, optional AI (`1.1`) | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
+| **v0.6 – v1.0+** | Suggestions, locks, passwords, Nextcloud/WebDAV, Google Drive *(domain funded)*, optional **BYOK AI** (`1.1`, local/stateless relay or Docker FastAPI) | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
 
 ---
 

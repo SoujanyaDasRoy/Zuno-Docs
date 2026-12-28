@@ -727,6 +727,8 @@ AI should enhance Zuno rather than become a dependency.
 
 The entire product must remain usable without AI.
 
+**Decided 2026-12-29 (BYOK & Architecture):** AI uses **Bring Your Own Key (BYOK)** or a local model (like Ollama) and stays off by default. Local models and CORS-open gateways run directly from the browser; providers that block browser CORS (`OpenAI`, `Gemini`, `Anthropic`) or heavier features (workspace RAG/citations) run either via a stateless, zero-logging pass-through with explicit user consent or via the optional self-hosted `Python + FastAPI` Docker service. Zuno never stores user AI keys or document text on a central server.
+
 ### 12.1 Writing assistance
 
 Potential capabilities:

@@ -8,7 +8,7 @@
 - **Decision:** Build the core backend (`0.1–1.0`) in **TypeScript**, and build the future optional AI service (`1.1`) separately in **Python with FastAPI** (off by default, not built yet).
 - **Reasoning:** One language across frontend and core backend simplifies type sharing, self-hosting, and future JS/TS collaboration tooling (Yjs/Automerge/Hocuspocus). Isolating AI into an optional Python/FastAPI service enforces Zuno's rule that everything works with AI turned off, while giving clean Python/AI experience later.
 - **Alternatives considered:** Building the entire backend in Python/FastAPI (stronger single-stack AI focus, but adds cross-runtime friction with JS/TS CRDT/live-room tools and frontend type sharing).
-- **Consequences:** Core server libraries (`Node.js 24`, `Hono`, `Zod`, `SQLite`) remain proposed pending explicit confirmation; auth and CRDT/live rooms remain open.
+- **Consequences:** Core backend runs TypeScript/Node/Hono/PostgreSQL/Prisma (`DEC-20261228-02/03`); auth uses `better-auth@1.7.32` (`DEC-20261228-05`); CRDT/live rooms remain `Proposed`. For `1.1` optional BYOK AI: browser calls local models (`Ollama`) or CORS-enabled gateways directly; providers blocking browser CORS (`OpenAI`, `Gemini`, `Anthropic`) require either a stateless RAM-only edge pass-through (Cloudflare Pages Function / Worker, stores zero keys or text) or the optional Docker `Python + FastAPI` AI service (self-hosted / Oracle / VPS — also handles workspace RAG, embeddings, and citation workflows).
 
 **Updated 2026-12-28 (`DEC-20261228-02`, `2026-12-28T11:20:20+05:30`):**
 - **Status:** Approved (minimal backend foundation set up)
