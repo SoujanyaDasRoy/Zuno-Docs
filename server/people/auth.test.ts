@@ -73,6 +73,10 @@ test('formatDeviceLabel turns browser User-Agent strings into plain labels', () 
     'Chrome on Windows',
   );
   assert.equal(
+    formatDeviceLabel('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0'),
+    'Edge on macOS',
+  );
+  assert.equal(
     formatDeviceLabel('Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0'),
     'Firefox on Linux',
   );

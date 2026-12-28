@@ -42,6 +42,7 @@ export function formatDeviceLabel(userAgent: string | null): string {
   if (!userAgent) return 'Unknown device';
 
   let browser = 'Browser';
+  // Chromium-based Microsoft Edge sends "Edg/" (without the "e") in User-Agent.
   if (userAgent.includes('Edg/')) browser = 'Edge';
   else if (userAgent.includes('Firefox/')) browser = 'Firefox';
   else if (userAgent.includes('Chrome/')) browser = 'Chrome';
