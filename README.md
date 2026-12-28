@@ -203,7 +203,7 @@ See [`docs/engineering/architecture.md`](docs/engineering/architecture.md) for t
 
 ### Backend / Database / Infrastructure
 
-**Not built or finalized yet.** Options under evaluation are documented in [`docs/engineering/stack.md`](docs/engineering/stack.md) and [`docs/engineering/backend.md`](docs/engineering/backend.md).
+**Decided so far (not all installed yet):** TypeScript + Node.js 24 + Hono 5 (foundation in `server/`), **PostgreSQL + Prisma** (database, not set up yet), and **Python + FastAPI** for the future optional AI service (`1.1`). Auth and CRDT libraries remain open. See [`docs/engineering/stack.md`](docs/engineering/stack.md) and [`docs/engineering/backend.md`](docs/engineering/backend.md).
 
 ---
 
@@ -315,7 +315,7 @@ When working on the repository locally:
 | [`docs/product/prd.md`](docs/product/prd.md) | Product requirements and open decisions (source of truth) |
 | [`docs/engineering/frontend.md`](docs/engineering/frontend.md) | Checklist of completed and remaining frontend items (44/68 done) |
 | [`docs/engineering/architecture.md`](docs/engineering/architecture.md) | Storage, sync, sharing models, and module boundaries |
-| [`docs/engineering/backend.md`](docs/engineering/backend.md) | Proposed backend design and step-by-step implementation lessons |
+| [`docs/engineering/backend.md`](docs/engineering/backend.md) | Proposed backend design and step-by-step build sequence |
 | [`docs/assets/backend.html`](docs/assets/backend.html) | Interactive visual walkthrough of `docs/engineering/backend.md` |
 | [`docs/product/roadmap.md`](docs/product/roadmap.md) | Release milestones and Phase 0 decisions |
 | [`docs/engineering/stack.md`](docs/engineering/stack.md) | Dependency evaluation, license audit, and current frontend stack |

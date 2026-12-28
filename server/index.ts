@@ -1,5 +1,6 @@
 import { serve } from '@hono/node-server';
 import { app } from './app.ts';
+import { disconnectDb } from './db.ts';
 
 const DEFAULT_PORT = 5281;
 
@@ -19,7 +20,9 @@ const server = serve({ fetch: app.fetch, port }, (info) => {
 });
 
 function shutdown() {
-  server.close(() => process.exit(0));
+  server.close(() => {
+    void disconnectDb().finally(() => process.exit(0));
+  });
 }
 
 process.on('SIGINT', shutdown);

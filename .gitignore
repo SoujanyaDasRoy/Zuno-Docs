@@ -3,6 +3,7 @@
 # Downloaded or built. "npm install" and "npm run build" make them again.
 node_modules/
 dist/
+server/generated/
 coverage/
 .vite/
 *.tsbuildinfo

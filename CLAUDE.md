@@ -9,9 +9,9 @@ Open-source, web-based document editor and workspace: Notion-style blocks and wo
 ## 1. Current State & Working Notes
 
 - **Stage:** Phase 0 — frontend baseline complete through Parts 1–3 (44/68 items in [docs/engineering/frontend.md](docs/engineering/frontend.md)); 24 items remain (Parts 4–6).
-- **Persistence today:** Browser-only (IndexedDB + `localStorage` for small UI preferences). A minimal Hono server foundation exists in `server/` (`GET /api/health` on port `5281`), with no database, sign-in, sync, or live sharing yet.
-- **Repository:** Git is initialized on `main`, tracking `origin` (`SoujanyaDasRoy/Zuno-Docs`) with baseline commit `cd4d813`. The folder sits under a `OneDrive` path, though the owner confirmed OneDrive is not syncing; do not enable sync for this folder without moving the repo first.
-- **Next step:** Confirm the remaining pre-0.1 decisions ([docs/product/prd.md](docs/product/prd.md) §25, [docs/engineering/backend.md](docs/engineering/backend.md) §8) and continue [docs/engineering/backend.md](docs/engineering/backend.md) §7 with **Lesson 3 ("A notebook" — SQLite)**, choosing between built-in `node:sqlite` (experimental warning in Node 24) and `better-sqlite3`. Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
+- **Persistence today:** Frontend is browser-only (IndexedDB + `localStorage` for small UI preferences). Backend in `server/` has Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up with the starter `notes` smoke-test table (`GET`/`POST /api/notes` on port `5281`). No auth, sync, or live sharing yet.
+- **Repository:** Git is initialized on `main`, tracking `origin` (`SoujanyaDasRoy/Zuno-Docs`) with latest push `2053c27`. The folder sits under a `OneDrive` path, though the owner confirmed OneDrive is not syncing; do not enable sync for this folder without moving the repo first.
+- **Next step:** Verify the `notes` smoke-test endpoints end to end, then build the **offline merge prototype** (`Yjs` vs. `Automerge`) and **storage-scope prototype** (shared-only key) from [docs/engineering/backend.md](docs/engineering/backend.md) §7 before real `0.1` tables (`User`, `Session`). Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
 
 ### Documentation map (read before acting)
 
@@ -31,7 +31,7 @@ Open-source, web-based document editor and workspace: Notion-style blocks and wo
 
 - The owner is learning while building Zuno. Use plain words, define new technical terms the first time they appear, and use diagrams when clearer than prose.
 - Include a clear recommendation with every question. Ask the single most important question first.
-- Build the backend one lesson at a time in the order of [docs/engineering/backend.md](docs/engineering/backend.md) §7, waiting for the owner before advancing:
+- Build the backend one small milestone at a time following the sequence in [docs/engineering/backend.md](docs/engineering/backend.md) §7, waiting for the owner before advancing:
   1. Show what it does and why (with a diagram), and agree on it.
   2. Build the smallest piece with visible output.
   3. Let the owner run it, change something, and break it on purpose.
@@ -152,10 +152,10 @@ Only conventions grounded in this repository are listed below. Backend/server/AP
   - Deliberately uses two databases (`zuno`: `docs`, `folders`, `tags`, `pictures`; `zuno-more`: `versions`, `notes`) so adding stores never blocks tabs running older versions, and note edits never rewrite large media blobs.
   - Saves are per-record with `durability: 'strict'`. `writeDoc` enforces optimistic concurrency via `rev`. `onclose` clears the cached handle so saves recover after cleared site data.
   - Generate IDs with `crypto.getRandomValues` (`newId`), not `crypto.randomUUID`, so self-hosted HTTP deployments work without a secure context.
-- **Server database:** Not chosen or built yet ([docs/engineering/backend.md](docs/engineering/backend.md) and [docs/engineering/stack.md](docs/engineering/stack.md) hold proposals only).
+- **Server database:** **PostgreSQL 17 + Prisma 7.10.1** (`@prisma/adapter-pg`, `pg`, `DEC-20261228-03`; supersedes earlier SQLite suggestion). `server/db.ts` is the only file that imports `PrismaClient`; `server/generated/` is gitignored and generated via `npm run db:generate` (`prisma.config.ts` loads `.env` natively via `process.loadEnvFile`). Keep `prisma`, `@prisma/client`, and `@prisma/adapter-pg` pinned to matching versions (`7.10.1` currently, since `prisma@8.0.1` shipped ahead of `@prisma/client@7.10.1`).
 
 ### Backend, API, Auth & Authorization *(foundation only)*
-- Core server foundation lives in `server/` (`app.ts` routes, `index.ts` Node entrypoint, `app.test.ts` tests) using **TypeScript + Node.js 24 + Hono 5 + `@hono/node-server`**. Do not add database, auth, validation, or CRDT packages until the lesson/feature that needs them is approved ([docs/product/prd.md](docs/product/prd.md) §25, [docs/engineering/backend.md](docs/engineering/backend.md) §8).
+- Core server foundation lives in `server/` (`app.ts` routes, `db.ts` Prisma gateway, `index.ts` Node entrypoint, `app.test.ts` tests) using **TypeScript + Node.js 24 + Hono 5 + `@hono/node-server` + PostgreSQL + Prisma 7.10.1**. Do not add auth, validation, or CRDT packages until the feature that needs them is approved ([docs/product/prd.md](docs/product/prd.md) §25, [docs/engineering/backend.md](docs/engineering/backend.md) §8).
 - Keep it a modular monolith (single deployable program, vendor-neutral for self-hosting), keep `server/` and `src/` cleanly separated (no importing browser modules from `server/` or server modules from `src/`), enforce every authorization check on the server, separate identity from storage grants, and keep secrets strictly in `.env` (gitignored — copy from `.env.example`; never in code, docs, tests, logs, or client bundles).
 
 ### Validation & Error Handling

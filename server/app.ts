@@ -1,17 +1,48 @@
 import { Hono } from 'hono';
+import { addNote, listNotes, type NoteRecord } from './db.ts';
+
+const MAX_NOTE_LENGTH = 500;
+
+export type AppDeps = {
+  listNotes: () => Promise<NoteRecord[]>;
+  addNote: (text: string) => Promise<NoteRecord>;
+};
+
+const defaultDeps: AppDeps = { listNotes, addNote };
 
 /**
  * Builds Zuno's HTTP app without opening a network port.
  * Tests call `app.request(...)` directly; `index.ts` attaches it to Node's HTTP server.
- * Add each feature's module (database, sign-in, sharing) as it is built rather than creating empty folders early.
  */
-export function createApp() {
+export function createApp(deps: AppDeps = defaultDeps) {
   const app = new Hono();
 
   // --- Routes ---
 
   app.get('/api/health', (context) => {
     return context.json({ ok: true, service: 'zuno-server' });
+  });
+
+  // Temporary smoke-test routes to verify PostgreSQL persistence across server restarts.
+  app.get('/api/notes', async (context) => {
+    const notes = await deps.listNotes();
+    return context.json({ notes });
+  });
+
+  app.post('/api/notes', async (context) => {
+    const body: unknown = await context.req.json().catch(() => null);
+    const rawText = typeof body === 'object' && body !== null && 'text' in body ? body.text : undefined;
+    const text = typeof rawText === 'string' ? rawText.trim() : '';
+
+    if (!text) {
+      return context.json({ error: 'Provide a non-empty "text" string.' }, 400);
+    }
+    if (text.length > MAX_NOTE_LENGTH) {
+      return context.json({ error: `Note text must be ${MAX_NOTE_LENGTH} characters or fewer.` }, 400);
+    }
+
+    const note = await deps.addNote(text);
+    return context.json({ note }, 201);
   });
 
   // --- Error handling ---

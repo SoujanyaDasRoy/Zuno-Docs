@@ -8,12 +8,22 @@
 - **Decision:** Build the core backend (`0.1–1.0`) in **TypeScript**, and build the future optional AI service (`1.1`) separately in **Python with FastAPI** (off by default, not built yet).
 - **Reasoning:** One language across frontend and core backend simplifies type sharing, self-hosting, and future JS/TS collaboration tooling (Yjs/Automerge/Hocuspocus). Isolating AI into an optional Python/FastAPI service enforces Zuno's rule that everything works with AI turned off, while giving clean Python/AI experience later.
 - **Alternatives considered:** Building the entire backend in Python/FastAPI (stronger single-stack AI focus, but adds cross-runtime friction with JS/TS CRDT/live-room tools and frontend type sharing).
-- **Consequences:** Core server libraries (`Node.js 24`, `Hono`, `Zod`, `SQLite`) remain proposed pending explicit confirmation; auth (Lesson 6) and CRDT/live rooms (Lesson 4) remain open.
+- **Consequences:** Core server libraries (`Node.js 24`, `Hono`, `Zod`, `SQLite`) remain proposed pending explicit confirmation; auth and CRDT/live rooms remain open.
 
 **Updated 2026-12-28 (`DEC-20261228-02`, `2026-12-28T11:20:20+05:30`):**
 - **Status:** Approved (minimal backend foundation set up)
-- **Decision:** Set up the core server foundation with **Node.js 24**, **Hono 5** (MIT), and **@hono/node-server 2.2** (MIT) in `server/`. Do **not** install `Zod`, SQLite drivers, auth libraries, or CRDT libraries until the lesson/feature that actually uses them.
-- **Consequences:** `server/app.ts`, `server/index.ts`, `server/app.test.ts`, and `.env.example` exist (`GET /api/health` on port `5281`). `Zod` and `SQLite` (`node:sqlite` built-in vs `better-sqlite3`) are next; auth (Lesson 6) and CRDT/live rooms (Lesson 4) remain open.
+- **Decision:** Set up the core server foundation with **Node.js 24**, **Hono 5** (MIT), and **@hono/node-server 2.2** (MIT) in `server/`. Do **not** install `Zod`, SQLite drivers, auth libraries, or CRDT libraries until the feature that actually uses them.
+- **Consequences:** `server/app.ts`, `server/index.ts`, `server/app.test.ts`, and `.env.example` exist (`GET /api/health` on port `5281`). `Zod` and `SQLite` (`node:sqlite` built-in vs `better-sqlite3`) are next; auth and CRDT/live rooms remain open.
+
+**Decided 2026-12-28 (`DEC-20261228-03`, `2026-12-28T11:47:12+05:30`):**
+- **Status:** Approved *(supersedes the SQLite server-database suggestion in `DEC-20261228-02`, §1, and `backend.md` §9)*
+- **Context:** Selecting Zuno's server database and data-access layer for front-desk tables (users, linked sign-in providers, sessions, storage connections, sharing permissions, share links, folder contents, switches, notifications, access logs, future API keys). User document content remains in user-owned storage.
+- **Decision:** Use **PostgreSQL** with **Prisma** (Apache-2.0, AGPL-3.0 compatible) for the server database (`server/db`).
+- **Reasoning:** Fits Zuno's long-term multi-user and multi-server direction (`0.1–1.0+` and potential Enterprise edition), handles concurrent writes cleanly, stays self-hostable via Docker Compose (`app` + `postgres`), and provides typed queries and managed schema migrations alongside strong production/resume alignment.
+- **Alternatives considered:**
+  - *SQLite (Superseded):* simpler single-file self-hosting with no extra process, but hits single-machine write/scaling limits if hosted Zuno grows past one server.
+  - *PostgreSQL + plain SQL (`pg`):* fewer dependencies and direct SQL control with no code-generation step; owner prefers Prisma for typed queries and migrations.
+- **Consequences:** Database access stays isolated inside `server/db`. Self-hosting docs will use Docker Compose. Prisma packages, schema, and migrations are added once PostgreSQL (or Docker) is installed locally. `Zod` (first validated route), auth, and CRDT/live rooms remain open.
 
 **In use, not decided:** the front end also needed an editor, a build tool and fonts. Section 11 lists what it uses today and how hard each part would be to change.
 

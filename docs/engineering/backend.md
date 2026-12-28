@@ -313,7 +313,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 | What has to keep working if Zuno's server goes away? | Everything you write on your own, as in [section 6](#6-what-still-works-when-something-breaks). |  |
 | What if a file is changed or removed outside Zuno? | Compare fingerprints, never overwrite, and ask before letting anything go. |  |
 | When does Zuno say "Saved"? | Only after your storage has confirmed it. |  |
-| Which tools do we build the server with? | The ones listed in [section 9](#9-suggested-tools). | **Partly decided 2026-12-28 (`DEC-20261228-01`, `DEC-20261228-02`):** core backend in **TypeScript + Node.js 24 + Hono 5** (foundation set up in `server/`); optional future AI service (`1.1`) in **Python + FastAPI**. `Zod` and `SQLite` driver (`node:sqlite` vs `better-sqlite3`) are added when their lessons start; auth (Lesson 6) and CRDT (Lesson 4) remain open. |
+| Which tools do we build the server with? | The ones listed in [section 9](#9-suggested-tools). | **Partly decided 2026-12-28 (`DEC-20261228-01`, `DEC-20261228-02`, `DEC-20261228-03`):** core backend in **TypeScript + Node.js 24 + Hono 5** (foundation set up in `server/`); server database in **PostgreSQL + Prisma** *(supersedes the SQLite suggestion)*; optional future AI service (`1.1`) in **Python + FastAPI**. `Zod` is added with the first validated route; auth and CRDT remain open. |
 | [Sign in](#sign-in): Which sign-in comes first? | Google. It stays a separate question from storage, as the PRD asks. |  |
 | [Connect your storage](#connect-your-storage): Which storage comes first? | Google Drive. I expect most people to have it already, and this permission needs only Google's lightest review. |  |
 | [Two devices, one document](#two-devices-one-document): Which tool joins the changes? | Yjs, if it passes prototype 1. Otherwise Automerge. |  |
@@ -386,7 +386,7 @@ Suggestions only. All of them are free, and none of them blocks a paid edition l
 | Answers requests | **Hono 5** | Small, and not tied to one cloud company. | MIT |
 | Checks what comes in | **Zod 4** | Door two: right form, right size. | MIT |
 | Sign-in | **Better Auth 1.7** | Has several accounts built in. It has belonged to the company Vercel since July 2026 and stays open source. | MIT |
-| Database | **SQLite** | One file and no extra program to run, which suits self-hosting. | Public domain |
+| Database | **PostgreSQL + Prisma** *(Decided `DEC-20261228-03`, supersedes SQLite)* | Multi-user/multi-server ready, typed queries, managed migrations; self-hostable via Docker Compose. | PostgreSQL License, Apache-2.0 |
 | Joins changes | **Yjs 13** | The most used. Only if it passes prototype 1. | MIT |
 | Live rooms | **Hocuspocus 4** | Made for Yjs. Can turn people away or make them read-only. | MIT |
 | Search | **MiniSearch 7** | Runs on the device. | MIT |
