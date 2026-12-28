@@ -56,11 +56,9 @@ No dates: they depend on who is building and for how many hours a week.
 - The rest of the tech stack. It can't depend on services that only one cloud vendor offers, because self-hosting is supported. On hold until the architecture is settled; [stack.md](../engineering/stack.md) holds the research so far.
 - "AGPL version 3 only" or "or later" (§25 G), before the repository goes public.
 - How one workspace holds several people (§25 D). Sharing, company sign-on and any per-user pricing depend on it.
-- First cloud storage service to support (§25 B).
 - What Zuno's own service may keep (§25 B). Recommended: account details, storage connections and sharing permissions only, never document content.
 - What happens when a file is changed, moved or deleted directly in the user's storage (§25 B).
 - Saving (§25 C). Recommended: save locally on every change, sync in the background.
-- First sign-in provider (§3.2). Recommended: one for 0.1, more later, without tying a user's identity to that provider.
 
 **Decided 2026-12-23**
 - Zuno hosts no files; users keep them on their device, in connected cloud storage or on their own server (§3.4).
@@ -81,6 +79,10 @@ No dates: they depend on who is building and for how many hours a week.
 - Zuno is one app, split into modules ([architecture.md](../engineering/architecture.md), section 11).
 - The front end is built now, before the rest of Phase 0 is finished.
 - The front end gets finished first, with no dead button, page or setting. The backend comes after it ([frontend.md](../engineering/frontend.md)).
+
+**Decided 2026-12-28 / 2026-12-29**
+- Sign-in (`0.1`): Google, GitHub, and Discord internally (`better-auth`, identity scopes only).
+- Storage (`§25 B`): **Google Drive (`drive.file` scope only)** first in `0.1`, **self-hosted server storage** in `0.2`, and **Dropbox (`app_folder`) + Nextcloud / WebDAV** in `0.8`. OneDrive, Box, Apple iCloud Drive, and Proton Drive are dropped/deferred to avoid portal verification friction, paid/call-capped developer tiers, or missing open web REST APIs.
 
 **Prototype, then throw away**
 1. Two devices edit one document offline, then sync through ordinary cloud storage with no Zuno server holding the file, and no text is lost. This is the riskiest part of the plan.
@@ -215,10 +217,10 @@ Buttons for missing features are already in place where the approved design has 
 
 ## 0.8: Files and storage
 
-**Decide first:** which further storage services, how Zuno permissions map to theirs, and whether files Zuno didn't create are indexed (§25 B, §25 E).
+**Decide first:** how Zuno permissions map to connected storage permissions, and whether files Zuno didn't create are indexed (§25 B, §25 E).
 
 - Remaining document formats (§10.1), and import or preview for the other file types (§10.2 to §10.6). Publish a table saying which formats can be edited, imported or only previewed.
-- More cloud storage services, always connected separately from sign-in (§3.1, §3.2, §3.4).
+- **Dropbox (`app_folder`)** and **Nextcloud / WebDAV** cloud storage connectors, always connected separately from sign-in (§3.1, §3.2, §3.4).
 - Search and filtering across connected storage (§6.1, §6.2).
 - Asset metadata: view, edit and protect (§11.3, §11.4).
 - More sign-in providers (§3.2).

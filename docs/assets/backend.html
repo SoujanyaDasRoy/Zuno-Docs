@@ -589,7 +589,7 @@ const plan = {
     bk: { name: 'Backup', hue: 'green', pic: 'disk' },
     dr: { name: 'Front door', hue: 'violet', pic: 'door' },
     g1: { name: 'Google Drive', hue: 'orange', pic: 'shelf' },
-    g2: { name: 'OneDrive', hue: 'orange', pic: 'shelf' },
+    g2: { name: 'Nextcloud / WebDAV', hue: 'orange', pic: 'shelf' },
     g3: { name: 'Dropbox', hue: 'orange', pic: 'shelf' },
     ai: { name: 'AI service', hue: 'yellow', pic: 'bubble' },
     pr: { name: 'Another program', hue: 'pink', pic: 'code' },
@@ -659,7 +659,7 @@ const plan = {
         ['Your Drive is full', 'Changes stay on your device, marked as waiting, and Zuno says why.'],
       ],
       done: 'The next day Zuno saves to Drive without asking again, and the server’s database holds no key.',
-      ask: ['Which storage comes first?', 'Google Drive. I expect most people to have it already, and this permission needs only Google’s lightest review.'],
+      ask: ['Which storage comes first?', 'Decided 2026-12-29 (DEC-20261229-01): Google Drive (drive.file scope only) first in 0.1 — zero API fee and standard free OAuth review without a paid CASA audit.'],
       words: ['API', 'token', 'scope'],
     },
     {
@@ -1462,11 +1462,11 @@ const plan = {
     // ---------- 0.8 Files and storage ----------
     {
       id: 'more-storage', at: '0.8', name: 'More storage services', ref: '§3.4', icon: 'hard-drive', zone: 'st',
-      what: 'OneDrive, Dropbox and others. The app always asks for the same five things.',
+      what: 'Dropbox, Nextcloud / WebDAV, and others. The app always asks for the same five things.',
       lanes: ['me', 'g1', 'g2', 'g3'],
       flow: [
         ['me', 'g1', '“Write”, said Google’s way'],
-        ['me', 'g2', '“Write”, said Microsoft’s way'],
+        ['me', 'g2', '“Write”, said WebDAV’s way'],
         ['me', 'g3', '“Write”, said Dropbox’s way'],
       ],
       keep: { me: 'One small translator for each service.', st: 'The same Zuno folder, wherever it is.', sv: 'Which service you connected.' },
@@ -1474,12 +1474,12 @@ const plan = {
         'Write one translator per service for the same five actions.',
         'Run one set of tests on all of them: two devices, slow line, full storage, file removed behind Zuno’s back.',
         'Find out how each one tells apps about changes.',
-        'Repeat prototype 4 for each. OneDrive and Dropbox give every app a folder of its own, which fits the two shelves.',
-        'Apply for Dropbox’s approval early. It is needed soon after 50 users.',
+        'Repeat prototype 4 for each. Dropbox gives every app a folder of its own, and Nextcloud/WebDAV uses a user-chosen Zuno folder, fitting the two shelves.',
+        'Apply for Dropbox’s free production approval early. It is needed within two weeks after 50 users.',
       ],
       wrong: [['A service changes its rules or closes', 'Only its translator changes, and you can move to another storage.']],
       done: 'Every service passes the same tests.',
-      ask: ['Which services come next?', 'Ask the first testers what they use. My guess: OneDrive, then Dropbox.'],
+      ask: ['Which services come next?', 'Decided 2026-12-29 (DEC-20261229-01): Dropbox (app_folder) and Nextcloud / WebDAV in 0.8 (plus self-hosted server/files in 0.2). OneDrive, Box, iCloud Drive, and Proton Drive are excluded to avoid portal friction, call-capped tiers, or closed APIs.'],
       words: ['adapter'],
     },
     {
@@ -1824,7 +1824,7 @@ const plan = {
       ['Suggest, lock, protect', 'Suggestions, locks, passwords, limits, access history.', 'You open a protected file straight from Drive and see only scrambled text.', ['encryption', 'audit log']],
     ]],
     ['0.8 and 1.0', '', [
-      ['More places', 'OneDrive, Dropbox, moving, more sign-ins.', 'You move a whole workspace, and nothing is missing.', ['adapter', 'migration']],
+      ['More places', 'Dropbox, Nextcloud / WebDAV, moving, more sign-ins.', 'You move a whole workspace, and nothing is missing.', ['adapter', 'migration']],
       ['For real', 'A real address, backups, a security check.', 'You delete the database and bring it back from last night’s copy.', ['container', 'HTTPS']],
     ]],
     ['After 1.0', '', [
@@ -1843,7 +1843,7 @@ const plan = {
     ['0.5', 'Which rules must be impossible to get round?', 'Opening, commenting and editing: the server enforces them. Copying and printing: only discouraged. Guest view/comment without cloud accounts uses a transient Subduction WebSocket relay (DEC-20261228-04, RAM only).'],
     ['0.5', 'Whose storage holds a team’s documents?', 'One that belongs to the team, not to an employee who may leave.'],
     ['0.5', 'How does one workspace hold several people?', 'Start with shared folders, which need nothing new. A workspace that belongs to a team can come later.'],
-    ['0.8', 'Does sharing in Zuno also share the file in Drive or OneDrive?', 'No. Guest lists stay in Zuno, and nobody is added to the file itself.'],
+    ['0.8', 'Does sharing in Zuno also share the file in Drive or Dropbox?', 'No. Guest lists stay in Zuno, and nobody is added to the file itself.'],
   ],
 
   tools: [
@@ -1855,14 +1855,14 @@ const plan = {
     ['Database', 'PostgreSQL + Prisma', 'Decided DEC-20261228-03 (supersedes SQLite): multi-server ready, typed queries, managed migrations; self-hostable via Docker Compose.', 'PostgreSQL License, Apache-2.0'],
     ['Joins changes', 'Automerge 3.6 + Repo 3 + Subduction', 'Proposed (POC 0–4 + 6 passed in Node). Single CRDT candidate with minimal adapter fixes (POC 1b) and 5 fast-check production rules (POC 6); supersedes Yjs and rejects RxDB Drive/OneDrive.', 'MIT'],
     ['Live rooms / guest relay', 'Subduction WebSocket relay', 'Decided DEC-20261228-04 (Transport 1 of 2): transient RAM-only relay on Zuno’s Hono server for live peers and guests without cloud accounts (replaces Hocuspocus candidate).', 'MIT'],
-    ['Async offline cloud sync', 'Immutable change-envelope mailbox', 'Proposed (POC 4 passed; Transport 2 of 2): SHA-256-verified Automerge change files (schemaVersion: 1) in user-owned Drive/OneDrive/Dropbox folders; multi-account safe. RxDB Drive/OneDrive rejected.', 'Ours (on Automerge)'],
+    ['Async offline cloud sync', 'Immutable change-envelope mailbox', 'Proposed (POC 4 passed; Transport 2 of 2): SHA-256-verified Automerge change files (schemaVersion: 1) in user-owned Drive / Dropbox / WebDAV folders; multi-account safe. RxDB Drive/OneDrive rejected.', 'Ours (on Automerge)'],
     ['Search', 'MiniSearch 7', 'Runs on the device.', 'MIT'],
   ],
 
   // What I read, and what it changed: [fact, what follows from it, source, link]
   facts: [
     ['Google’s smallest Drive permission covers only files that you open with an app or share with it.', 'Zuno can’t see the rest of your Drive.', 'Google: Drive permissions', 'https://developers.google.com/workspace/drive/api/guides/api-specific-auth'],
-    ['OneDrive can limit an app to a single folder.', 'The two shelves should work there too.', 'Microsoft: app folder', 'https://learn.microsoft.com/en-us/graph/onedrive-sharepoint-appfolder'],
+    ['OneDrive can limit an app to a single folder (dropped DEC-20261229-01 due to portal friction).', 'Kept on file as reference; Zuno uses Dropbox + Nextcloud/WebDAV in 0.8 instead.', 'Microsoft: app folder', 'https://learn.microsoft.com/en-us/graph/onedrive-sharepoint-appfolder'],
     ['Dropbox can do the same, and wants to approve an app soon after its first 50 users.', 'Apply early.', 'Dropbox: developer guide', 'https://www.dropbox.com/developers/reference/developer-guide'],
     ['A Google account made for a program can’t own any files.', 'Zuno gets no Google account of its own. It uses a second connection from each person who shares.', 'Google: Drive errors', 'https://developers.google.com/workspace/drive/api/guides/handle-errors'],
     ['Google ends a renewal key after six months without use, or after 7 days while an app is in “testing”.', 'Connecting again has to be one easy click.', 'Google: OAuth', 'https://developers.google.com/identity/protocols/oauth2'],

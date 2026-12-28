@@ -296,7 +296,7 @@ flowchart LR
 |  | 14 | **A live room** | Typing together, with cursors. | Two windows, one document, and you see both cursors move. | WebSocket, memory |
 |  | 15 | **Around the room** | Comments, bell, visitor book, choosing versions, handing over. | A guest leaves a comment, and your bell rings. | event, validation |
 | **0.6 Control** | 16 | **Suggest, lock, protect** | Suggestions, locks, passwords, limits, access history. | You open a protected file straight from Drive and see only scrambled text. | encryption, audit log |
-| **0.8 and 1.0** | 17 | **More places** | OneDrive, Dropbox, moving, more sign-ins. | You move a whole workspace, and nothing is missing. | adapter, migration |
+| **0.8 and 1.0** | 17 | **More places** | Dropbox, Nextcloud / WebDAV, moving, more sign-ins. | You move a whole workspace, and nothing is missing. | adapter, migration |
 |  | 18 | **For real** | A real address, backups, a security check. | You delete the database and bring it back from last night's copy. | container, HTTPS |
 | **After 1.0** | 19 | **Beyond** | AI, other programs, Zuno Sheets. | A tiny program of your own talks to Zuno. | API, model |
 
@@ -315,7 +315,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 | When does Zuno say "Saved"? | Only after your storage has confirmed it. |  |
 | Which tools do we build the server with? | The ones listed in [section 9](#9-suggested-tools). | **Decided 2026-12-28 (`DEC-20261228-01` to `DEC-20261228-05`):** core backend in **TypeScript + Node.js 24 + Hono 5**; database in **PostgreSQL + Prisma** *(supersedes SQLite)*; Sign-In & Sessions in **`better-auth@1.7.32`** (`server/people/auth.ts`, DB tables migrated); optional future AI service (`1.1`) in **Python + FastAPI**. `Zod` is included via Better Auth and added to Zuno routes as they need validation; CRDT remains `Proposed` pending browser/OAuth verification. |
 | [Sign in](#sign-in): Which sign-in comes first? | Google. It stays a separate question from storage, as the PRD asks. | **Decided 2026-12-28 (`DEC-20261228-05`; updated `2026-12-29`):** Support **Google, GitHub, and Discord** internally (identity scopes only — separate from storage permissions; Microsoft sign-in replaced by Discord for v0.1; Apple & email alerts deferred; one account per browser; 30-day rolling + 90-day hard cap; no auto-linking). Google tested live; GitHub/Discord `.env` keys pending. |
-| [Connect your storage](#connect-your-storage): Which storage comes first? | Google Drive. I expect most people to have it already, and this permission needs only Google's lightest review. |  |
+| [Connect your storage](#connect-your-storage): Which storage comes first? | Google Drive. I expect most people to have it already, and this permission needs only Google's lightest review. | **Decided 2026-12-29 (`DEC-20261229-01`):** **Google Drive (`drive.file` scope only)** first in `0.1` (`$0` API cost, free standard OAuth review without CASA audit), alongside browser-local IndexedDB. |
 | [Two devices, one document](#two-devices-one-document): Which tool joins the changes? | Yjs, if it passes prototype 1. Otherwise Automerge. | **Updated 2026-12-28 (`Proposed`, POC 0–4 + 6 passed in Node):** **Automerge 3.6 + Repo 3.0 + Subduction 3.0** passed POC 1b (adapter fixes), POC 2 (rejected `@manuscripts/track-changes-plugin`), POC 3 (conflict review), POC 4 (two-transport design: live Subduction WS relay + async immutable SHA-256 cloud change-envelope mailbox; **RxDB Drive/OneDrive rejected**), and POC 6 (`fast-check` fault suite, 5 concrete production rules recorded in [architecture.md](architecture.md)). Still untested: browser IndexedDB, Playwright UI, and real cloud OAuth. Do not combine Yjs and Automerge. |
 | [Folders, tags and titles](#folders-tags-and-titles): Where do folder names and titles live? | In your storage. The server can't leak names that it doesn't have. |  |
 | [Version history](#version-history): How many old versions stay? | All of them for two days, then one a day for a month, then one a week. | **As suggested.** Decided 2026-12-26. A version with a name always stays. |
@@ -360,8 +360,8 @@ You don't have to answer these now. I ask each one when we get there. When you d
 
 | Question | My suggestion | Your answer |
 |---|---|---|
-| Does sharing in Zuno also share the file in Drive or OneDrive? | No. Guest lists stay in Zuno, and nobody is added to the file itself. |  |
-| [More storage services](#more-storage-services): Which services come next? | Ask the first testers what they use. My guess: OneDrive, then Dropbox. |  |
+| Does sharing in Zuno also share the file in Drive or Dropbox? | No. Guest lists stay in Zuno, and nobody is added to the file itself. |  |
+| [More storage services](#more-storage-services): Which services come next? | Ask the first testers what they use. My guess: OneDrive, then Dropbox. | **Decided 2026-12-29 (`DEC-20261229-01`):** **Dropbox (`app_folder`)** and **Nextcloud / WebDAV** (`0.8`), with **self-hosted `server/files`** earlier in `0.2`. OneDrive, Box, Apple iCloud Drive, and Proton Drive are excluded to avoid developer-portal friction, call-capped developer tiers, or closed APIs. |
 
 ### Before 1.1
 
@@ -389,7 +389,7 @@ Suggestions only. All of them are free, and none of them blocks a paid edition l
 | Database | **PostgreSQL + Prisma** *(Decided `DEC-20261228-03`, supersedes SQLite)* | Multi-user/multi-server ready, typed queries, managed migrations; self-hostable via Docker Compose. | PostgreSQL License, Apache-2.0 |
 | Joins changes | **Automerge 3.6 + Repo 3.0 + Subduction 3.0** *(Proposed, POC 0–4 + 6 passed in Node)* | Single CRDT engine candidate with minimal Zuno adapter fixes (POC 1b) and 5 `fast-check` production rules (POC 6). Earlier Yjs and RxDB Drive/OneDrive candidates are superseded/rejected. | MIT |
 | Live rooms / guest relay | **Subduction WebSocket relay** *(Decided `DEC-20261228-04`)* | Transport 1 of 2: transient RAM-only relay on Zuno's Hono server for live peers and guests without cloud accounts (replaces Hocuspocus candidate). | MIT |
-| Async offline cloud sync | **Immutable change-envelope mailbox** *(Proposed, POC 4 passed)* | Transport 2 of 2: content-addressed SHA-256 Automerge change files (`schemaVersion: 1`) in user-owned Drive/OneDrive/Dropbox folders; multi-account safe. RxDB Drive/OneDrive rejected. | Ours (on Automerge) |
+| Async offline cloud sync | **Immutable change-envelope mailbox** *(Proposed, POC 4 passed)* | Transport 2 of 2: content-addressed SHA-256 Automerge change files (`schemaVersion: 1`) in user-owned Drive / Dropbox / WebDAV folders; multi-account safe. RxDB Drive/OneDrive rejected. | Ours (on Automerge) |
 | Search | **MiniSearch 7** | Runs on the device. | MIT |
 
 ## 10. What I checked
@@ -397,7 +397,7 @@ Suggestions only. All of them are free, and none of them blocks a paid edition l
 | What I read | So | Source |
 |---|---|---|
 | Google's smallest Drive permission covers only files that you open with an app or share with it. | Zuno can't see the rest of your Drive. | [Google: Drive permissions](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) |
-| OneDrive can limit an app to a single folder. | The two shelves should work there too. | [Microsoft: app folder](https://learn.microsoft.com/en-us/graph/onedrive-sharepoint-appfolder) |
+| OneDrive can limit an app to a single folder *(dropped `DEC-20261229-01` due to portal verification friction)*. | Kept on file as reference; Zuno uses Dropbox + Nextcloud/WebDAV in `0.8` instead. | [Microsoft: app folder](https://learn.microsoft.com/en-us/graph/onedrive-sharepoint-appfolder) |
 | Dropbox can do the same, and wants to approve an app soon after its first 50 users. | Apply early. | [Dropbox: developer guide](https://www.dropbox.com/developers/reference/developer-guide) |
 | A Google account made for a program can't own any files. | Zuno gets no Google account of its own. It uses a second connection from each person who shares. | [Google: Drive errors](https://developers.google.com/workspace/drive/api/guides/handle-errors) |
 | Google ends a renewal key after six months without use, or after 7 days while an app is in "testing". | Connecting again has to be one easy click. | [Google: OAuth](https://developers.google.com/identity/protocols/oauth2) |
@@ -1965,7 +1965,7 @@ sequenceDiagram
 
 ### More storage services
 
-OneDrive, Dropbox and others. The app always asks for the same five things. (PRD §3.4)
+Dropbox, Nextcloud / WebDAV, and other open-protocol hosts. The app always asks for the same five things. (PRD §3.4)
 
 ```mermaid
 %%{wrap}%%
@@ -1978,13 +1978,13 @@ sequenceDiagram
     participant g1 as Google Drive
   end
   box rgba(255,139,55,.18)
-    participant g2 as OneDrive
+    participant g2 as Nextcloud / WebDAV
   end
   box rgba(255,139,55,.18)
     participant g3 as Dropbox
   end
   me->>g1: "Write", said Google's way
-  me->>g2: "Write", said Microsoft's way
+  me->>g2: "Write", said WebDAV's way
   me->>g3: "Write", said Dropbox's way
 ```
 
@@ -1997,8 +1997,8 @@ sequenceDiagram
 1. Write one translator per service for the same five actions.
 2. Run one set of tests on all of them: two devices, slow line, full storage, file removed behind Zuno's back.
 3. Find out how each one tells apps about changes.
-4. Repeat prototype 4 for each. OneDrive and Dropbox give every app a folder of its own, which fits the two shelves.
-5. Apply for Dropbox's approval early. It is needed soon after 50 users.
+4. Repeat prototype 4 for each. Dropbox gives every app a folder of its own, and Nextcloud/WebDAV uses a user-selected Zuno folder, fitting the two shelves.
+5. Apply for Dropbox's free production approval early. It is needed within two weeks after 50 users.
 
 | What can go wrong | What Zuno does |
 |---|---|

@@ -33,9 +33,16 @@
 **Decided 2026-12-28 (`DEC-20261228-05`, `2026-12-28T23:40:13+05:30`; updated `2026-12-29T00:09:53+05:30`):**
 - **Status:** Approved
 - **Context:** Implementing `0.1` Sign-In & Sessions internally inside Zuno's self-hostable Hono + PostgreSQL server while requiring accounts to limit spam, keeping sign-in identity separate from storage permissions, and keeping security code small and reviewable.
-- **Decision:** Use **`better-auth@1.7.32`** (MIT) with Prisma/PostgreSQL for internal OAuth sign-in supporting **Google, GitHub, and Discord** *(updated 2026-12-29: replaced Microsoft for v0.1 because Azure/Entra added a developer-account gate; OneDrive remains planned under 0.8 storage)* — identity scopes only; Apple and external email alerts deferred; one account per browser; immediate account deletion; 30-day rolling expiry + 90-day hard lifetime cap; `cookieCache: false`; `accountLinking: { enabled: false }`; atomic database rate limiting.
+- **Decision:** Use **`better-auth@1.7.32`** (MIT) with Prisma/PostgreSQL for internal OAuth sign-in supporting **Google, GitHub, and Discord** *(updated 2026-12-29: replaced Microsoft for v0.1 because Azure/Entra added a developer-account gate)* — identity scopes only; Apple and external email alerts deferred; one account per browser; immediate account deletion; 30-day rolling expiry + 90-day hard lifetime cap; `cookieCache: false`; `accountLinking: { enabled: false }`; atomic database rate limiting.
 - **Alternatives considered:** Custom OAuth + PostgreSQL sessions (fewer abstractions, more hand-written security code to maintain across 3 providers); external hosted auth services like Auth0/Clerk (blocked by self-hosting and per-user scaling requirements).
-- **Consequences:** Implemented on `feat/auth-sessions` (`server/people/auth.ts`, `prisma/schema.prisma`, `/api/auth/*` in `server/app.ts`) and verified against local PostgreSQL for sessions, device revocation, 90-day cap, and rate limiting. Still requires OAuth app keys in `.env` for live provider redirects, and trusted-proxy configuration (`advanced.ipAddress`) before multi-user public deployment behind a reverse proxy.
+- **Consequences:** Implemented on `feat/auth-sessions`, merged to `main` (`fea3c0c`), and verified against local PostgreSQL for sessions, device revocation, 90-day cap, `delete-user`, and rate limiting. Requires OAuth app keys in `.env` for live provider redirects, and trusted-proxy configuration (`advanced.ipAddress`) before multi-user public deployment behind a reverse proxy.
+
+**Decided 2026-12-29 (`DEC-20261229-01`, `2026-12-29T02:17:32+05:30`):**
+- **Status:** Approved
+- **Context:** Selecting cloud storage providers that let Zuno support users with **zero per-user company usage fees** and **low developer/review hassle** (especially avoiding paid CASA security audits or restrictive developer portals).
+- **Decision:** Support **Google Drive (`drive.file` scope only)** first in `0.1` alongside local browser IndexedDB; **self-hosted `server/files`** in `0.2`; and **Dropbox (`app_folder` scope)** + **Nextcloud / WebDAV** in `0.8`.
+- **Rejected / Deferred:** **Microsoft OneDrive** (Azure/Partner Center publisher verification hassle), **Box** (10k calls/month free prototype cap), **Apple iCloud Drive** & **Proton Drive** (no open public web REST APIs), and **pCloud / MEGA** (lower priority / niche SDK overhead).
+- **Consequences:** All cloud storage integrations must use least-privilege app-folder scopes (`drive.file` for Google Drive — standard free OAuth review, no CASA audit; `app_folder` for Dropbox — free Production approval triggered at 50 users). OneDrive stays omitted unless revisited later.
 
 ### Offline-First Reuse & Compatibility Matrix (checked 2026-12-28)
 
@@ -158,13 +165,14 @@ So "on this device" in 0.1 means storage inside the browser, plus asking the bro
 
 ### First cloud storage service
 
-| | Staying connected | Access Zuno asks for |
-|---|---|---|
-| **Google Drive** | Without a server, [the user must click again](https://developers.google.com/identity/oauth2/web/guides/choose-authorization-model) whenever access expires. With a server, usually just once | [Only files made with Zuno or picked by the user](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), the lightest review level |
-| **OneDrive** | Browser-only access must be [renewed every 24 hours](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens), often unnoticed | [Its own app folder](https://learn.microsoft.com/en-us/onedrive/developer/rest-api/concepts/special-folders-appfolder) |
-| **Dropbox** | [Supports browser-only apps](https://developers.dropbox.com/oauth-guide) | Its own app folder. [Approval needed soon after 50 users](https://www.dropbox.com/developers/reference/developer-guide) |
+| | Staying connected | Access Zuno asks for | Status (`DEC-20261229-01`) |
+|---|---|---|---|
+| **Google Drive** | Without a server, [the user must click again](https://developers.google.com/identity/oauth2/web/guides/choose-authorization-model) whenever access expires. With a server, usually just once | [Only files made with Zuno or picked by the user (`drive.file`)](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), free standard review (no CASA audit) | **Approved (`0.1` first cloud)** |
+| **Dropbox** | [Supports browser-only and server OAuth apps](https://developers.dropbox.com/oauth-guide) | Its own `app_folder`. [Free production approval needed at 50 users](https://www.dropbox.com/developers/reference/developer-guide) | **Approved (`0.8`)** |
+| **Nextcloud / WebDAV** | User's own server URL + standard WebDAV / OAuth | Open protocol, zero gatekeeper fees or company review | **Approved (`0.8`)** |
+| **Microsoft OneDrive** | Browser-only access must be [renewed every 24 hours](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens) | [Its own app folder](https://learn.microsoft.com/en-us/onedrive/developer/rest-api/concepts/special-folders-appfolder); requires Entra/Partner Center publisher verification | **Deferred / Not planned** |
 
-**My view:** start with Google Drive, since I expect most early users to have it already. If your testers mostly use another service, start there instead. Dropbox is the simplest to build.
+**Decided (`DEC-20261229-01`):** start with **Google Drive (`drive.file` scope only)** in `0.1`, add **self-hosted `server/files`** in `0.2`, and add **Dropbox (`app_folder`) + Nextcloud / WebDAV** in `0.8`. OneDrive, Box, Apple iCloud Drive, and Proton Drive are excluded to avoid developer-portal friction, paid/capped tiers, or closed APIs.
 
 **A decision for you:** to avoid Google's repeated clicks, Zuno's server must take part in renewing access. The renewal key can be stored encrypted in the user's own browser instead of on our server. Then a break-in at Zuno wouldn't hand over a stored list of everyone's keys. I recommend that.
 

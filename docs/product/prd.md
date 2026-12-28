@@ -1246,7 +1246,7 @@ The following questions must be answered before the PRD is considered fully fina
 ### B. Storage and integrations
 
 - **Decided 2026-12-23:** Zuno hosts no files; users store them on their device, in connected cloud storage or on their own server (see 3.4).
-- Which storage providers should be supported, and in what order?
+- **Decided 2026-12-29:** Support **Google Drive** first in `0.1` (strictly `drive.file` app-created files scope — zero API fees and no paid CASA security audit), **self-hosted server storage** in `0.2`, and **Dropbox (`app_folder`) + Nextcloud / WebDAV** in `0.8`. Do **not** build Microsoft OneDrive (high Entra/Partner Center portal friction), Box (free tier capped for prototyping), Apple iCloud Drive, or Proton Drive (no open public web REST APIs).
 - What may Zuno's own service keep, such as account details, storage connections and sharing permissions? Partly decided 2026-12-24: it may keep a storage key for people who share, but that key must not reach their unshared documents (see 3.4).
 - How do live collaboration and shared links work when the document lives in the owner's storage? Partly decided 2026-12-24: shared content may pass through a Zuno server but is never stored (see 3.4).
 - How should external file changes be detected?
