@@ -65,10 +65,10 @@ Whether you're a student writing privately on one laptop, an everyday user wanti
 | Mode | Where your files live | PC + Phone sync? | When you close tabs / shut down PC |
 |---|---|---|---|
 | <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** | Browser **IndexedDB** on your SSD *(Live today)* | Single device *(ZIP backup anytime)* | **Data stays safe.** Reopen the same browser tomorrow and everything loads back. *(Cleared only in Incognito, if you wipe site data, or after 7 unused days in Apple Safari.)* |
-| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local / Synced Folder** | Any folder on your PC *(v0.1, Chrome/Edge)* | PC-to-PC if pointed at a desktop Drive/Dropbox folder | Survives even if you clear browser history. Saved straight onto your disk. |
-| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** (`app_folder`) | Isolated Zuno folder inside Dropbox *(v0.1)* | **Yes — PC, Mac &amp; Phone** | Syncs across devices automatically without exposing other Dropbox files. |
-| <img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare R2" />&nbsp;**Personal Bucket** (`R2` / `B2`) | Your own **Cloudflare R2** (`10 GB` free) or **Backblaze B2** *(v0.1)* | **Yes — PC, Mac &amp; Phone** | `10 GB` holds **hundreds of thousands of rich-text documents** for `$0`, in your own bucket with full cross-device sync. |
-| <img src="https://api.iconify.design/simple-icons/truenas.svg?color=%230095D5" width="18" height="18" align="absmiddle" alt="NAS" />&nbsp;**Home NAS** (`Docker` / `WebDAV`) | Your own **Synology / QNAP / TrueNAS** *(v0.2 / v0.8)* | **Yes — every browser &amp; phone** | Private LAN/VPN workspace on your own drives, with zero third-party cloud accounts. |
+| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local Folder** | Any folder on your PC *(v0.1, Chrome/Edge)* | PC-to-PC if pointed at a desktop Drive/Dropbox folder | Survives even if you clear browser history. Saved straight onto your disk. |
+| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** | Isolated `app_folder` inside your Dropbox *(v0.1)* | **Yes — PC, Mac &amp; Phone** | Syncs across devices automatically without exposing other Dropbox files. |
+| <img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare R2" />&nbsp;**R2 / B2 Bucket** | Your own **Cloudflare R2** (`10 GB` free) or **Backblaze B2** *(v0.1)* | **Yes — PC, Mac &amp; Phone** | `10 GB` holds **hundreds of thousands of rich-text documents** for `$0`, in your own bucket with full cross-device sync. |
+| <img src="https://api.iconify.design/simple-icons/truenas.svg?color=%230095D5" width="18" height="18" align="absmiddle" alt="NAS" />&nbsp;**Home NAS** | Your own **Synology / QNAP / TrueNAS** *(Docker `0.2` / WebDAV `0.8`)* | **Yes — every browser &amp; phone** | Private LAN/VPN workspace on your own drives, with zero third-party cloud accounts. |
 
 > [!TIP]
 > **Don't have a home NAS or enterprise cloud?** Connect **Dropbox** or a free **`10 GB` Cloudflare R2** bucket — both give regular consumers true laptop + phone sync for **`$0`** without managing servers at home.
@@ -85,13 +85,13 @@ Whether you're a student writing privately on one laptop, an everyday user wanti
 
 | Storage Option | Best For | Availability |
 |---|---|---|
-| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** (`IndexedDB`) | Zero-setup writing on one device + ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat) |
-| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local / NAS Folder** (`Chrome`/`Edge`) | Surviving browser-data clears + local/mapped drives | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="S3-Compatible" />&nbsp;**S3-Compatible** *(AWS, R2, GCS, MinIO, B2)* | Enterprises &amp; `$0` R2/B2 cross-platform sync | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** (`app_folder`) | Everyday consumer sync (first 50 public users need no domain) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Self-Hosted Docker** (`server/files`) | Full control on your own VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat) |
+| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** | Zero-setup `IndexedDB` writing on one device + ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat) |
+| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local / NAS Folder** | Surviving browser-data clears + mapped drives (`Chrome`/`Edge`) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="S3-Compatible" />&nbsp;**S3-Compatible** | **AWS S3**, **Cloudflare R2**, **GCS**, **MinIO**, and **Backblaze B2** | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** | Consumer `app_folder` sync *(first 50 public users need no domain)* | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Self-Hosted Docker** | Full control (`server/files`) on your own VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat) |
 | <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud / WebDAV** | Universities, sovereign teams &amp; NAS WebDAV (with CORS) | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat) |
-| <img src="https://api.iconify.design/logos/google-drive.svg" width="18" height="18" align="absmiddle" alt="Google Drive" />&nbsp;**Google Drive** (`drive.file`) | Everyday consumers once public domain is funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat) |
+| <img src="https://api.iconify.design/logos/google-drive.svg" width="18" height="18" align="absmiddle" alt="Google Drive" />&nbsp;**Google Drive** | Everyday `drive.file` sync once public domain is funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat) |
 
 ---
 
@@ -164,14 +164,14 @@ The Hono + Better Auth server runs at `http://localhost:5281` and proxies cleanl
 
 ## Roadmap
 
-| Release | Focus | Status |
+| Release | Scope | Status |
 |---|---|---|
-| **v0.1 · Write** | Sign-in &amp; device sessions, **S3-compatible** (AWS/R2/GCS/MinIO/B2), **Dropbox** (`app_folder`), local/NAS folder picker, offline CRDT sync, Canvas editor, RTL, Recycle Bin | ![Auth & Editor Live](https://img.shields.io/badge/Auth_%26_Editor-Live-00824b?style=flat)&nbsp; ![Sync Next](https://img.shields.io/badge/Sync-Next-1259e6?style=flat) |
-| **v0.2 · Organize &amp; find** | Self-hosted Docker / NAS storage (`server/files`), multi-account switching, search, backlinks, versions, templates, high contrast | ![Local UI Live](https://img.shields.io/badge/Local_UI-Live-00824b?style=flat)&nbsp; ![Storage Planned](https://img.shields.io/badge/Docker-Planned-5f3ddb?style=flat) |
-| **v0.3 · Rich content** | Media, Asset Library, merged-cell tables, code blocks, LaTeX math, diagrams, Markdown source | ![Core Live](https://img.shields.io/badge/Core-Live-00824b?style=flat)&nbsp; ![Diagrams Planned](https://img.shields.io/badge/Diagrams-Planned-5f3ddb?style=flat) |
-| **v0.4 · Pages** | Dual-mode Canvas/Pages, pagination, headers/footers, PDF &amp; `.docx` import/export | ![Live](https://img.shields.io/badge/Pages-Live-00824b?style=flat)&nbsp; ![Sections Planned](https://img.shields.io/badge/Per--Section-Planned-5f3ddb?style=flat) |
-| **v0.5 · Collaborate** | Sharing, guest links, live co-editing, threaded comments, conflict review UI | ![Comments Live](https://img.shields.io/badge/Comments-Live-00824b?style=flat)&nbsp; ![Collab Planned](https://img.shields.io/badge/Collab-Planned-5f3ddb?style=flat) |
-| **v0.6 – v1.0+** | Suggestions, locks, passwords, access history, Nextcloud/WebDAV, Google Drive (`drive.file` once domain funded), optional suggestion-only AI (`1.1`) | ![Planned](https://img.shields.io/badge/Status-Planned-5f3ddb?style=flat) |
+| **v0.1**<br/>*Write* | Sign-in &amp; device sessions (**live**), Canvas editor (**live**), **S3-compatible**, **Dropbox** (`app_folder`), local/NAS folder picker, offline CRDT sync, RTL, Recycle Bin | ![In Progress](https://img.shields.io/badge/In_Progress-1259e6?style=flat) |
+| **v0.2**<br/>*Organize* | Search, backlinks, version history, templates &amp; high contrast (**live locally**); self-hosted Docker / NAS storage (`server/files`) &amp; multi-account switching | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
+| **v0.3**<br/>*Rich Content* | Media, Asset Library, merged-cell tables, code blocks, LaTeX math &amp; Markdown source (**live locally**); Mermaid diagrams | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
+| **v0.4**<br/>*Pages* | Dual-mode Canvas/Pages, pagination, headers/footers, PDF &amp; `.docx` import/export (**live locally**); per-section page setup | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
+| **v0.5**<br/>*Collaborate* | Single-user comments (**live**); document/folder sharing, guest links, live co-editing &amp; conflict review UI | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
+| **v0.6 – v1.0+**<br/>*Control &amp; Beyond* | Suggestions, locks, passwords, access history, Nextcloud/WebDAV, Google Drive (`drive.file` once domain funded), optional suggestion-only AI (`1.1`) | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
 
 ---
 
