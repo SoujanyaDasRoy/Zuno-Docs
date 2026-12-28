@@ -36,19 +36,9 @@ Draft on an open **Canvas**, then switch to **Pages** for rulers, headers, foote
 
 Zuno's server acts only as a **front desk** (sign-in &amp; active devices). It never stores user documents.
 
-```mermaid
-flowchart LR
-  device["<b>Your Device</b><br/>Editor · Search · IndexedDB"]:::blue
-  cloud["<b>Your Storage</b><br/>S3 (AWS / R2 / GCS / MinIO / B2) · Dropbox · Nextcloud · NAS"]:::green
-  server["<b>Zuno Front Desk</b><br/>Hono + Postgres + Better Auth (zero files stored)"]:::violet
-
-  device <-->|"Files &amp; assets"| cloud
-  device <-->|"Sign-in &amp; devices"| server
-
-  classDef blue fill:#dbeafe,stroke:#1259e6,color:#0f296b
-  classDef green fill:#dcfce7,stroke:#00824b,color:#003d22
-  classDef violet fill:#ede9fe,stroke:#5f3ddb,color:#2e1a6b
-```
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Zuno Docs Architecture" width="100%" />
+</p>
 
 | Layer | Technologies | Role |
 |---|---|---|
