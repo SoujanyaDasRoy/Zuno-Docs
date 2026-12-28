@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="public/icon.svg" alt="Zuno Docs logo" width="88" height="88" />
+  <img src="public/icon.svg" alt="Zuno Docs logo" width="84" height="84" />
   <h1>Zuno Docs</h1>
-  <p><strong>Block-based Canvas &amp; print-ready Pages over one document — owned by you, from browser to enterprise buckets.</strong></p>
+  <p><strong>Block-based Canvas &amp; print-ready Pages over one document — local-first and user-owned.</strong></p>
 
   <p>
     <a href="https://www.gnu.org/licenses/agpl-3.0.html"><img src="https://img.shields.io/badge/License-AGPL--3.0-c6fe1e?style=flat&labelColor=00160d" alt="License: AGPL-3.0" /></a>&nbsp;
@@ -11,109 +11,108 @@
   </p>
 
   <p>
-    <a href="#how-zuno-works--tech-stack">Architecture &amp; Stack</a> &nbsp;&bull;&nbsp;
-    <a href="#usage-plan-consumers--enterprises">Consumer &amp; Enterprise Guide</a> &nbsp;&bull;&nbsp;
-    <a href="#storage-matrix">Storage Matrix</a> &nbsp;&bull;&nbsp;
+    <a href="#preview">Preview</a> &nbsp;&bull;&nbsp;
+    <a href="#tech-stack">Stack</a> &nbsp;&bull;&nbsp;
+    <a href="#consumer--enterprise-storage">Storage Guide</a> &nbsp;&bull;&nbsp;
     <a href="#features">Features</a> &nbsp;&bull;&nbsp;
-    <a href="#getting-started">Getting Started</a> &nbsp;&bull;&nbsp;
-    <a href="#sponsors-contributors--donations">Support</a>
+    <a href="#getting-started">Quick Start</a> &nbsp;&bull;&nbsp;
+    <a href="#sponsors--community">Support</a>
   </p>
 </div>
 
-<!-- Replace with an app screenshot under docs/screenshots/ once captured. -->
+---
 
-> [!IMPORTANT]
-> **One document, two editing modes, zero vendor lock-in.**
-> Draft freely on an open **Canvas**, flip to **Pages** for paper sizes, margins, headers, footers, and clean white PDF output — while storing every document on your own device, S3-compatible bucket, Dropbox, Nextcloud, or NAS.
+## Preview
+
+| Canvas Mode (Light) | Pages Mode (Dark) |
+|---|---|
+| ![Zuno Docs Canvas Mode](docs/assets/preview-canvas.png) | ![Zuno Docs Pages Mode Dark](docs/assets/preview-pages-dark.png) |
+
+Draft on an open **Canvas**, then switch to **Pages** for rulers, headers, footers, page numbers, and crisp white PDF output — without duplicating files.
 
 ---
 
-## How Zuno Works &amp; Tech Stack
+## Tech Stack
 
-Most tools force you to choose between quick block workspaces and real paginated documents — and then lock all your files inside their cloud database. Zuno combines **Canvas** and **Pages** in one editor while keeping Zuno's server strictly a **front desk** (OAuth identity, device sessions, and future guest links — never file storage).
+Zuno's server acts only as a **front desk** (sign-in &amp; active devices). It never stores user documents.
 
 ```mermaid
 flowchart LR
-  device["<b>Your Device</b><br/>Editor, search &amp; offline IndexedDB"]:::blue
+  device["<b>Your Device</b><br/>Editor · Search · IndexedDB"]:::blue
   cloud["<b>Your Storage</b><br/>S3 (AWS / R2 / GCS / MinIO / B2) · Dropbox · Nextcloud · NAS"]:::green
-  server["<b>Zuno Front Desk</b><br/>Hono + Postgres + Better Auth<br/><i>Sign-in &amp; sharing lists only — zero files kept</i>"]:::violet
+  server["<b>Zuno Front Desk</b><br/>Hono + Postgres + Better Auth (zero files stored)"]:::violet
 
-  device <-->|"Your documents &amp; assets"| cloud
-  device <-->|"Identity &amp; active devices"| server
+  device <-->|"Files &amp; assets"| cloud
+  device <-->|"Sign-in &amp; devices"| server
 
   classDef blue fill:#dbeafe,stroke:#1259e6,color:#0f296b
   classDef green fill:#dcfce7,stroke:#00824b,color:#003d22
   classDef violet fill:#ede9fe,stroke:#5f3ddb,color:#2e1a6b
 ```
 
-| Layer | Technologies Used | Purpose |
+| Layer | Technologies | Role |
 |---|---|---|
-| **Frontend UI** | <img src="https://api.iconify.design/logos/typescript-icon.svg" width="18" height="18" align="absmiddle" alt="TypeScript" />&nbsp;**TypeScript 7**<br/><img src="https://api.iconify.design/logos/react.svg" width="18" height="18" align="absmiddle" alt="React" />&nbsp;**React 19**<br/><img src="https://api.iconify.design/logos/vitejs.svg" width="18" height="18" align="absmiddle" alt="Vite" />&nbsp;**Vite 8** | Fast client workspace, responsive desktop/mobile layout, accessible theming |
-| **Rich-Text Engine** | <img src="https://api.iconify.design/simple-icons/prosemirror.svg?color=%238b5cf6" width="18" height="18" align="absmiddle" alt="ProseMirror" />&nbsp;**Tiptap 3 + ProseMirror** | Canvas blocks, paginated layout measurement, merged tables, LaTeX (`Temml`), code blocks, `.docx`/Markdown I/O |
-| **Sign-In &amp; Front Desk** | <img src="https://api.iconify.design/logos/hono.svg" width="18" height="18" align="absmiddle" alt="Hono" />&nbsp;**Hono 5**<br/><img src="https://api.iconify.design/logos/postgresql.svg" width="18" height="18" align="absmiddle" alt="PostgreSQL" />&nbsp;**PostgreSQL 17**<br/><img src="https://api.iconify.design/simple-icons/prisma.svg?color=%2338bdf8" width="18" height="18" align="absmiddle" alt="Prisma" />&nbsp;**Prisma 7** | Better Auth device sessions (never storing document files):<br/><img src="https://api.iconify.design/logos/google-icon.svg" width="16" height="16" align="absmiddle" alt="Google" />&nbsp;Google &nbsp; <img src="https://api.iconify.design/simple-icons/github.svg?color=%238b949e" width="16" height="16" align="absmiddle" alt="GitHub" />&nbsp;GitHub &nbsp; <img src="https://api.iconify.design/logos/discord-icon.svg" width="16" height="16" align="absmiddle" alt="Discord" />&nbsp;Discord |
-| **Frontend Hosting** | <img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare Pages" />&nbsp;**Cloudflare Pages** | `$0` static hosting with unlimited bandwidth |
-| **Sync Engine** *(Planned)* | **Automerge 3 CRDT** | Offline-first multi-device sync mailbox + transient WebSocket relay for shared docs |
+| **Frontend** | <img src="https://api.iconify.design/logos/typescript-icon.svg" width="18" height="18" align="absmiddle" alt="TypeScript" />&nbsp;**TypeScript 7**<br/><img src="https://api.iconify.design/logos/react.svg" width="18" height="18" align="absmiddle" alt="React" />&nbsp;**React 19**<br/><img src="https://api.iconify.design/logos/vitejs.svg" width="18" height="18" align="absmiddle" alt="Vite" />&nbsp;**Vite 8** | Responsive desktop &amp; mobile workspace |
+| **Editor** | <img src="https://api.iconify.design/simple-icons/prosemirror.svg?color=%238b5cf6" width="18" height="18" align="absmiddle" alt="ProseMirror" />&nbsp;**Tiptap 3 + ProseMirror** | Canvas, pagination, merged tables, LaTeX (`Temml`), `.docx`/Markdown |
+| **Front Desk** | <img src="https://api.iconify.design/logos/hono.svg" width="18" height="18" align="absmiddle" alt="Hono" />&nbsp;**Hono 5**<br/><img src="https://api.iconify.design/logos/postgresql.svg" width="18" height="18" align="absmiddle" alt="PostgreSQL" />&nbsp;**PostgreSQL 17**<br/><img src="https://api.iconify.design/simple-icons/prisma.svg?color=%2338bdf8" width="18" height="18" align="absmiddle" alt="Prisma" />&nbsp;**Prisma 7** | Better Auth sessions (<img src="https://api.iconify.design/logos/google-icon.svg" width="16" height="16" align="absmiddle" alt="Google" />&nbsp;Google, <img src="https://api.iconify.design/simple-icons/github.svg?color=%238b949e" width="16" height="16" align="absmiddle" alt="GitHub" />&nbsp;GitHub, <img src="https://api.iconify.design/logos/discord-icon.svg" width="16" height="16" align="absmiddle" alt="Discord" />&nbsp;Discord) |
+| **Hosting** | <img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare Pages" />&nbsp;**Cloudflare Pages** | `$0` static hosting (unlimited bandwidth) |
 
 ---
 
-## Usage Plan: Consumers &amp; Enterprises
+## Consumer &amp; Enterprise Storage
 
-Whether you're a student writing privately on one laptop, an everyday user wanting phone + PC sync for `$0`, or an enterprise team keeping everything inside your own cloud buckets, Zuno adapts to your setup.
+### Regular Consumers (`$0`)
 
-### For Regular Consumers (`$0`)
-
-| Mode | Where your files live | PC + Phone sync? | When you close tabs / shut down PC |
-|---|---|---|---|
-| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** | Browser **IndexedDB** on your SSD *(Live today)* | Single device *(ZIP backup anytime)* | **Data stays safe.** Reopen the same browser tomorrow and everything loads back. *(Cleared only in Incognito, if you wipe site data, or after 7 unused days in Apple Safari.)* |
-| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local Folder** | Any folder on your PC *(v0.1, Chrome/Edge)* | PC-to-PC if pointed at a desktop Drive/Dropbox folder | Survives even if you clear browser history. Saved straight onto your disk. |
-| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** | Isolated `app_folder` inside your Dropbox *(v0.1)* | **Yes — PC, Mac &amp; Phone** | Syncs across devices automatically without exposing other Dropbox files. |
-| <img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare R2" />&nbsp;**R2 / B2 Bucket** | Your own **Cloudflare R2** (`10 GB` free) or **Backblaze B2** *(v0.1)* | **Yes — PC, Mac &amp; Phone** | `10 GB` holds **hundreds of thousands of rich-text documents** for `$0`, in your own bucket with full cross-device sync. |
-| <img src="https://api.iconify.design/simple-icons/truenas.svg?color=%230095D5" width="18" height="18" align="absmiddle" alt="NAS" />&nbsp;**Home NAS** | Your own **Synology / QNAP / TrueNAS** *(Docker `0.2` / WebDAV `0.8`)* | **Yes — every browser &amp; phone** | Private LAN/VPN workspace on your own drives, with zero third-party cloud accounts. |
+| Option | Cross-Device | How your data is kept |
+|---|---|---|
+| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** | Single device | Saved in local **IndexedDB** *(Live today)*. Persists across tab closes &amp; restarts *(export ZIP backups; avoid Incognito/clearing site data)*. |
+| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local Folder** | PC-to-PC *(with desktop sync)* | Pick any disk or synced Drive folder in Chrome/Edge *(v0.1)*. Survives browser wipes. |
+| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** | **PC, Mac &amp; Phone** | Isolated `app_folder` sync *(v0.1, up to 50 public users with no domain)*. |
+| <img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare R2" />&nbsp;**R2 / B2 Bucket** | **PC, Mac &amp; Phone** | Free `10 GB` **Cloudflare R2** / **Backblaze B2** tier *(v0.1)* holds **100k+ rich-text docs** at `$0`. |
+| <img src="https://api.iconify.design/simple-icons/truenas.svg?color=%230095D5" width="18" height="18" align="absmiddle" alt="NAS" />&nbsp;**Home NAS** | **All devices** | Private **Synology / QNAP / TrueNAS** via Docker (`v0.2`) or WebDAV (`v0.8`). |
 
 > [!TIP]
-> **Don't have a home NAS or enterprise cloud?** Connect **Dropbox** or a free **`10 GB` Cloudflare R2** bucket — both give regular consumers true laptop + phone sync for **`$0`** without managing servers at home.
+> No home server? Use **Dropbox** or a free **`10 GB` Cloudflare R2** bucket for `$0` PC + phone privacy.
 
-### For Enterprises, Universities &amp; Teams
+### Enterprises &amp; Teams
 
-| Deployment &amp; Storage | Providers Covered | Why IT &amp; Teams Choose It |
+| Stack | Providers | Benefit |
 |---|---|---|
-| **S3-Compatible Storage** *(v0.1)* | <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="AWS S3" />&nbsp;**AWS S3**<br/><img src="https://api.iconify.design/logos/google-cloud.svg" width="18" height="18" align="absmiddle" alt="Google Cloud Storage" />&nbsp;**Google Cloud Storage** *(S3 HMAC)*<br/><img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare R2" />&nbsp;**Cloudflare R2**<br/><img src="https://api.iconify.design/simple-icons/minio.svg?color=%23C72E49" width="18" height="18" align="absmiddle" alt="MinIO" />&nbsp;**MinIO**<br/><img src="https://api.iconify.design/simple-icons/backblaze.svg?color=%23E21E29" width="18" height="18" align="absmiddle" alt="Backblaze B2" />&nbsp;**Backblaze B2** | **One connector covers every major cloud.** Files stay inside your organization's own IAM/bucket policies (`AwsClient` / presigned URLs), cross-platform across Windows, macOS, Linux, and mobile. |
-| **Self-Hosted Docker** *(v0.2)* | <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Docker Compose** (`server/files`) | Single-stack internal deployment (`Hono + Postgres + disk`) on VPS, bare metal, or corporate NAS. Zero data leaves your network. |
-| **Private Institutional Cloud** *(v0.8)* | <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud &amp; WebDAV** | Integrates cleanly with existing university, government, and European sovereign Nextcloud setups. |
+| **S3-Compatible** *(v0.1)* | <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="AWS S3" />&nbsp;**AWS S3**<br/><img src="https://api.iconify.design/logos/google-cloud.svg" width="18" height="18" align="absmiddle" alt="Google Cloud Storage" />&nbsp;**Google Cloud Storage** *(S3)*<br/><img src="https://api.iconify.design/logos/cloudflare-icon.svg" width="18" height="18" align="absmiddle" alt="Cloudflare R2" />&nbsp;**Cloudflare R2**<br/><img src="https://api.iconify.design/simple-icons/minio.svg?color=%23C72E49" width="18" height="18" align="absmiddle" alt="MinIO" />&nbsp;**MinIO**<br/><img src="https://api.iconify.design/simple-icons/backblaze.svg?color=%23E21E29" width="18" height="18" align="absmiddle" alt="Backblaze B2" />&nbsp;**Backblaze B2** | **One connector** covers every major bucket with your own IAM rules across desktop &amp; mobile. |
+| **Self-Hosted** *(v0.2)* | <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Docker Compose** | Run `server/files` + Postgres inside your private VPC or NAS. |
+| **Private Cloud** *(v0.8)* | <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud / WebDAV** | Fits university &amp; sovereign private clouds. |
 
 ### Storage Matrix
 
-| Storage Option | Best For | Availability |
+| Storage | Covers | Status |
 |---|---|---|
-| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** | Zero-setup `IndexedDB` writing on one device + ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat) |
-| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local / NAS Folder** | Surviving browser-data clears + mapped drives (`Chrome`/`Edge`) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="S3-Compatible" />&nbsp;**S3-Compatible** | **AWS S3**, **Cloudflare R2**, **GCS**, **MinIO**, and **Backblaze B2** | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** | Consumer `app_folder` sync *(first 50 public users need no domain)* | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
-| <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Self-Hosted Docker** | Full control (`server/files`) on your own VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat) |
-| <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud / WebDAV** | Universities, sovereign teams &amp; NAS WebDAV (with CORS) | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat) |
-| <img src="https://api.iconify.design/logos/google-drive.svg" width="18" height="18" align="absmiddle" alt="Google Drive" />&nbsp;**Google Drive** | Everyday `drive.file` sync once public domain is funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat) |
+| <img src="https://api.iconify.design/logos/chrome.svg" width="18" height="18" align="absmiddle" alt="Browser" />&nbsp;**Browser Storage** | Local `IndexedDB` + full ZIP export | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat) |
+| <img src="https://api.iconify.design/flat-color-icons/folder.svg" width="18" height="18" align="absmiddle" alt="Local Folder" />&nbsp;**Local / NAS Folder** | PC/mapped folder sync (`Chrome`/`Edge`) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/aws-s3.svg" width="18" height="18" align="absmiddle" alt="S3-Compatible" />&nbsp;**S3-Compatible** | **AWS S3**, **R2**, **GCS**, **MinIO**, **Backblaze B2** | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/dropbox.svg" width="18" height="18" align="absmiddle" alt="Dropbox" />&nbsp;**Dropbox** | Consumer `app_folder` *(0–50 public users)* | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://api.iconify.design/logos/docker-icon.svg" width="18" height="18" align="absmiddle" alt="Docker" />&nbsp;**Self-Hosted Docker** | `server/files` on VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat) |
+| <img src="https://api.iconify.design/simple-icons/nextcloud.svg?color=%230082C9" width="18" height="18" align="absmiddle" alt="Nextcloud" />&nbsp;**Nextcloud / WebDAV** | Institutional &amp; NAS WebDAV (with CORS) | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat) |
+| <img src="https://api.iconify.design/logos/google-drive.svg" width="18" height="18" align="absmiddle" alt="Google Drive" />&nbsp;**Google Drive** | Public `drive.file` once domain funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat) |
 
 ---
 
 ## Features
 
-- **Dual-Mode Canvas &amp; Pages:** Toggle seamlessly between flowing **Canvas** blocks and fixed-measurement **Pages** over one live document — draggable margin rulers, headers, footers, page numbers, outline panel, auto Table of Contents, and white-paper PDF printing even in dark mode.
-- **Rich Technical Writing:** `/` slash menu, Markdown shortcuts &amp; source view, resizable/mergeable/coloured tables that split cleanly across pages, syntax-highlighted code blocks with copy, and inline/block LaTeX equations via **Temml**.
-- **Assets, Import &amp; Export:** Independent Asset Library (images with resize/crop/text wrap, inline audio/video, attachment cards), `.docx` / Markdown / HTML / plain-text import with receipts, `.docx` / PDF / HTML / ZIP export, automatic word-diff Version History, and 30-day Recycle Bin.
-- **Accessibility &amp; Multilingual RTL:** Light, dark, system, and high-contrast themes; scalable UI chrome; customizable keyboard shortcuts; nested folders, tags, custom document properties, backlinks, full-text search; and first-class Arabic, Urdu, and Hebrew RTL support.
+- **Canvas &amp; Pages:** Instant toggle over one document; fixed pagination, margin rulers, headers/footers, TOC, and white-paper PDFs.
+- **Rich Blocks:** `/` menu, Markdown shortcuts &amp; source view, merged/coloured tables, syntax-highlighted code, and **Temml** LaTeX math.
+- **Assets &amp; Recovery:** Reusable Asset Library, image crop/wrap, inline audio/video, `.docx`/Markdown/HTML/ZIP export, word-diff History, 30-day Bin.
+- **RTL &amp; Themes:** Light, dark, high-contrast, custom shortcuts, folders, tags, custom properties, backlinks, and Arabic/Urdu/Hebrew support.
 
 <details>
-<summary><b>Quick writing &amp; navigation shortcuts</b></summary>
+<summary><b>Keyboard &amp; slash shortcuts</b></summary>
 
 | Shortcut | Action |
 |---|---|
 | `Ctrl/Cmd + K` | Search &amp; quick jump |
-| `/` | Open block command menu |
-| `@` | Link another document (live title sync) |
-| `$$` | Insert LaTeX equation |
+| `/` · `@` · `$$` | Insert block · Link doc · LaTeX equation |
 | `Ctrl/Cmd + Alt + 2` | Toggle heading |
 | `Ctrl/Cmd + Shift + 9` | Toggle checklist |
-| `Alt + ArrowUp / ArrowDown` | Move current block up or down |
+| `Alt + ArrowUp / Down` | Move block |
 
 </details>
 
@@ -121,42 +120,23 @@ Whether you're a student writing privately on one laptop, an everyday user wanti
 
 ## Getting Started
 
-### 1. Run the workspace (browser-only)
-
 ```bash
 git clone https://github.com/SoujanyaDasRoy/Zuno-Docs.git
-cd Zuno-Docs
-npm install
-npm run dev
+cd Zuno-Docs && npm install
+npm run dev   # http://localhost:5280
 ```
-
-Open `http://localhost:5280` in your browser. Port `5280` stays fixed so your local IndexedDB workspace remains at the same origin across runs. First launch opens *Riverside Library* (sample data removable anytime under **Settings → Your data**).
-
-### 2. Optional: run the auth server locally (`server/`)
-
-Copy `.env.example` to `.env` with your PostgreSQL and OAuth keys, then run:
-
-```bash
-docker compose up -d
-npm run db:migrate
-npm run dev:server
-```
-
-The Hono + Better Auth server runs at `http://localhost:5281` and proxies cleanly from Vite (`/api/*`).
 
 <details>
-<summary><b>All npm commands &amp; hosting notes</b></summary>
+<summary><b>Optional auth backend (<code>server/</code>) &amp; scripts</b></summary>
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start Vite frontend (`http://localhost:5280`) |
-| `npm run dev:server` | Start Hono + Better Auth API server (`http://localhost:5281`) |
-| `npm run db:migrate` | Apply Prisma PostgreSQL migrations |
-| `npm test` | Run TypeScript checks and the Node test suite |
-| `npm run build` | Build production frontend into `dist/` |
+Copy `.env.example` to `.env`, then start PostgreSQL + the Hono server (`http://localhost:5281`):
 
-- **Public Frontend Host:** **Cloudflare Pages** (`$0`, unlimited static bandwidth, no credit card).
-- **Early `$0` Backend Options (no credit card):** **Leapcell + Neon Postgres** (Node container, `<250 ms` wake) vs. **Cloudflare Workers + Hyperdrive + Neon Postgres** (same-origin edge).
+```bash
+docker compose up -d && npm run db:migrate && npm run dev:server
+```
+
+- `npm test` — TypeScript + Node test suite · `npm run build` — production build (`dist/`)
+- **Frontend Host:** Cloudflare Pages (`$0`) · **Early `$0` Backend Options:** Leapcell + Neon or Cloudflare Workers + Hyperdrive + Neon.
 
 </details>
 
@@ -166,31 +146,21 @@ The Hono + Better Auth server runs at `http://localhost:5281` and proxies cleanl
 
 | Release | Scope | Status |
 |---|---|---|
-| **v0.1**<br/>*Write* | Sign-in &amp; device sessions (**live**), Canvas editor (**live**), **S3-compatible**, **Dropbox** (`app_folder`), local/NAS folder picker, offline CRDT sync, RTL, Recycle Bin | ![In Progress](https://img.shields.io/badge/In_Progress-1259e6?style=flat) |
-| **v0.2**<br/>*Organize* | Search, backlinks, version history, templates &amp; high contrast (**live locally**); self-hosted Docker / NAS storage (`server/files`) &amp; multi-account switching | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
-| **v0.3**<br/>*Rich Content* | Media, Asset Library, merged-cell tables, code blocks, LaTeX math &amp; Markdown source (**live locally**); Mermaid diagrams | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
-| **v0.4**<br/>*Pages* | Dual-mode Canvas/Pages, pagination, headers/footers, PDF &amp; `.docx` import/export (**live locally**); per-section page setup | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
-| **v0.5**<br/>*Collaborate* | Single-user comments (**live**); document/folder sharing, guest links, live co-editing &amp; conflict review UI | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
-| **v0.6 – v1.0+**<br/>*Control &amp; Beyond* | Suggestions, locks, passwords, access history, Nextcloud/WebDAV, Google Drive (`drive.file` once domain funded), optional suggestion-only AI (`1.1`) | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
+| **v0.1**<br/>*Write* | Auth &amp; sessions (**live**), Canvas (**live**), **S3-compatible**, **Dropbox**, local/NAS folder, offline CRDT sync | ![In Progress](https://img.shields.io/badge/In_Progress-1259e6?style=flat) |
+| **v0.2**<br/>*Organize* | Search, backlinks, versions, templates, high contrast (**live locally**); Docker `server/files` &amp; multi-account | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
+| **v0.3**<br/>*Rich Content* | Media, Assets, merged tables, code, LaTeX &amp; Markdown source (**live locally**); Mermaid diagrams | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
+| **v0.4**<br/>*Pages* | Canvas/Pages toggle, pagination, headers/footers, PDF &amp; `.docx` I/O (**live locally**); per-section setup | ![Local UI Live](https://img.shields.io/badge/Local_UI_Live-00824b?style=flat) |
+| **v0.5**<br/>*Collaborate* | Single-user comments (**live**); sharing, guest links, live co-editing &amp; conflict review | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
+| **v0.6 – v1.0+** | Suggestions, locks, passwords, Nextcloud/WebDAV, Google Drive *(domain funded)*, optional AI (`1.1`) | ![Planned](https://img.shields.io/badge/Planned-5f3ddb?style=flat) |
 
 ---
 
-## Sponsors, Contributors &amp; Donations
+## Sponsors &amp; Community
 
-> [!NOTE]
-> **Privacy shouldn't require owning servers at home — and Zuno shouldn't require subscriptions to fund servers.**
-> Zuno Docs is built independently by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) with no venture backing or paywalled files, and will survive and grow strictly through **contributors, sponsors, and donations**.
+Zuno Docs is built independently by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) under planned **AGPL-3.0** — no VC funding, no paywalled files. Privacy shouldn't require a home server: browser storage, Dropbox, and free `10 GB` R2/B2 buckets work for `$0`. Community support directly funds:
 
-Even if you don't own a home NAS or enterprise cloud, your privacy stays possible — via browser storage, Dropbox, or a free `10 GB` personal Cloudflare R2 / Backblaze B2 bucket. Community support is what unlocks and sustains the shared pieces for everyone:
+- **Verified public domain** — unlocks public **Google Drive (`drive.file`)** &amp; unlimited **Dropbox**.
+- **Community VPS / relay** — powers shared auth sessions &amp; optional live collaboration.
+- **More cloud connectors** — expands S3, WebDAV, and NAS support.
 
-- **Verified public domain** — unlocks public **Google Drive (`drive.file`)** and unlimited **Dropbox (`app_folder`)** sync for everyone, not just test allowlists.
-- **Community VPS / Oracle server** — runs the zero-document front desk (sign-in, device sessions, and optional live collaboration / guest-link relays).
-- **More cloud &amp; enterprise storage integrations** — expands and maintains adapters across S3, WebDAV, Google Drive, and NAS workflows.
-
-**Star &amp; share** the repo &nbsp;&bull;&nbsp; **Contribute** bug reports, translations, and PRs (once `LICENSE` + CLA open) &nbsp;&bull;&nbsp; **Sponsor / donate** *(links coming soon)*
-
----
-
-## License &amp; Contributing
-
-Zuno Docs is planned under **AGPL-3.0** ([gnu.org/licenses/agpl-3.0.html](https://www.gnu.org/licenses/agpl-3.0.html)) — a standalone `LICENSE` file and contributor agreement will be added before opening public PRs. All bundled dependencies use permissive open-source licenses (`MIT`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `OFL-1.1`). Read [`CLAUDE.md`](CLAUDE.md) and run `npm test` before making changes; product &amp; engineering specs live in [`docs/`](docs/).
+**Star &amp; share** &nbsp;&bull;&nbsp; **Contribute** *(PRs open once `LICENSE` &amp; CLA land)* &nbsp;&bull;&nbsp; **Sponsor / donate** *(links coming soon)* &nbsp;&bull;&nbsp; [`docs/`](docs/) · [`CLAUDE.md`](CLAUDE.md)
