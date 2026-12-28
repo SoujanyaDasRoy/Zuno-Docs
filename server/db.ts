@@ -8,6 +8,8 @@ import { PrismaClient } from './generated/prisma/client.ts';
 // Reused across requests so we don't open a new database pool on every call.
 let client: PrismaClient | undefined;
 
+export type Database = PrismaClient;
+
 export function getDb(): PrismaClient {
   if (client) return client;
 

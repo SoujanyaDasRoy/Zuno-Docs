@@ -37,13 +37,12 @@ export type AppDeps = {
 const defaultDeps: AppDeps = { listNotes, addNote };
 
 function readSocketIp(context: Context): string {
-  // `app.request()` in unit tests has no live Node socket; return empty string there.
-  if (!context.env || (!('incoming' in context.env) && !('server' in context.env))) {
+  // In unit tests, `app.request()` has no live TCP socket, so `getConnInfo` throws.
+  try {
+    return getConnInfo(context).remote.address || '';
+  } catch {
     return '';
   }
-
-  const info = getConnInfo(context);
-  return info.remote.address || '';
 }
 
 function clearSessionCookies(context: Context) {

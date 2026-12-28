@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { getDb } from '../db.ts';
+import { getDb, type Database } from '../db.ts';
 
 const DAY_SECONDS = 60 * 60 * 24;
 const MAX_SESSION_LIFETIME_MS = 90 * DAY_SECONDS * 1000;
@@ -64,47 +64,19 @@ export function formatDeviceLabel(userAgent: string | null): string {
  */
 export function createAuth(
   env: Record<string, string | undefined> = process.env,
-  database?: ReturnType<typeof getDb>,
+  database?: Database,
 ) {
   const secret = env.BETTER_AUTH_SECRET;
   if (!secret || secret.length < 32) {
     throw new Error('BETTER_AUTH_SECRET must be at least 32 random characters in .env.');
   }
 
-  const baseURL = env.BETTER_AUTH_URL || 'http://localhost:5281';
-  const frontendURL = env.FRONTEND_URL || 'http://localhost:5280';
+  const [frontendURL, baseURL] = readAllowedOrigins(env);
 
   let db = database;
   if (!db) {
     db = getDb();
   }
-
-  const googleConfig =
-    env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
-      ? {
-          clientId: env.GOOGLE_CLIENT_ID,
-          clientSecret: env.GOOGLE_CLIENT_SECRET,
-          // Keep sign-in separate from Google Drive file access.
-          includeGrantedScopes: false,
-          prompt: 'select_account' as const,
-        }
-      : undefined;
-
-  const discordConfig =
-    env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET
-      ? {
-          clientId: env.DISCORD_CLIENT_ID,
-          clientSecret: env.DISCORD_CLIENT_SECRET,
-        }
-      : undefined;
-
-  const githubConfig =
-    env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
-      ? {
-          clientId: env.GITHUB_CLIENT_ID,
-          clientSecret: env.GITHUB_CLIENT_SECRET,
-        }
-      : undefined;
 
   return betterAuth({
     appName: 'Zuno Docs',
@@ -117,9 +89,30 @@ export function createAuth(
     telemetry: { enabled: false },
 
     socialProviders: {
-      google: googleConfig,
-      github: githubConfig,
-      discord: discordConfig,
+      google:
+        env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+          ? {
+              clientId: env.GOOGLE_CLIENT_ID,
+              clientSecret: env.GOOGLE_CLIENT_SECRET,
+              // Keep sign-in separate from Google Drive file access.
+              includeGrantedScopes: false,
+              prompt: 'select_account',
+            }
+          : undefined,
+      github:
+        env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+          ? {
+              clientId: env.GITHUB_CLIENT_ID,
+              clientSecret: env.GITHUB_CLIENT_SECRET,
+            }
+          : undefined,
+      discord:
+        env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET
+          ? {
+              clientId: env.DISCORD_CLIENT_ID,
+              clientSecret: env.DISCORD_CLIENT_SECRET,
+            }
+          : undefined,
     },
 
     user: {
@@ -225,35 +218,27 @@ export async function readSignedInSession(
   authInstance = getAuth(),
 ): Promise<SessionCheckResult> {
   try {
-    const response = await authInstance.api.getSession({ headers, asResponse: true });
-    const setCookies = response.headers.getSetCookie();
-
-    if (response.status !== 200) {
+    const result = await authInstance.api.getSession({ headers, returnHeaders: true });
+    const setCookies = result.headers.getSetCookie();
+    if (!result.response) {
       return { auth: null, setCookies };
     }
 
-    const body = (await response.json()) as {
-      user?: { id: string; name: string; email: string; image?: string | null };
-      session?: { id: string };
-    } | null;
-
-    if (!body || !body.user || !body.session) {
-      return { auth: null, setCookies };
-    }
-
+    const { user, session } = result.response;
     return {
       auth: {
         user: {
-          id: body.user.id,
-          name: body.user.name,
-          email: body.user.email,
-          image: body.user.image || null,
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image || null,
         },
-        sessionId: body.session.id,
+        sessionId: session.id,
       },
       setCookies,
     };
   } catch {
+    // Expired or past-90-day sessions throw UNAUTHORIZED from Better Auth; treat as signed out.
     return { auth: null, setCookies: [] };
   }
 }

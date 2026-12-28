@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { after, describe, test } from 'node:test';
 import { createApp } from '../app.ts';
-import { disconnectDb, getDb } from '../db.ts';
+import { disconnectDb, getDb, type Database } from '../db.ts';
 import { createAuth, formatDeviceLabel, readSignedInSession, withClientIpHeader } from './auth.ts';
 
 // Load local `.env` when running via `npm test` directly, matching prisma.config.ts.
@@ -32,7 +32,7 @@ function signCookieValue(value: string, secret: string): string {
 }
 
 test('createAuth rejects a missing or short BETTER_AUTH_SECRET', () => {
-  const unusedDb = {} as ReturnType<typeof getDb>;
+  const unusedDb = {} as Database;
 
   assert.throws(
     () => createAuth({ BETTER_AUTH_SECRET: '' }, unusedDb),
@@ -46,7 +46,7 @@ test('createAuth rejects a missing or short BETTER_AUTH_SECRET', () => {
 });
 
 test('createAuth locks down scopes, telemetry, cookie cache, and account linking', () => {
-  const unusedDb = {} as ReturnType<typeof getDb>;
+  const unusedDb = {} as Database;
   const auth = createAuth(TEST_ENV, unusedDb);
 
   assert.equal(auth.options.telemetry?.enabled, false);
