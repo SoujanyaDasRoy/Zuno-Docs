@@ -49,3 +49,59 @@ export function addNote(text: string): Promise<NoteRecord> {
     data: { text },
   });
 }
+
+// --- 0.1 Sign-In & Sessions (never expose `Session.token` or OAuth secrets) ---
+
+export type SessionRecord = {
+  id: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  expiresAt: Date;
+};
+
+export async function listUserProviderIds(userId: string): Promise<string[]> {
+  const rows = await getDb().account.findMany({
+    where: { userId },
+    select: { providerId: true },
+    orderBy: { createdAt: 'asc' },
+  });
+
+  return rows.map((row) => row.providerId);
+}
+
+export function listUserSessions(userId: string): Promise<SessionRecord[]> {
+  return getDb().session.findMany({
+    where: {
+      userId,
+      expiresAt: { gt: new Date() },
+    },
+    select: {
+      id: true,
+      ipAddress: true,
+      userAgent: true,
+      createdAt: true,
+      updatedAt: true,
+      expiresAt: true,
+    },
+    orderBy: { updatedAt: 'desc' },
+  });
+}
+
+// Always check `userId` in the query so one user can never revoke another user's device.
+export async function deleteUserSession(userId: string, sessionId: string): Promise<boolean> {
+  const result = await getDb().session.deleteMany({
+    where: { id: sessionId, userId },
+  });
+
+  return result.count > 0;
+}
+
+export async function deleteAllUserSessions(userId: string): Promise<number> {
+  const result = await getDb().session.deleteMany({
+    where: { userId },
+  });
+
+  return result.count;
+}

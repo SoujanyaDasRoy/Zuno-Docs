@@ -1,16 +1,61 @@
-import { Hono } from 'hono';
-import { addNote, listNotes, type NoteRecord } from './db.ts';
-import { getAuth } from './people/auth.ts';
+import { getConnInfo } from '@hono/node-server/conninfo';
+import { Hono, type Context } from 'hono';
+import {
+  addNote,
+  deleteAllUserSessions,
+  deleteUserSession,
+  listNotes,
+  listUserProviderIds,
+  listUserSessions,
+  type NoteRecord,
+  type SessionRecord,
+} from './db.ts';
+import {
+  formatDeviceLabel,
+  getAuth,
+  readAllowedOrigins,
+  readSignedInSession,
+  withClientIpHeader,
+  type SessionCheckResult,
+} from './people/auth.ts';
 
 const MAX_NOTE_LENGTH = 500;
+const BLOCKED_AUTH_PATHS = new Set(['/api/auth/get-session', '/api/auth/list-sessions']);
 
 export type AppDeps = {
   listNotes: () => Promise<NoteRecord[]>;
   addNote: (text: string) => Promise<NoteRecord>;
   handleAuth?: (request: Request) => Promise<Response>;
+  getSession?: (headers: Headers) => Promise<SessionCheckResult>;
+  listUserProviderIds?: (userId: string) => Promise<string[]>;
+  listUserSessions?: (userId: string) => Promise<SessionRecord[]>;
+  deleteUserSession?: (userId: string, sessionId: string) => Promise<boolean>;
+  deleteAllUserSessions?: (userId: string) => Promise<number>;
+  allowedOrigins?: string[];
 };
 
 const defaultDeps: AppDeps = { listNotes, addNote };
+
+function readSocketIp(context: Context): string {
+  // `app.request()` in unit tests has no live Node socket; return empty string there.
+  if (!context.env || (!('incoming' in context.env) && !('server' in context.env))) {
+    return '';
+  }
+
+  const info = getConnInfo(context);
+  return info.remote.address || '';
+}
+
+function clearSessionCookies(context: Context) {
+  context.header('set-cookie', 'zuno.session_token=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax', { append: true });
+  context.header('set-cookie', '__Secure-zuno.session_token=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure', { append: true });
+}
+
+function isAllowedOrigin(context: Context, allowedOrigins: string[]): boolean {
+  const origin = context.req.header('origin');
+  if (!origin) return true;
+  return allowedOrigins.includes(origin);
+}
 
 /**
  * Builds Zuno's HTTP app without opening a network port.
@@ -19,19 +64,111 @@ const defaultDeps: AppDeps = { listNotes, addNote };
 export function createApp(deps: AppDeps = defaultDeps) {
   const app = new Hono();
 
+  const resolveSession = deps.getSession || readSignedInSession;
+  const resolveProviders = deps.listUserProviderIds || listUserProviderIds;
+  const resolveSessions = deps.listUserSessions || listUserSessions;
+  const removeOneSession = deps.deleteUserSession || deleteUserSession;
+  const removeAllSessions = deps.deleteAllUserSessions || deleteAllUserSessions;
+  const allowedOrigins = deps.allowedOrigins || readAllowedOrigins();
+
+  async function requireSession(context: Context) {
+    const check = await resolveSession(context.req.raw.headers);
+    for (const cookie of check.setCookies) {
+      context.header('set-cookie', cookie, { append: true });
+    }
+    return check.auth;
+  }
+
   // --- Routes ---
 
   app.get('/api/health', (context) => {
     return context.json({ ok: true, service: 'zuno-server' });
   });
 
-  // Forward sign-in, session, and account routes to Better Auth on demand.
-  app.all('/api/auth/*', (context) => {
-    if (deps.handleAuth) {
-      return deps.handleAuth(context.req.raw);
+  // Safe profile route: never leaks raw `session.token` to page JavaScript.
+  app.get('/api/me', async (context) => {
+    const auth = await requireSession(context);
+    if (!auth) {
+      return context.json({ error: 'Please sign in.' }, 401);
     }
 
-    return getAuth().handler(context.req.raw);
+    const providers = await resolveProviders(auth.user.id);
+    return context.json({ user: auth.user, providers });
+  });
+
+  // Safe device list: exposes `id` + readable device info, never `session.token`.
+  app.get('/api/sessions', async (context) => {
+    const auth = await requireSession(context);
+    if (!auth) {
+      return context.json({ error: 'Please sign in.' }, 401);
+    }
+
+    const rows = await resolveSessions(auth.user.id);
+    const sessions = rows.map((row) => ({
+      id: row.id,
+      device: formatDeviceLabel(row.userAgent),
+      ipAddress: row.ipAddress || '',
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      expiresAt: row.expiresAt,
+      isCurrent: row.id === auth.sessionId,
+    }));
+
+    return context.json({ sessions });
+  });
+
+  app.delete('/api/sessions/:id', async (context) => {
+    if (!isAllowedOrigin(context, allowedOrigins)) {
+      return context.json({ error: 'Origin not allowed.' }, 403);
+    }
+
+    const auth = await requireSession(context);
+    if (!auth) {
+      return context.json({ error: 'Please sign in.' }, 401);
+    }
+
+    const targetId = context.req.param('id');
+    const deleted = await removeOneSession(auth.user.id, targetId);
+    if (!deleted) {
+      return context.json({ error: 'Not found' }, 404);
+    }
+
+    if (targetId === auth.sessionId) {
+      clearSessionCookies(context);
+    }
+
+    return context.json({ ok: true });
+  });
+
+  app.delete('/api/sessions', async (context) => {
+    if (!isAllowedOrigin(context, allowedOrigins)) {
+      return context.json({ error: 'Origin not allowed.' }, 403);
+    }
+
+    const auth = await requireSession(context);
+    if (!auth) {
+      return context.json({ error: 'Please sign in.' }, 401);
+    }
+
+    await removeAllSessions(auth.user.id);
+    clearSessionCookies(context);
+    return context.json({ ok: true });
+  });
+
+  // Forward sign-in, callback, sign-out, and account-delete routes to Better Auth.
+  app.all('/api/auth/*', (context) => {
+    // Close built-in session JSON endpoints so `session.token` can never leak to scripts.
+    const cleanPath = context.req.path.replace(/\/$/, '');
+    if (BLOCKED_AUTH_PATHS.has(cleanPath)) {
+      return context.json({ error: 'Not found' }, 404);
+    }
+
+    const requestWithIp = withClientIpHeader(context.req.raw, readSocketIp(context));
+    if (deps.handleAuth) {
+      return deps.handleAuth(requestWithIp);
+    }
+
+    return getAuth().handler(requestWithIp);
   });
 
   // Temporary smoke-test routes to verify PostgreSQL persistence across server restarts.

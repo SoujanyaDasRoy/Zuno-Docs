@@ -1,10 +1,12 @@
+import { serve } from '@hono/node-server';
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import { after, describe, test } from 'node:test';
 import { createApp } from '../app.ts';
 import { disconnectDb, getDb } from '../db.ts';
-import { createAuth } from './auth.ts';
+import { createAuth, formatDeviceLabel, readSignedInSession, withClientIpHeader } from './auth.ts';
 
 // Load local `.env` when running via `npm test` directly, matching prisma.config.ts.
 if (!process.env.DATABASE_URL && existsSync('.env')) {
@@ -59,11 +61,33 @@ test('createAuth locks down scopes, telemetry, cookie cache, and account linking
   assert.equal(auth.options.socialProviders?.google?.includeGrantedScopes, false);
   assert.equal(auth.options.socialProviders?.github?.clientId, 'test-gh-id');
   assert.equal(auth.options.socialProviders?.discord?.clientId, 'test-discord-id');
+  assert.deepEqual(auth.options.advanced?.ipAddress?.ipAddressHeaders, ['x-zuno-client-ip']);
   assert.equal(auth.options.advanced?.defaultCookieAttributes?.httpOnly, true);
   assert.equal(auth.options.advanced?.defaultCookieAttributes?.sameSite, 'lax');
 });
 
-test('createApp forwards /api/auth/* requests to the auth handler', async () => {
+test('formatDeviceLabel turns browser User-Agent strings into plain labels', () => {
+  assert.equal(formatDeviceLabel(null), 'Unknown device');
+  assert.equal(
+    formatDeviceLabel('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/159.0.0.0 Safari/537.36'),
+    'Chrome on Windows',
+  );
+  assert.equal(
+    formatDeviceLabel('Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0'),
+    'Firefox on Linux',
+  );
+});
+
+test('withClientIpHeader prevents spoofing x-zuno-client-ip', () => {
+  const spoofed = new Request('http://localhost:5281/api/auth/ok', {
+    headers: { 'x-zuno-client-ip': '1.2.3.4' },
+  });
+
+  assert.equal(withClientIpHeader(spoofed, '127.0.0.1').headers.get('x-zuno-client-ip'), '127.0.0.1');
+  assert.equal(withClientIpHeader(spoofed, '').headers.get('x-zuno-client-ip'), null);
+});
+
+test('createApp forwards /api/auth/* but blocks built-in session JSON endpoints with 404', async () => {
   let calledPath = '';
 
   const app = createApp({
@@ -80,9 +104,14 @@ test('createApp forwards /api/auth/* requests to the auth handler', async () => 
     },
   });
 
-  const response = await app.request('/api/auth/ok');
-  assert.equal(response.status, 200);
+  const okResponse = await app.request('/api/auth/ok');
+  assert.equal(okResponse.status, 200);
   assert.equal(calledPath, '/api/auth/ok');
+
+  for (const blocked of ['/api/auth/get-session', '/api/auth/get-session/', '/api/auth/list-sessions']) {
+    const res = await app.request(blocked);
+    assert.equal(res.status, 404);
+  }
 });
 
 const hasDatabase = Boolean(process.env.DATABASE_URL);
@@ -99,10 +128,14 @@ describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
         throw new Error('not used');
       },
       handleAuth: (request) => auth.handler(request),
+      getSession: (headers) => readSignedInSession(headers, auth),
     });
   }
 
-  async function seedUserWithSession(label: string, overrides?: { createdAt?: Date; updatedAt?: Date; expiresAt?: Date }) {
+  async function seedUserWithSession(
+    label: string,
+    overrides?: { createdAt?: Date; updatedAt?: Date; expiresAt?: Date; providerId?: string },
+  ) {
     const db = getDb();
     const suffix = randomBytes(6).toString('hex');
     const userId = `auth-test-user-${suffix}`;
@@ -121,6 +154,17 @@ describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
     });
     createdUserIds.push(userId);
 
+    if (overrides?.providerId) {
+      await db.account.create({
+        data: {
+          id: `auth-test-acct-${suffix}`,
+          userId,
+          providerId: overrides.providerId,
+          accountId: `prov-${suffix}`,
+        },
+      });
+    }
+
     await db.session.create({
       data: {
         id: sessionId,
@@ -130,12 +174,33 @@ describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
         updatedAt: overrides?.updatedAt ?? now,
         expiresAt: overrides?.expiresAt ?? thirtyDaysLater,
         ipAddress: '127.0.0.1',
-        userAgent: 'TestBrowser/1.0',
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/159.0.0.0 Safari/537.36',
       },
     });
 
     const cookie = `zuno.session_token=${signCookieValue(token, TEST_SECRET)}`;
-    return { userId, token, cookie };
+    return { userId, sessionId, token, cookie };
+  }
+
+  async function addExtraSession(userId: string) {
+    const db = getDb();
+    const suffix = randomBytes(6).toString('hex');
+    const sessionId = `auth-test-sess-${suffix}`;
+    const token = randomBytes(24).toString('hex');
+    const thirtyDaysLater = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+    await db.session.create({
+      data: {
+        id: sessionId,
+        userId,
+        token,
+        expiresAt: thirtyDaysLater,
+        ipAddress: '127.0.0.2',
+        userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Firefox/130.0',
+      },
+    });
+
+    return { sessionId, cookie: `zuno.session_token=${signCookieValue(token, TEST_SECRET)}` };
   }
 
   after(async () => {
@@ -149,72 +214,100 @@ describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
     await disconnectDb();
   });
 
-  test('unauthenticated and tampered cookies return no user', async () => {
+  test('unauthenticated and tampered cookies return 401 on /api/me and /api/sessions', async () => {
     const app = makeTestApp();
 
-    const noCookie = await app.request('/api/auth/get-session');
-    assert.equal(noCookie.status, 200);
-    assert.equal(await noCookie.json(), null);
+    for (const path of ['/api/me', '/api/sessions']) {
+      const noCookie = await app.request(path);
+      assert.equal(noCookie.status, 401);
 
-    const badCookie = await app.request('/api/auth/get-session', {
-      headers: { cookie: 'zuno.session_token=fake-token.bad-signature' },
-    });
-    assert.equal(badCookie.status, 200);
-    assert.equal(await badCookie.json(), null);
+      const badCookie = await app.request(path, {
+        headers: { cookie: 'zuno.session_token=fake-token.bad-signature' },
+      });
+      assert.equal(badCookie.status, 401);
+    }
   });
 
-  test('valid session returns the user and revoking it blocks the next request immediately', async () => {
+  test('/api/me and /api/sessions return safe fields and never expose session.token', async () => {
     const app = makeTestApp();
-    const { userId, token, cookie } = await seedUserWithSession('Alice');
+    const { userId, sessionId, token, cookie } = await seedUserWithSession('Alice', { providerId: 'google' });
 
-    const before = await app.request('/api/auth/get-session', {
-      headers: { cookie },
-    });
-    assert.equal(before.status, 200);
-    const beforeData = (await before.json()) as { user: { id: string } } | null;
-    assert.equal(beforeData?.user.id, userId);
+    const meRes = await app.request('/api/me', { headers: { cookie } });
+    assert.equal(meRes.status, 200);
+    const meRaw = await meRes.text();
+    assert.equal(meRaw.includes(token), false, 'session.token leaked in /api/me JSON');
+    const me = JSON.parse(meRaw) as { user: { id: string; name: string }; providers: string[] };
+    assert.equal(me.user.id, userId);
+    assert.equal(me.user.name, 'Alice');
+    assert.deepEqual(me.providers, ['google']);
 
-    const revoke = await app.request('/api/auth/revoke-session', {
-      method: 'POST',
-      headers: {
-        cookie,
-        origin: 'http://localhost:5280',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({ token }),
-    });
-    assert.equal(revoke.status, 200);
-
-    // Proves cookieCache stays disabled: the very next request must be rejected.
-    const afterRevoke = await app.request('/api/auth/get-session', {
-      headers: { cookie },
-    });
-    assert.equal(afterRevoke.status, 200);
-    assert.equal(await afterRevoke.json(), null);
+    const listRes = await app.request('/api/sessions', { headers: { cookie } });
+    assert.equal(listRes.status, 200);
+    const listRaw = await listRes.text();
+    assert.equal(listRaw.includes(token), false, 'session.token leaked in /api/sessions JSON');
+    const listed = JSON.parse(listRaw) as {
+      sessions: { id: string; device: string; ipAddress: string; isCurrent: boolean }[];
+    };
+    assert.equal(listed.sessions.length, 1);
+    assert.equal(listed.sessions[0].id, sessionId);
+    assert.equal(listed.sessions[0].device, 'Chrome on Windows');
+    assert.equal(listed.sessions[0].ipAddress, '127.0.0.1');
+    assert.equal(listed.sessions[0].isCurrent, true);
   });
 
-  test('user B cannot revoke user A session', async () => {
+  test('DELETE /api/sessions/:id kicks out that device immediately and clears current cookie', async () => {
+    const app = makeTestApp();
+    const { sessionId, cookie } = await seedUserWithSession('Alice');
+
+    const del = await app.request(`/api/sessions/${sessionId}`, {
+      method: 'DELETE',
+      headers: { cookie, origin: 'http://localhost:5280' },
+    });
+    assert.equal(del.status, 200);
+    assert.ok(del.headers.get('set-cookie')?.includes('Max-Age=0'));
+
+    // Proves cookieCache stays disabled: the very next request must fail immediately.
+    const next = await app.request('/api/me', { headers: { cookie } });
+    assert.equal(next.status, 401);
+  });
+
+  test('DELETE /api/sessions/:id blocks user B from revoking user A and blocks foreign Origin', async () => {
     const app = makeTestApp();
     const userA = await seedUserWithSession('Alice');
     const userB = await seedUserWithSession('Bob');
 
-    const attack = await app.request('/api/auth/revoke-session', {
-      method: 'POST',
-      headers: {
-        cookie: userB.cookie,
-        origin: 'http://localhost:5280',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({ token: userA.token }),
+    const crossUser = await app.request(`/api/sessions/${userA.sessionId}`, {
+      method: 'DELETE',
+      headers: { cookie: userB.cookie, origin: 'http://localhost:5280' },
     });
-    assert.equal(attack.status, 200);
+    assert.equal(crossUser.status, 404);
 
-    // User A must still be signed in.
-    const stillValid = await app.request('/api/auth/get-session', {
-      headers: { cookie: userA.cookie },
+    const foreignOrigin = await app.request(`/api/sessions/${userA.sessionId}`, {
+      method: 'DELETE',
+      headers: { cookie: userA.cookie, origin: 'https://evil.example' },
     });
-    const data = (await stillValid.json()) as { user: { id: string } } | null;
-    assert.equal(data?.user.id, userA.userId);
+    assert.equal(foreignOrigin.status, 403);
+
+    const stillSignedIn = await app.request('/api/me', { headers: { cookie: userA.cookie } });
+    assert.equal(stillSignedIn.status, 200);
+  });
+
+  test('DELETE /api/sessions signs out all sessions for that user without touching other users', async () => {
+    const app = makeTestApp();
+    const userA1 = await seedUserWithSession('Alice');
+    const userA2 = await addExtraSession(userA1.userId);
+    const userB = await seedUserWithSession('Bob');
+
+    const delAll = await app.request('/api/sessions', {
+      method: 'DELETE',
+      headers: { cookie: userA1.cookie, origin: 'http://localhost:5280' },
+    });
+    assert.equal(delAll.status, 200);
+    assert.ok(delAll.headers.get('set-cookie')?.includes('Max-Age=0'));
+
+    assert.equal((await app.request('/api/me', { headers: { cookie: userA1.cookie } })).status, 401);
+    assert.equal((await app.request('/api/me', { headers: { cookie: userA2.cookie } })).status, 401);
+    assert.equal((await app.request('/api/me', { headers: { cookie: userB.cookie } })).status, 200);
   });
 
   test('90-day hard session cap rejects refreshing sessions older than 90 days', async () => {
@@ -229,39 +322,49 @@ describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
       expiresAt: new Date(now + 28 * dayMs),
     });
 
-    const response = await app.request('/api/auth/get-session', {
+    const response = await app.request('/api/me', {
       headers: { cookie: oldSession.cookie },
     });
 
     assert.equal(response.status, 401);
   });
 
-  test('rate limiter blocks rapid /api/auth/sign-in/* bursts with 429', async () => {
+  test('rate limiter uses real TCP socket IP over HTTP and blocks bursts with 429', async () => {
     const app = makeTestApp();
-    // Local app.request() has no trusted proxy configured, so Better Auth uses the shared path bucket.
-    createdRateLimitKeys.push(':/sign-in/social');
+    const server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
 
-    await getDb().rateLimit.deleteMany({
-      where: { key: { in: createdRateLimitKeys } },
-    });
+    try {
+      await new Promise<void>((resolve) => server.once('listening', resolve));
+      const { port } = server.address() as AddressInfo;
+      const baseUrl = `http://127.0.0.1:${port}`;
+      createdRateLimitKeys.push('127.0.0.1:/sign-in/social');
 
-    let saw429 = false;
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const response = await app.request('/api/auth/sign-in/social', {
-        method: 'POST',
-        headers: {
-          origin: 'http://localhost:5280',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({ provider: 'google' }),
+      await getDb().rateLimit.deleteMany({
+        where: { key: { in: createdRateLimitKeys } },
       });
 
-      if (response.status === 429) {
-        saw429 = true;
-        break;
-      }
-    }
+      let saw429 = false;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        // Send a spoofed x-forwarded-for to prove the real TCP socket IP is what gets counted.
+        const response = await fetch(`${baseUrl}/api/auth/sign-in/social`, {
+          method: 'POST',
+          headers: {
+            origin: 'http://localhost:5280',
+            'x-forwarded-for': `203.0.113.${attempt + 1}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ provider: 'google' }),
+        });
 
-    assert.equal(saw429, true, 'Expected rate limiter to return 429 after 10 rapid attempts');
+        if (response.status === 429) {
+          saw429 = true;
+          break;
+        }
+      }
+
+      assert.equal(saw429, true, 'Expected rate limiter to block burst by real socket IP');
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });
