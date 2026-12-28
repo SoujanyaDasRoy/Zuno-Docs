@@ -32,26 +32,6 @@ export async function disconnectDb() {
   client = undefined;
 }
 
-// --- Starter smoke-test queries (notes table) ---
-
-export type NoteRecord = {
-  id: number;
-  text: string;
-  createdAt: Date;
-};
-
-export function listNotes(): Promise<NoteRecord[]> {
-  return getDb().note.findMany({
-    orderBy: { createdAt: 'desc' },
-  });
-}
-
-export function addNote(text: string): Promise<NoteRecord> {
-  return getDb().note.create({
-    data: { text },
-  });
-}
-
 // --- 0.1 Sign-In & Sessions (never expose `Session.token` or OAuth secrets) ---
 
 export type SessionRecord = {

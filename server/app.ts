@@ -2,13 +2,10 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import {
-  addNote,
   deleteAllUserSessions,
   deleteUserSession,
-  listNotes,
   listUserProviderIds,
   listUserSessions,
-  type NoteRecord,
   type SessionRecord,
 } from './db.ts';
 import {
@@ -20,12 +17,9 @@ import {
   type SessionCheckResult,
 } from './people/auth.ts';
 
-const MAX_NOTE_LENGTH = 500;
 const BLOCKED_AUTH_PATHS = new Set(['/api/auth/get-session', '/api/auth/list-sessions']);
 
 export type AppDeps = {
-  listNotes: () => Promise<NoteRecord[]>;
-  addNote: (text: string) => Promise<NoteRecord>;
   handleAuth?: (request: Request) => Promise<Response>;
   getSession?: (headers: Headers) => Promise<SessionCheckResult>;
   listUserProviderIds?: (userId: string) => Promise<string[]>;
@@ -34,8 +28,6 @@ export type AppDeps = {
   deleteAllUserSessions?: (userId: string) => Promise<number>;
   allowedOrigins?: string[];
 };
-
-const defaultDeps: AppDeps = { listNotes, addNote };
 
 function readSocketIp(context: Context): string {
   // In unit tests, `app.request()` has no live TCP socket, so `getConnInfo` throws.
@@ -61,7 +53,7 @@ function isAllowedOrigin(context: Context, allowedOrigins: string[]): boolean {
  * Builds Zuno's HTTP app without opening a network port.
  * Tests call `app.request(...)` directly; `index.ts` attaches it to Node's HTTP server.
  */
-export function createApp(deps: AppDeps = defaultDeps) {
+export function createApp(deps: AppDeps = {}) {
   const app = new Hono();
 
   const resolveSession = deps.getSession || readSignedInSession;
@@ -180,37 +172,6 @@ export function createApp(deps: AppDeps = defaultDeps) {
     }
 
     return getAuth().handler(requestWithIp);
-  });
-
-  // Temporary smoke-test routes to verify PostgreSQL persistence across server restarts.
-  app.get('/api/notes', async (context) => {
-    const notes = await deps.listNotes();
-    return context.json({ notes });
-  });
-
-  app.post('/api/notes', async (context) => {
-    let body: unknown = null;
-    try {
-      body = await context.req.json();
-    } catch {
-      return context.json({ error: 'Send valid JSON with a "text" string.' }, 400);
-    }
-
-    let text = '';
-    if (typeof body === 'object' && body !== null && 'text' in body && typeof body.text === 'string') {
-      text = body.text.trim();
-    }
-
-    if (!text) {
-      return context.json({ error: 'Provide a non-empty "text" string.' }, 400);
-    }
-
-    if (text.length > MAX_NOTE_LENGTH) {
-      return context.json({ error: `Note text must be ${MAX_NOTE_LENGTH} characters or fewer.` }, 400);
-    }
-
-    const note = await deps.addNote(text);
-    return context.json({ note }, 201);
   });
 
   // --- Error handling ---

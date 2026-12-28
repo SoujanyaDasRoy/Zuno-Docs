@@ -1,5 +1,4 @@
 // Prisma schema for Zuno's server database ("front-desk" metadata only — never document content).
-// `Note` is a temporary starter table kept until 0.1 Sign-In works end to end.
 
 generator client {
   provider            = "prisma-client"
@@ -9,14 +8,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-}
-
-model Note {
-  id        Int      @id @default(autoincrement())
-  text      String
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@map("notes")
 }
 
 // --- 0.1 Sign-In & Sessions (Better Auth tables; zero document content) ---

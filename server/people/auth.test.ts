@@ -95,10 +95,6 @@ test('createApp forwards /api/auth/* but blocks built-in session JSON endpoints 
   let calledPath = '';
 
   const app = createApp({
-    listNotes: async () => [],
-    addNote: async () => {
-      throw new Error('not used');
-    },
     handleAuth: async (request) => {
       calledPath = new URL(request.url).pathname;
       return new Response(JSON.stringify({ ok: true }), {
@@ -120,10 +116,6 @@ test('createApp forwards /api/auth/* but blocks built-in session JSON endpoints 
 
 test('CORS allows trusted frontend origin with credentials and rejects unknown origins', async () => {
   const app = createApp({
-    listNotes: async () => [],
-    addNote: async () => {
-      throw new Error('not used');
-    },
     allowedOrigins: ['http://localhost:5280', 'http://localhost:5281'],
   });
 
@@ -159,10 +151,6 @@ describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
   function makeTestApp() {
     const auth = createAuth(TEST_ENV, getDb());
     return createApp({
-      listNotes: async () => [],
-      addNote: async () => {
-        throw new Error('not used');
-      },
       handleAuth: (request) => auth.handler(request),
       getSession: (headers) => readSignedInSession(headers, auth),
     });
@@ -402,5 +390,45 @@ describe('auth integration against PostgreSQL', { skip: !hasDatabase }, () => {
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
+  });
+
+  test('POST /api/auth/delete-user removes fresh user and cascades sessions and accounts, but rejects stale sessions', async () => {
+    const app = makeTestApp();
+    const db = getDb();
+
+    const fresh = await seedUserWithSession('DeleteFresh', { providerId: 'google' });
+    const freshRes = await app.request('/api/auth/delete-user', {
+      method: 'POST',
+      headers: {
+        cookie: fresh.cookie,
+        origin: 'http://localhost:5280',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({}),
+    });
+    assert.equal(freshRes.status, 200);
+    assert.ok(freshRes.headers.get('set-cookie')?.includes('Max-Age=0'));
+
+    assert.equal(await db.user.findUnique({ where: { id: fresh.userId } }), null);
+    assert.equal(await db.session.count({ where: { userId: fresh.userId } }), 0);
+    assert.equal(await db.account.count({ where: { userId: fresh.userId } }), 0);
+
+    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+    const stale = await seedUserWithSession('DeleteStale', {
+      createdAt: twoDaysAgo,
+      updatedAt: twoDaysAgo,
+      providerId: 'google',
+    });
+    const staleRes = await app.request('/api/auth/delete-user', {
+      method: 'POST',
+      headers: {
+        cookie: stale.cookie,
+        origin: 'http://localhost:5280',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({}),
+    });
+    assert.ok(staleRes.status === 400 || staleRes.status === 403);
+    assert.notEqual(await db.user.findUnique({ where: { id: stale.userId } }), null);
   });
 });

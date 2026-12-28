@@ -26,9 +26,9 @@ accessibility, or maintainability.*
     items remain (Parts 4--6).
 -   **Persistence today:** Frontend is browser-only (IndexedDB +
     `localStorage` for small UI preferences). Backend in `server/` has
-    Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up with the
-    starter `notes` smoke-test table (`GET`/`POST /api/notes` on port
-    `5281`).
+    Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up on port
+    `5281` with Better Auth tables (`users`, `sessions`, `accounts`,
+    `verifications`, `rate_limits`).
 -   **Repository:** Git `main` tracks `origin`
     (`SoujanyaDasRoy/Zuno-Docs`) at `5cb0e75`. Offline-first POCs 0--4 +
     6 passed on isolated local `poc/*` branches (never merged to `main`;
