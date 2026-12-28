@@ -26,6 +26,7 @@
     <a href="#-storage--privacy">Storage &amp; Privacy</a> &nbsp;&bull;&nbsp;
     <a href="#-getting-started">Getting Started</a> &nbsp;&bull;&nbsp;
     <a href="#-roadmap">Roadmap</a> &nbsp;&bull;&nbsp;
+    <a href="#-sponsors-contributors--donations">Support</a> &nbsp;&bull;&nbsp;
     <a href="#-license--contributing">License</a>
   </p>
 </div>
@@ -196,6 +197,20 @@ The Hono + Better Auth backend listens on `http://localhost:5281` and proxies cl
 | **v0.4 · Pages** | Dual-mode Canvas/Pages, pagination, headers/footers, PDF &amp; `.docx` import/export | 🟢 Live locally · 🟣 Per-section setup planned |
 | **v0.5 · Collaborate** | Sharing, guest links, live co-editing, threaded comments, conflict review UI | 🟢 Single-user comments live · 🟣 Sharing &amp; live sync planned |
 | **v0.6 – v1.0+** | Suggestions, locks, passwords, access history, Dropbox &amp; Nextcloud/WebDAV, optional suggestion-only AI (`1.1`) | 🟣 Planned |
+
+---
+
+## 💚 Sponsors, Contributors &amp; Donations
+
+> [!NOTE]
+> **100% open source and community-sustained — no venture funding, no paywalled files.**
+> Zuno Docs is built independently by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) and will survive and grow strictly through **contributors, sponsors, and donations**.
+
+Because Zuno keeps your documents on your own device, cloud drive, or NAS instead of selling central cloud lock-in, community support is what funds shared infrastructure as the project grows (such as a verified public domain for cloud OAuth apps and optional live collaboration relays):
+
+- ⭐ **Star & share** the repository so more writers, students, and self-hosters find it.
+- 🤝 **Contribute** bug reports, accessibility feedback, translations, and code PRs once public contributions open.
+- ☕ **Sponsor or donate** *(GitHub Sponsors / donation links coming soon)* to help keep Zuno independent, ad-free, and actively maintained.
 
 ---
 
