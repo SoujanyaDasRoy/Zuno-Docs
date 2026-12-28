@@ -1,94 +1,150 @@
 <div align="center">
-  <img src="public/icon.svg" alt="Zuno Docs logo" width="80" height="80" />
+  <img src="public/icon.svg" alt="Zuno Docs logo" width="88" height="88" />
   <h1>Zuno Docs</h1>
-  <p><strong>Block-based writing and print-ready pages over one document — stored where you choose.</strong></p>
+  <p><strong>Block-based Canvas &amp; print-ready Pages over one document — stored where you choose.</strong></p>
+
   <p>
-    <a href="https://www.gnu.org/licenses/agpl-3.0.html"><img src="https://img.shields.io/badge/license-AGPL--3.0-c6fe1e?labelColor=00160d" alt="License: AGPL-3.0" /></a>
-    <img src="https://img.shields.io/badge/storage-Local--first%20%C2%B7%20User--owned-004f32?labelColor=edf2e5" alt="Storage: Local-first and User-owned" />
-    <img src="https://img.shields.io/badge/stack-React%20%C2%B7%20Tiptap%20%C2%B7%20Hono%20%C2%B7%20Postgres-00160d?labelColor=edf2e5" alt="Stack: React, Tiptap, Hono, Postgres" />
+    <a href="https://www.gnu.org/licenses/agpl-3.0.html"><img src="https://img.shields.io/badge/License-AGPL--3.0-c6fe1e?style=for-the-badge&labelColor=00160d" alt="License: AGPL-3.0" /></a>
+    <img src="https://img.shields.io/badge/Storage-Local--First%20%26%20User--Owned-00824b?style=for-the-badge&labelColor=00160d" alt="Local-First and User-Owned" />
+    <img src="https://img.shields.io/badge/Modes-Canvas%20%2B%20Pages-1259e6?style=for-the-badge&labelColor=00160d" alt="Canvas and Pages" />
+    <img src="https://img.shields.io/badge/RTL-Arabic%20%C2%B7%20Urdu%20%C2%B7%20Hebrew-5f3ddb?style=for-the-badge&labelColor=00160d" alt="RTL Support" />
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/React%2019-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+    <img src="https://img.shields.io/badge/Vite%208-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8" />
+    <img src="https://img.shields.io/badge/Tiptap%203-000000?style=flat-square&logo=tiptap&logoColor=white" alt="Tiptap 3" />
+    <img src="https://img.shields.io/badge/Hono%205-E36002?style=flat-square&logo=hono&logoColor=white" alt="Hono 5" />
+    <img src="https://img.shields.io/badge/PostgreSQL%2017-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17" />
+    <img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white" alt="Prisma" />
+  </p>
+
+  <p>
+    <a href="#-why-zuno-docs">Why Zuno</a> &nbsp;&bull;&nbsp;
+    <a href="#-features">Features</a> &nbsp;&bull;&nbsp;
+    <a href="#-storage--privacy">Storage &amp; Privacy</a> &nbsp;&bull;&nbsp;
+    <a href="#-getting-started">Getting Started</a> &nbsp;&bull;&nbsp;
+    <a href="#-roadmap">Roadmap</a> &nbsp;&bull;&nbsp;
+    <a href="#-license--contributing">License</a>
   </p>
 </div>
 
-<p align="center">
-  <a href="#why-zuno-docs">Why Zuno Docs</a> &middot;
-  <a href="#features">Features</a> &middot;
-  <a href="#storage--privacy">Storage &amp; Privacy</a> &middot;
-  <a href="#getting-started">Getting Started</a> &middot;
-  <a href="#roadmap">Roadmap</a> &middot;
-  <a href="#license">License</a>
-</p>
+<!-- Replace with an app screenshot under docs/screenshots/ once captured. -->
+
+> [!IMPORTANT]
+> **One document, two editing modes, zero central file lock-in.**
+> Draft freely on an open **Canvas**, flip to **Pages** for paper sizes, margins, headers, footers, and clean PDF output — while keeping every document on your own device, cloud drive, or NAS.
 
 ---
 
-Zuno Docs is an open-source, web-based document workspace and word processor designed around two ideas:
+## ✨ Why Zuno Docs
 
-1. **One document, two modes:** Draft freely on an open **Canvas**, then switch to **Pages** when you need paper sizes, draggable margins, headers, footers, page numbers, and clean PDF output — without duplicating or exporting your work early.
-2. **You own your files:** Zuno's server never holds copies of your documents. Your work lives on your device, in cloud storage you connect, or on your own server or NAS.
+Most writing apps force a trade-off between everyday flexibility, print layout, and owning your files:
 
-<!-- Replace with an app screenshot under docs/screenshots/ once ready. -->
-
----
-
-## Why Zuno Docs
-
-Most writing tools split into two camps:
-
-- **Block workspaces** are great for quick notes, linking, and organizing — until you need fixed paper sizes, clean page breaks, headers, footers, and reliable printing.
-- **Traditional word processors** format printable pages well, but feel heavy for linked workspaces and everyday structured writing.
-- **Cloud-locked apps** keep all of your writing on someone else's server by default.
-
-Zuno Docs brings both editing modes into one calm workspace while leaving file storage in your hands.
-
----
-
-## Features
-
-### Canvas & Pages
-- **Dual-mode editing:** Switch seamlessly between flowing **Canvas** blocks and paginated **Pages** over the exact same document.
-- **Consistent pagination:** Fixed internal page measurements keep breaks consistent across zoom levels, screen sizes, and printed sheets.
-- **Print & PDF ready:** Standard paper sizes, portrait/landscape orientation, draggable margin rulers, manual page breaks, headers, footers, page numbers, outline panel, and automatic table of contents. Dark mode keeps pages comfortable on screen while printing clean white sheets.
-
-### Rich Authoring & Media
-- **Structured blocks & shortcuts:** `/` slash menu and Markdown typing shortcuts (`#`, `-`, `1.`, `[ ]`, `>`, code fences, `---`, `$$`, `@` links) for headings, checklists, quotes, dividers, subpages, and live document links.
-- **Typography controls:** Font families, text sizes, theme-safe colours, alignment, and tight/normal/wide line spacing shared across Canvas and Pages.
-- **Tables & code:** Column resizing, merged cells, cell colours, tables splitting cleanly across pages, and syntax-highlighted code blocks with one-click copy.
-- **Math & media:** Inline and block LaTeX equations rendered via Temml; resizable, croppable images with captions and text wrap; inline audio/video playback; attachment cards; comments; and live Markdown source view.
-
-### Files, Versions & Organization
-- **Reusable Asset Library:** Browse, search, filter, and reuse uploaded images and files across documents without losing originals when removing them from a page.
-- **Import & Export:** Open Markdown, plain text, HTML, and Word (`.docx`) files with an import summary receipt; export to `.docx`, PDF, standalone HTML, Markdown (with bundled ZIP assets), plain text, or a full workspace ZIP backup.
-- **Version history & Recycle Bin:** Automatic snapshots with word-level diffs and non-destructive restore, plus a 30-day Recycle Bin for documents and assets.
-- **Folders, tags, templates & search:** Nested coloured folders, cross-folder tags, stars, reusable custom templates, custom document properties (dates, choices, numbers, toggles), backlinks, and full-text + property search.
-
-### Accessibility & Multilingual Support
-- **Themes & layout:** Light, dark, system, and high-contrast themes; adjustable UI text scale; customizable keyboard shortcuts; reduced-motion support; and responsive desktop, tablet, and mobile layouts.
-- **Right-to-left (RTL) first-class:** Automatic and mixed-direction text in both editor and interface, with self-hosted variable fonts including Arabic, Urdu, and Hebrew.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>✍️ Flowing Canvas</h3>
+      Write fast with a <code>/</code> block menu, Markdown shortcuts, checklists, nested pages, backlinks, and callouts — without worrying about page boundaries while thinking.
+    </td>
+    <td width="50%" valign="top">
+      <h3>📄 Print-Ready Pages</h3>
+      Switch to <b>Pages</b> anytime over the exact same document for standard paper sizes, draggable margin rulers, headers, footers, page numbers, and crisp white PDF export.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>☁️ Storage You Own</h3>
+      Zuno's server never acts as a file warehouse. Your writing stays in your browser today, and syncs to your own <b>Google Drive</b>, <b>Dropbox</b>, <b>Nextcloud / WebDAV</b>, or <b>NAS</b> next.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🌍 Built for Every Script</h3>
+      First-class right-to-left (RTL) and mixed-direction editing with self-hosted fonts for Arabic, Urdu, and Hebrew, plus high-contrast and touch-friendly layouts.
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Storage & Privacy
+## 🧩 Features
 
-Zuno's backend acts as a **front desk, not a bookshelf**: it handles sign-in (**Google, GitHub, and Discord** via OAuth), active session/device management, and future guest access lists — never storing user document content.
+### 🎨 Canvas & Paginated Layout
+- 🔄 **Zero-duplication mode switch** — Toggle between **Canvas** and **Pages** instantly on the same live document.
+- 📏 **Consistent pagination** — Fixed internal page measurements keep breaks at the exact same word across screens and exports.
+- 🖨️ **Clean PDF & printing** — Headers, footers, page numbers, manual page breaks, outline panel, and automatic Table of Contents; dark mode stays dark on screen and prints clean white sheets.
 
-| Where documents live | How it works | Status |
+### 📝 Rich Writing & Technical Content
+- ⚡ **Slash & Markdown shortcuts** — Type `/` or Markdown triggers to add headings, checklists, quotes, code fences, dividers, subpages, and live `@` document links.
+- 📊 **Smart tables** — Resize columns, merge cells, colour cells, and split tables cleanly across page breaks.
+- 💻 **Code & LaTeX math** — Syntax-highlighted code blocks with one-click copy, plus inline and block LaTeX equations rendered via Temml.
+- 🖼️ **Media & review** — Resizable/croppable images with captions and text wrap, inline audio/video playback, attachment cards, comments, and live Markdown source editing.
+
+### 🗂️ Workspace, Assets & Recovery
+- 🗃️ **Independent Asset Library** — Browse, search, filter, and reuse images and files across docs without deleting originals when editing a page.
+- 🔁 **Import & Export** — Open Markdown, HTML, plain text, and Word (`.docx`) with an import receipt; export to `.docx`, PDF, standalone HTML, Markdown + asset ZIPs, or full workspace backups.
+- 🕰️ **Version History & 30-Day Recycle Bin** — Automatic snapshots with word-level diffs, non-destructive restore, and recoverable deleted docs/assets.
+- 🏷️ **Folders, Tags & Search** — Nested coloured folders, tags, stars, reusable templates, custom properties, backlinks, and full-text + filterable search.
+
+### ♿ Accessibility & Themes
+- 🌓 **Light, Dark, System & High-Contrast** themes with adjustable UI scale and reduced-motion support.
+- ⌨️ **Customizable shortcuts** — Rebind editor and navigation keys from **Settings → Keyboard**.
+
+<details>
+<summary>⌨️ <b>Quick writing &amp; navigation shortcuts</b></summary>
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl/Cmd + K` | Search & quick jump |
+| `/` | Open block command menu |
+| `@` | Link another document (with live title sync) |
+| `$$` | Insert LaTeX equation |
+| `Ctrl/Cmd + Alt + 2` | Toggle heading |
+| `Ctrl/Cmd + Shift + 9` | Toggle checklist |
+| `Alt + ArrowUp / ArrowDown` | Move current block up or down |
+
+</details>
+
+---
+
+## 🔒 Storage & Privacy
+
+Zuno's server is a **front desk, not a bookshelf**. It handles OAuth sign-in (**Google, GitHub, Discord**), signed-in device sessions, and future guest access lists — never storing copies of your documents.
+
+```mermaid
+flowchart LR
+  device["🖥️ <b>Your Device</b><br/>Editor, search &amp; offline IndexedDB"]:::blue
+  cloud["☁️ <b>Your Storage</b><br/>Google Drive · Dropbox · Nextcloud/WebDAV · NAS"]:::green
+  server["🪪 <b>Zuno Front Desk</b><br/>Hono + Postgres + Better Auth<br/><i>Sign-in &amp; sharing lists only — no files</i>"]:::violet
+
+  device <-->|"Your documents &amp; assets"| cloud
+  device <-->|"Identity &amp; active devices"| server
+
+  classDef blue fill:#dbeafe,stroke:#1259e6,color:#0f296b
+  classDef green fill:#dcfce7,stroke:#00824b,color:#003d22
+  classDef violet fill:#ede9fe,stroke:#5f3ddb,color:#2e1a6b
+```
+
+| Storage Option | How It Works | Availability |
 |---|---|---|
-| **Browser storage (IndexedDB)** | Instant local saving + full workspace ZIP export | **Live today** |
-| **Google Drive** | Least-privilege `drive.file` folder access (Zuno sees only its own files) | **Next (`v0.1`)** |
-| **Self-hosted server / Docker** | Run Zuno with `server/files` storing documents on your own disk or **NAS** | **Planned (`v0.2`)** |
-| **Dropbox** | Scoped `app_folder` cloud sync without exposing the rest of your Dropbox | **Planned (`v0.8`)** |
-| **Nextcloud / WebDAV & NAS** | Open-protocol sync for Nextcloud, NAS WebDAV (with CORS), or mapped NAS folders | **Planned (`v0.8` / folder)** |
+| 🟢 **Browser Storage (IndexedDB)** | Instant local saving + full workspace ZIP backups | **Live today** |
+| 🔵 **Google Drive** (`drive.file`) | Isolated Zuno folder — Zuno only sees files it created | **Next (`v0.1`)** |
+| 🟣 **Self-Hosted / NAS Docker** | Run Zuno (`server/files`) straight on your own server or NAS | **Planned (`v0.2`)** |
+| 🟣 **Dropbox** (`app_folder`) | Isolated app folder sync with zero access to other files | **Planned (`v0.8`)** |
+| 🟣 **Nextcloud / WebDAV &amp; NAS** | Open-protocol sync for Nextcloud, CORS WebDAV, or mounted NAS folders | **Planned (`v0.8`)** |
 
-> **First-launch sample workspace:** Zuno opens with *Riverside Library* (sample folders, tags, comments, equations, tables, RTL text, and version history) so you can explore right away. Sample data can be removed anytime under **Settings → Your data**.
+> [!TIP]
+> **Built-in sample workspace:** First launch opens *Riverside Library* — sample folders, equations, tables, RTL text, and version history ready to explore. Clear sample items anytime under **Settings → Your data**.
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 - **Node.js 24+** and **npm**
-- *(Optional, for running the auth server)* **Docker** (for PostgreSQL)
+- *(Optional, for running the auth backend)* **Docker**
 
-### 1. Run the workspace (browser-only)
+### 1. Run the editor (browser-only)
 
 ```bash
 git clone https://github.com/SoujanyaDasRoy/Zuno-Docs.git
@@ -97,11 +153,11 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5280` in your browser. Port `5280` is kept fixed so your browser's local IndexedDB workspace stays at the same origin across runs.
+Open `http://localhost:5280` in your browser. Port `5280` stays fixed so your browser's local IndexedDB workspace remains at the same origin.
 
-### 2. Optional: run the auth backend (`server/`)
+### 2. Optional: run the auth server (`server/`)
 
-Copy `.env.example` to `.env`, start PostgreSQL, apply migrations, and start the API server alongside Vite:
+Copy `.env.example` to `.env` with your PostgreSQL and OAuth credentials, then run:
 
 ```bash
 docker compose up -d
@@ -109,46 +165,42 @@ npm run db:migrate
 npm run dev:server
 ```
 
-The Hono + Better Auth server runs at `http://localhost:5281` and proxies cleanly from Vite (`/api/*`).
+The Hono + Better Auth backend listens on `http://localhost:5281` and proxies cleanly from Vite (`/api/*`).
 
-### Useful commands
+<details>
+<summary>🛠️ <b>All npm commands &amp; tech stack details</b></summary>
 
-| Command | What it does |
+| Command | Description |
 |---|---|
-| `npm run dev` | Start the frontend dev server (`http://localhost:5280`) |
-| `npm run dev:server` | Start the backend server (`http://localhost:5281`) |
+| `npm run dev` | Start Vite frontend dev server (`http://localhost:5280`) |
+| `npm run dev:server` | Start Hono + Better Auth API server (`http://localhost:5281`) |
+| `npm run db:migrate` | Apply Prisma PostgreSQL migrations |
 | `npm test` | Run TypeScript checks and the Node test suite |
-| `npm run build` | Build the production frontend bundle into `dist/` |
+| `npm run build` | Build production bundle into `dist/` |
+
+- **Frontend:** TypeScript 7, React 19, Vite 8, Tiptap 3, ProseMirror, Motion, Temml, `lowlight`, Mammoth, `docx`
+- **Backend:** Node.js 24, Hono 5, PostgreSQL 17, Prisma 7, Better Auth (Google, GitHub, Discord)
+- **Planned Sync:** Automerge 3 CRDT + immutable cloud change-envelope mailbox + transient WebSocket guest relay
+
+</details>
 
 ---
 
-## Tech Stack
-
-- **Frontend:** TypeScript, React 19, Vite 8, Tiptap 3 / ProseMirror, Motion, Temml, `lowlight`, Mammoth, `docx`
-- **Backend:** Node.js 24, Hono 5, PostgreSQL 17 + Prisma, Better Auth (Google, GitHub, Discord OAuth)
-- **Sync & Collaboration (planned):** Automerge 3 CRDT + immutable cloud change-envelope mailbox for offline sync, with a transient WebSocket relay for live co-editing and guest links
-
----
-
-## Roadmap
+## 🗺️ Roadmap
 
 | Release | Focus | Status |
 |---|---|---|
-| **v0.1 · Write** | Google/GitHub/Discord sign-in + device sessions, Google Drive storage, offline CRDT sync, Canvas editor, folders, RTL, Recycle Bin | Auth backend complete; editor & local workspace live; Drive storage next |
-| **v0.2 · Organize & find** | Self-hosted / NAS Docker storage, multi-account switching, search, backlinks, version restore, templates, high contrast | Workspace features live locally; multi-account & self-hosted storage planned |
-| **v0.3 · Rich content** | Media, Asset Library, merged-cell tables, code blocks, LaTeX equations, diagrams, Markdown source | Core blocks & media live locally; diagrams planned |
-| **v0.4 · Pages** | Dual-mode Canvas/Pages, pagination, headers/footers, PDF & `.docx` import/export | Live locally; per-section page setup planned |
-| **v0.5 · Collaborate** | Sharing, guest links, live co-editing, threaded comments, conflict review UI | Single-user comments live; sharing & live sync planned |
-| **v0.6 – v1.0+** | Suggestions, locks, passwords, access history, Dropbox & Nextcloud/WebDAV storage, optional suggestion-only AI (`1.1`) | Planned |
+| **v0.1 · Write** | Sign-in & device sessions, Google Drive (`drive.file`), offline CRDT sync, Canvas editor, folders, RTL, Recycle Bin | 🟢 Auth backend done · Editor live · 🔵 Drive storage next |
+| **v0.2 · Organize &amp; find** | Self-hosted / NAS Docker storage, multi-account switching, search, backlinks, versions, templates, high contrast | 🟢 Workspace live locally · 🟣 Multi-account &amp; NAS server planned |
+| **v0.3 · Rich content** | Media, Asset Library, merged-cell tables, code blocks, LaTeX math, diagrams, Markdown source | 🟢 Core rich blocks live · 🟣 Diagrams planned |
+| **v0.4 · Pages** | Dual-mode Canvas/Pages, pagination, headers/footers, PDF &amp; `.docx` import/export | 🟢 Live locally · 🟣 Per-section setup planned |
+| **v0.5 · Collaborate** | Sharing, guest links, live co-editing, threaded comments, conflict review UI | 🟢 Single-user comments live · 🟣 Sharing &amp; live sync planned |
+| **v0.6 – v1.0+** | Suggestions, locks, passwords, access history, Dropbox &amp; Nextcloud/WebDAV, optional suggestion-only AI (`1.1`) | 🟣 Planned |
 
 ---
 
-## Contributing & Documentation
+## 📜 License & Contributing
 
-Zuno Docs is actively under development by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy). Product requirements, architecture decisions, and engineering notes live in [`docs/`](docs/). Before contributing code once the repository opens for PRs, please read [`CLAUDE.md`](CLAUDE.md) and run `npm test`.
+Zuno Docs is developed by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) and planned under **AGPL-3.0** ([gnu.org/licenses/agpl-3.0.html](https://www.gnu.org/licenses/agpl-3.0.html)) — a standalone `LICENSE` file and contributor agreement will be added before opening public PRs. All bundled dependencies use permissive open-source licenses (`MIT`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `OFL-1.1`).
 
----
-
-## License
-
-Zuno Docs is planned under **AGPL-3.0** ([gnu.org/licenses/agpl-3.0.html](https://www.gnu.org/licenses/agpl-3.0.html)), with a standalone `LICENSE` file and contributor agreement to be finalized before opening public contributions. All bundled dependencies use permissive open-source licenses (`MIT`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `OFL-1.1`).
+Before making local changes, read [`CLAUDE.md`](CLAUDE.md) and run `npm test`. Engineering notes and product specs live in [`docs/`](docs/).
