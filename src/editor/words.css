@@ -1,0 +1,36 @@
+/* How words can look: their font, their weight and their colour, and the colours of code. For the text, for the menus that offer them,
+   and for every document that is saved as a web page (page.css). */
+[data-font='geist'] { font-family: var(--font); }
+[data-font='serif'] { font-family: 'Source Serif 4 Variable', serif; }
+[data-font='easy'] { font-family: 'Atkinson Hyperlegible Next Variable', sans-serif; }
+[data-font='show'] { font-family: var(--display); }
+[data-font='hand'] { font-family: 'Caveat Variable', cursive; }
+[data-font='mono'] { font-family: var(--mono); }
+[data-font='urdu'] { font-family: var(--urdu); line-height: 2.2; }
+[data-font='arab'] { font-family: 'Noto Naskh Arabic Variable', serif; }
+[data-font='hebr'] { font-family: 'Frank Ruhl Libre Variable', serif; }
+[data-weight='light'] { font-weight: 300; }
+[data-weight='normal'] { font-weight: 400; }
+[data-weight='medium'] { font-weight: 500; }
+[data-weight='bold'] { font-weight: 600; }
+[data-ink='red'] { --t: var(--t-red); }
+[data-ink='orange'] { --t: var(--t-orange); }
+[data-ink='gold'] { --t: var(--t-gold); }
+[data-ink='green'] { --t: var(--t-green); }
+[data-ink='blue'] { --t: var(--t-blue); }
+[data-ink='violet'] { --t: var(--t-violet); }
+[data-ink='pink'] { --t: var(--t-pink); }
+[data-ink='grey'] { --t: var(--t-grey); }
+[data-ink] { color: var(--t); }
+/* On a coloured cell the same colours need to be a little stronger. */
+[data-hue] [data-ink] { color: color-mix(in srgb, var(--t), var(--foreground) 18%); }
+/* highlight.js says what each part of the code is. */
+pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-name, .hljs-section, .hljs-doctag, .hljs-template-tag) { color: var(--t-violet); font-weight: 500; }
+pre :is(.hljs-string, .hljs-regexp, .hljs-char, .hljs-addition, .hljs-link) { color: var(--t-green); }
+pre :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet, .hljs-variable.constant_) { color: var(--t-orange); }
+pre :is(.hljs-title, .hljs-built_in, .hljs-type, .hljs-attr, .hljs-attribute, .hljs-selector-class, .hljs-selector-id, .hljs-template-variable) { color: var(--t-blue); }
+pre :is(.hljs-comment, .hljs-quote) { color: var(--t-grey); font-style: italic; }
+pre .hljs-meta { color: var(--t-grey); }
+pre .hljs-deletion { color: var(--t-red); }
+pre .hljs-emphasis { font-style: italic; }
+pre .hljs-strong { font-weight: 600; }

@@ -1,0 +1,78 @@
+/* The version history. The version you picked lies on the desk, with its day on the tab. The others are the pile under it. */
+.lay-d { min-height: 0; overflow: auto; padding: 62px 48px 0; }
+.lay-d:focus-visible { outline-offset: -2px; }
+.dark .lay-d { box-shadow: inset 0 0 0 1px var(--c-line); }
+.lifted { position: relative; isolation: isolate; width: min(100%, 700 * var(--px)); margin: 0 auto 80px; }
+.lifted::before, .lifted::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 6px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 10px 26px -14px rgb(0 40 24 / 0.3); }
+.lifted::before { transform: rotate(1.1deg) translate(7px, 5px); }
+.lifted::after { transform: rotate(-0.8deg) translate(-6px, 8px); }
+.lifted > .tab { left: 22px; height: 32px; padding: 0 14px 0 11px; gap: 7px; border-radius: 10px 10px 0 0; font-size: 0.875rem; }
+.sheet-o { position: relative; min-height: 1240px; padding: 46px 58px 70px; border-radius: 6px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 16px 40px -18px rgb(0 40 24 / 0.34); }
+.sheet-o .title { margin-top: 0; font-size: calc(44 * var(--px)); }
+.sheet-o .title > span { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; }
+.sheet-o .words { margin-top: 26px; }
+@container (max-width: 53.75rem) { .copy-v { display: none; } }
+
+.days h3 { display: flex; justify-content: space-between; margin: 18px 0 4px; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; color: var(--muted-foreground); }
+.days > section:first-child h3 { margin-top: 0; }
+.ver { position: relative; display: flex; align-items: center; gap: 10px; width: calc(100% + 20px); min-height: 50px; margin: 0 -10px; padding: 6px 10px; border-radius: 11px; text-align: start; }
+.ver:hover { background: var(--accent); }
+.ver b { display: block; font-weight: 500; }
+.ver small { display: block; font-size: 0.8125rem; line-height: 1.125rem; color: var(--muted-foreground); }
+.ver[aria-pressed='true'] { background: var(--pick); color: var(--pick-ink); }
+.ver[aria-pressed='true'] :is(small, .plus, .less) { color: inherit; }
+.ver > .i { flex: none; }
+.name-v { display: flex; margin: 2px 0 6px 30px; }
+.moved { display: flex; gap: 8px; font-size: 0.8125rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plus { color: var(--good); }
+.less { color: var(--red); }
+.keeps { display: flex; gap: 10px; margin-top: 22px; padding: 13px 14px; border-radius: 13px; background: var(--muted); font-size: 0.8125rem; line-height: 1.1875rem; color: var(--muted-foreground); }
+.keeps .i { flex: none; margin-top: 2px; }
+
+/* What came and what went. A sign says it as well as the colour, and stays with the first word. */
+.sheet-o { --now: 0px; }
+.sheet-o :is(ins, del) { padding: 0.1em 0.22em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: var(--foreground); box-shadow: 0 0 0 var(--now) var(--ring); }
+.sheet-o ins { background: var(--in); text-decoration: underline 2px var(--in-line); text-underline-offset: 4px; }
+.sheet-o del { background: var(--out); text-decoration: line-through 1.5px var(--red); }
+.sheet-o del:has(+ ins) { margin-inline-end: 0.24em; }
+/* On these tints, five of the light theme's inks are a little hard to read as they are. */
+:root:not(.dark) .sheet-o :is(ins, del) { --t-orange: #ad4605; --t-gold: #836000; --t-green: #007543; --t-pink: #b5258a; --t-grey: #586a61; }
+.sheet-o .title:has(ins, del) { line-height: 1.3; }
+.sheet-o .sign-1 { white-space: nowrap; }
+.sheet-o .sign-1::before { content: '+'; display: inline-block; margin-inline-end: 0.16em; font-weight: 700; color: var(--in-line); }
+.sheet-o del .sign-1::before { content: '\2212'; color: var(--red); }
+/* The same for things without words of their own. What happened stands on the edge, and inside a picture. */
+.sheet-o :is(.came-in, .came-out) { --went: var(--in); --says: var(--in-line); position: relative; opacity: 1 !important; border-radius: 6px; background: var(--went); box-shadow: 0 0 0 10px var(--went), 0 0 0 calc(10px + var(--now)) var(--ring); }
+.sheet-o .came-out { --went: var(--out); --says: var(--red); }
+.sheet-o :is(.came-in, .came-out)::before { content: '+\2002' attr(data-say); position: absolute; z-index: 2; inset: auto auto calc(100% - 1px) 2px; display: flex; align-items: center; height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--says); color: var(--background); font: 500 0.8125rem/1 var(--font); letter-spacing: 0; white-space: nowrap; }
+.sheet-o :is(.fig, .eq)::before { inset: 2px auto auto 2px !important; }
+.sheet-o .came-out::before { content: '\2212\2002' attr(data-say); }
+
+/* A box that was ticked. Its words start where the label would be. */
+.sheet-o li:is(.came-in, .came-out) { box-shadow: 0 0 0 2px var(--went), 0 0 0 calc(2px + var(--now)) var(--ring); }
+.sheet-o li:is(.came-in, .came-out)::before { inset: 1px 1px auto auto; height: 24px; }
+.sheet-o li:is(.came-in, .came-out):dir(rtl)::before { inset: 1px auto auto 1px; }
+
+.walk-c { position: sticky; z-index: 6; bottom: 20px; width: max-content; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 17px; border-radius: 13px; background: var(--popover); box-shadow: 0 0 0 1px var(--hair), var(--shadow-lg); white-space: nowrap; }
+.walk-c > span { display: flex; align-items: baseline; gap: 10px; min-height: 32px; padding-inline-end: 12px; line-height: 2rem; }
+.walk-c b { font-weight: 500; }
+.walk-c small { font-size: 0.8125rem; color: var(--muted-foreground); }
+
+/* On a phone the list is a panel under the page. */
+.ph .lay-d { flex: 1; padding: 52px 18px 0; }
+.ph .lifted { margin-bottom: 40px; }
+.ph:has(> .walk-c) .lifted { margin-bottom: 104px; }
+.ph .lifted > .tab { left: 14px; }
+.ph .sheet-o { padding: 24px 20px 40px; min-height: 900px; }
+.ph .sheet-o .title { font-size: 1.875rem; line-height: 2.125rem; }
+.ph .sheet-o .words { margin-top: 14px; }
+.old-p { max-height: 52%; padding-top: 16px; overflow: hidden; }
+.old-p .days { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: 0 -6px; padding: 0 6px; }
+.old-p .days h3 { margin: 12px 4px 2px; }
+.old-p .ver { width: 100%; min-height: 54px; margin: 0; }
+.old-p .name-v { height: 44px; margin: 0 0 0 36px; font-size: 0.875rem; }
+.old-p > .btn { margin-top: 10px; }
+.dock.walk-c { position: absolute; width: auto; padding: 6px 6px 6px 16px; }
+.dock.walk-c > span { display: block; padding: 0; line-height: 1.25rem; }
+.dock.walk-c b { display: block; font-size: 0.9375rem; font-weight: 600; }
+.dock.walk-c small { display: block; line-height: 1.125rem; }

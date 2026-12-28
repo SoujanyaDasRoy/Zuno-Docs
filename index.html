@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="description" content="Write, organise and keep your documents in storage you own." />
+    <!-- A picture from another site loads without telling that site your Zuno address. -->
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Zuno Docs</title>
+    <script>
+      // Runs before anything is drawn, so a dark screen never flashes white and words don't jump to another size.
+      // look.ts reads the same choices the same way. Change both together.
+      var page = document.documentElement;
+      var kept = function (name) { try { return localStorage.getItem('zuno.' + name); } catch {} };
+      var wants = function (what) { return matchMedia('(' + what + ')').matches; };
+      var theme = kept('theme');
+      page.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && wants('prefers-color-scheme: dark')));
+      page.classList.toggle('strong', (kept('strong') || String(wants('prefers-contrast: more'))) === 'true');
+      page.dataset.size = kept('size') || 1;
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

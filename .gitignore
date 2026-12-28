@@ -1,0 +1,40 @@
+# What Git leaves out when it saves the project.
+
+# Downloaded or built. "npm install" and "npm run build" make them again.
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+vite.config.ts.timestamp-*
+*.log
+
+# Secrets. .env.example is saved: it lists the names, never the values.
+# No *.key here: Apple Keynote files end that way too, and Zuno will need some for testing.
+.env
+.env.*
+!.env.example
+*.pem
+
+# The server's own data, once there is a server: accounts and guest lists.
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Files that Mac and Windows add by themselves.
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+
+# Code editors. Settings that help everyone are saved.
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Claude Code: settings, notes and work in progress that belong to one person.
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+.superpowers/

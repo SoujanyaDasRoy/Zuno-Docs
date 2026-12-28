@@ -1,0 +1,890 @@
+/* The document screen. The document itself is measured in --px: one pixel, which grows with the text size you choose.
+   Not on sheets of paper, where a pixel stays a pixel, so a page always holds the same words. */
+.edit { --px: 0.0625rem; }
+.edit.pages:not(.ph) { --px: 1px; }
+.edit { --mark-on: #ffd64f; --pen: #e0fb8e; flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.dark .edit { --mark-on: rgb(255 216 75 / 0.4); --pen: rgb(198 254 30 / 0.3); }
+.strip { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 18px; background: var(--amber-soft); color: var(--amber); }
+/* You are changing a template, not a document. */
+.tplbar { flex: none; display: flex; align-items: center; gap: 12px; margin: 10px 12px 0; padding: 8px 10px 8px 14px; border-radius: 13px; background: var(--c-soft); color: var(--c-ink); font-size: 0.875rem; line-height: 1.25rem; }
+.tplbar .btn { color: var(--foreground); }
+:is(.ph, .fit) > .tplbar .btn { height: 44px; }
+/* A document in the Recycle Bin */
+.canvas.inbin .col { padding-top: 34px; }
+.canvas.inbin .title { margin-top: 0; }
+.room { flex: 1; min-height: 0; position: relative; display: flex; }
+/* The details of the document, beside its text */
+.room > .side-r { position: relative; flex: none; width: 356px; outline: 0; }
+.hung { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hung > .add { height: 24px; padding: 0 8px 0 6px; }
+.edit:has(> .dock) .room > .side-r { padding-bottom: 92px; }
+.stage { position: relative; flex: 1; min-width: 0; overflow: auto; display: flex; justify-content: safe center; align-items: flex-start; padding: 26px 72px 120px; }
+/* The folder's colour above the text. In Pages it is the whole desk the sheets lie on. */
+.cover { --c-mat: var(--c); --c-line: rgb(255 255 255 / 0.16); position: absolute; inset: 0 0 auto; height: 56px; }
+/* It starts as pale as the card or the desk it comes from, so no big block of strong colour flashes by. */
+:root:not(.dark) .canvas .cover.soft { animation: fill 0.4s ease-in; }
+@keyframes fill { from { background-color: color-mix(in srgb, var(--c) 24%, #fff); } }
+.dark .cover { --c-mat: inherit; --c-line: inherit; box-shadow: inset 0 -2px var(--c); }
+.desk { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.col { position: relative; width: 100%; max-width: calc(612 * var(--px)); }
+.sheet > .crest { width: 56px; height: 56px; border-radius: 17px; }
+
+/* 1. Title. The hidden copy of the text behind the box makes the box as tall as its words. */
+.title { display: grid; margin: 18px 0 -0.14em; font-family: var(--display); font-size: calc(51 * var(--px)); line-height: 1; font-weight: 600; letter-spacing: -0.042em; }
+.title > textarea, .title::after { grid-area: 1 / 1; min-width: 0; padding: 0 0 0.14em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.title > textarea { width: 100%; border: 0; outline: 0; background: none; resize: none; overflow: hidden; }
+.title::after { content: attr(data-text) ' '; visibility: hidden; }
+.title:lang(ur) { margin-top: 10px; font-family: var(--urdu); font-size: calc(44 * var(--px)); line-height: 2; font-weight: 500; letter-spacing: 0; }
+.title ::placeholder { color: var(--control); }
+.props { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 17px; font-size: calc(13 * var(--px)); letter-spacing: -0.003em; color: var(--muted-foreground); }
+.props > span:not(.tg) { display: inline-flex; align-items: center; gap: 6px; }
+.props .add { margin-inline-start: -6px; height: 24px; padding: 0 8px 0 6px; font-size: inherit; }
+
+/* 2. Text. Three settings drive the rhythm: size, line height (--own) and the space between blocks (--flow). */
+.words { position: relative; isolation: isolate; margin-top: 25px; }
+.type { --size: calc(17 * var(--px)); --own: 1.75; --flow: 1.25; display: flow-root; font-size: var(--size); line-height: var(--own); letter-spacing: -0.011em; color: var(--prose); outline: 0; }
+/* --space is the gap above a block, measured in its own letter size. */
+.type > * { --space: 0; margin-top: calc(var(--space) * 1em); }
+.type > * + * { --space: var(--flow); }
+.type > * + :is(h2, h3) { --space: 1.75; }
+.type > :is(h2, h3) + * { --space: 0.7; }
+.type p { text-wrap: pretty; }
+.type h2 { --own: 1.28; font-family: var(--display); font-size: 1.5625em; line-height: var(--own); font-weight: 600; letter-spacing: -0.024em; color: var(--foreground); }
+.type h3 { --own: 1.35; font-family: var(--display); font-size: 1.22em; line-height: var(--own); font-weight: 600; letter-spacing: -0.018em; color: var(--foreground); }
+.type .lead { --own: 1.6; font-size: 1.1875em; line-height: var(--own); letter-spacing: -0.016em; color: var(--muted-foreground); }
+.type :is(p, h2, h3, figcaption):lang(ur) { --own: 2.2; font-family: var(--urdu); font-size: 1.25em; line-height: var(--own); letter-spacing: 0; }
+.type h2:lang(ur) { font-size: 1.7em; font-weight: 500; }
+/* Lines closer together or further apart than a paragraph or heading has by itself */
+.type [data-lines='tight'] { --lines: 0.82; }
+.type [data-lines='tight']:lang(ur) { --lines: 0.88; }
+.type [data-lines='wide'] { --lines: 1.24; }
+.type :is(p, h2, h3)[data-lines] { line-height: calc(var(--own) * var(--lines)); }
+/* words.css says how the fonts, weights and colours for words look. */
+.type strong { font-weight: 600; color: var(--foreground); }
+.type u { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.type a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* The colour behind words: highlighted ones, and those with a comment (Editor.tsx) */
+.type mark { --lit: var(--pen); --line: transparent; color: inherit; }
+[data-comment] { --lit: transparent; --line: transparent; }
+.type :is(mark, [data-comment]) { padding: 0.12em 0; border-radius: 2px; background: var(--lit); box-shadow: inset 0 -2px var(--line); }
+/* Slanted letters reach into the next line. The colour there starts lower, or it would cover them. */
+.type :is(mark, [data-comment], .newly):lang(ur) { background: linear-gradient(to top, var(--line) 2px, #0000 0), linear-gradient(var(--lit) 0 0); background-position: 0 78%; background-size: 100% 82%; background-repeat: no-repeat; box-shadow: none; }
+.type code { padding: 0.14em 0.36em; border-radius: 5px; background: var(--muted); font: 0.875em/1 var(--mono); letter-spacing: 0; }
+.type pre { padding: 14px 18px; overflow-x: auto; border-radius: 10px; background: var(--muted); font: 0.84em/1.65 var(--mono); letter-spacing: 0; }
+.type pre code { padding: 0; background: none; font: inherit; }
+/* Code, with its language and a button to copy it */
+.codebox { position: relative; border-radius: 14px; background: var(--muted); }
+.codebox:has([aria-expanded='true']) { box-shadow: 0 0 0 2px var(--ring); }
+.codebox > header { display: flex; align-items: center; justify-content: flex-end; gap: 2px; height: 44px; padding: 0 7px 0 8px; font: 400 0.8125rem/1.25rem var(--font); letter-spacing: 0; user-select: none; }
+.codebox > header .btn { height: 30px; min-height: 0; font-size: 0.8125rem; }
+@media (pointer: coarse) { .codebox > header .btn { height: 44px; } }
+.codebox > header .btn[aria-expanded='true'] { background: var(--background); color: var(--foreground); }
+[contenteditable='false'] > .codebox [data-code='language'] { pointer-events: none; }
+[contenteditable='false'] > .codebox [data-code='language'] .i { display: none; }
+.type .codebox pre { padding: 2px 18px 18px; border-radius: 0; background: none; color: var(--foreground); tab-size: 4; }
+/* Equations: on their own line, or in the text */
+.eq { cursor: pointer; color: var(--foreground); transition: background-color 0.12s; }
+div.eq { display: flex; justify-content: safe center; overflow-x: auto; padding: 16px 20px; border-radius: 14px; font-size: 1.42em; }
+span.eq { display: inline-block; max-width: 100%; padding: 0 0.12em; border-radius: 6px; font-size: 1.12em; line-height: 1.2; }
+.eq math { width: auto; }
+.eq > span { padding: 0 4px; font: 400 1rem/1.75rem var(--font); letter-spacing: 0; color: var(--muted-foreground); }
+.type .eq > code { font-size: 1rem; line-height: 1.75rem; white-space: pre-wrap; color: var(--red); }
+[contenteditable='true'] .eq:hover, .eq.now { background: var(--c-mat); }
+.type .eq.now { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
+.type hr { height: 1px; border: 0; background: var(--border); }
+.type :is(ul, ol) { padding-inline-start: 1.45em; }
+.type ul { list-style: disc; }
+.type li::marker { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.type li + li, .type li :is(p + *, ul, ol) { margin-top: 0.4em; }
+/* Checklists */
+.type ul[data-type='taskList'] { list-style: none; padding: 0; }
+.type li[data-checked] { display: flex; align-items: flex-start; gap: 11px; }
+.type li[data-checked] > label { --box: 17px; --hit: 5px; flex: none; margin: calc((1lh - var(--box)) / 2 - var(--hit)) calc(-1 * var(--hit)); padding: var(--hit); cursor: pointer; }
+/* 44 by 44 to touch, without moving the box itself */
+@media (pointer: coarse) { .type li[data-checked] > label { --hit: 13px; } }
+.type li[data-checked] > label:has(:disabled), .check:disabled { cursor: default; }
+.type li[data-checked] > div { flex: 1; min-width: 0; }
+.type li[data-checked='true'] > div > p { color: var(--muted-foreground); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* A quote */
+.type .said { position: relative; padding-block: 18px 20px; padding-inline: 68px 22px; border-radius: 14px; background: var(--c-mat); }
+.said::before, .said::after { content: ''; position: absolute; top: 18px; inset-inline-start: 18px; width: 34px; height: 34px; border-radius: 8px; background: var(--c); }
+.said::after { background: var(--c-on); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.said > * + * { margin-top: 8px; }
+.said > p + p { --own: 1.6; font-size: 0.9375em; line-height: var(--own); color: var(--c-ink); }
+/* Tables */
+.tableWrapper { overflow-x: auto; }
+.type table { width: 100%; border: 1px solid var(--border); border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: clip; --own: 1.45; font-size: 0.9375em; line-height: calc(20 * var(--px)); letter-spacing: -0.008em; }
+.type :is(td, th) { position: relative; min-width: 84px; height: 46px; padding: 8px 14px; border-top: 1px solid var(--border); text-align: start; }
+.type th { height: 38px; background: var(--muted); font-size: calc(13 * var(--px)); font-weight: 500; color: var(--muted-foreground); }
+.type tr:first-child > * { border-top: 0; }
+.type :is(td, th)[data-hue] { background: var(--c-soft); color: var(--c-ink); font-weight: 500; }
+/* Once you pulled an edge, the columns are shares of the table, whatever is in them. */
+.type .shared { table-layout: fixed; min-width: calc(56px * var(--columns)); }
+.type .shared :is(td, th) { min-width: 0; overflow-wrap: anywhere; }
+/* A table that is too wide for its paper (pages.ts) */
+.pages:not(.ph) .tight table { table-layout: fixed; min-width: 0; }
+.pages:not(.ph) .tight :is(td, th) { min-width: 0; padding-inline: clamp(2px, calc(84px / var(--columns)), 14px); overflow-wrap: anywhere; }
+.type .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--ring) 7%, transparent); box-shadow: inset 0 0 0 2px var(--ring); pointer-events: none; }
+/* Around the table you are in: grips that pick a row or column, edges to pull, and strips that add one */
+.around { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.around > :is(button, .pull) { pointer-events: auto; }
+.around.shy { visibility: hidden; }
+.kit.shy:not(:focus-within) { opacity: 0 !important; pointer-events: none; }
+.around > .in { position: absolute; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--ring); }
+.grasp { position: absolute; display: grid; place-items: center; border-radius: 6px; background: var(--background); color: var(--muted-foreground); box-shadow: 0 0 0 1px var(--input); }
+.grasp.top { width: 38px; height: 13px; margin: -16px 0 0 -19px; }
+.grasp.start, .grasp.end { width: 16px; height: 34px; margin: -17px 0 0 -24px; }
+.grasp.end { margin-inline-start: 8px; }
+.grasp:hover { color: var(--foreground); }
+.grasp.now { background: var(--pick); color: var(--pick-ink); box-shadow: none; }
+.more-of { position: absolute; display: grid; place-items: center; border-radius: 8px; background: var(--muted); color: var(--muted-foreground); }
+.more-of.end { width: 20px; margin-left: 8px; }
+.more-of.start { width: 20px; margin-left: -28px; }
+.more-of.below { height: 14px; margin-top: 4px; border-radius: 6px; }
+.more-of:hover { background: var(--pick); color: var(--pick-ink); }
+.pull { position: absolute; width: 11px; margin-left: -6px; cursor: col-resize; touch-action: none; }
+.pull::before { content: ''; position: absolute; inset: 0 4px; border-radius: 3px; background: var(--ring); }
+.pull::after { content: ''; position: absolute; left: -4px; top: var(--at); width: 19px; height: 30px; margin-top: -15px; border-radius: 7px; background: linear-gradient(var(--tick), var(--tick)) 7px 9px / 1.5px 12px no-repeat, linear-gradient(var(--tick), var(--tick)) 10.5px 9px / 1.5px 12px no-repeat var(--check); }
+.pull:not(.now, :hover, :active) { opacity: 0; }
+@media (pointer: coarse) {
+  .around > button::after { content: ''; position: absolute; inset: -14px; }
+  /* A finger pulls the handle. The line lets it through to the cells. */
+  .around > .pull { pointer-events: none; }
+  .pull::after { box-sizing: content-box; left: -16px; margin-top: -27px; border: 12px solid transparent; border-radius: 19px; background-clip: padding-box; pointer-events: auto; touch-action: none; }
+}
+.wells { display: flex; gap: 4px; padding: 0 3px; }
+.wells button { position: relative; width: 26px; height: 26px; border-radius: 8px; background: var(--c-soft); box-shadow: inset 0 0 0 1px var(--c-line); }
+.wells button.none { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--red) 0 calc(50% + 1px), transparent 0); box-shadow: inset 0 0 0 1px var(--input); }
+.wells button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--check); }
+.wells .yes { top: -6px; right: -6px; width: 15px; height: 15px; box-shadow: 0 0 0 2px var(--popover); }
+.wells .yes .i { width: 9px; height: 9px; }
+/* Pictures: a photo by itself, a drawing on a mat. figure.ts fills in the shape (--a) and, for a picture you gave no size, its own width (--natural).
+   --room is how high one may be. On paper that is what fits on a page with a heading and a caption. */
+.fig { --room: 80vh; display: flow-root; clear: both; }
+.fig.sized { --room: 999rem; }
+.pages:not(.ph) .fig { --room: calc(var(--h) - var(--mt) - var(--mb) - 100px); }
+.fig-f { margin-inline: auto; }
+.fig[data-side='left'] > .fig-f { margin-left: 0; }
+.fig[data-side='right'] > .fig-f { margin-right: 0; }
+.fig-b, .fig figcaption { width: min(100%, var(--natural, 100%), var(--room) * var(--a, 99)); margin-inline: auto; }
+.fig-b { position: relative; border-radius: 12px; font-size: calc(14 * var(--px)); line-height: calc(20 * var(--px)); color: var(--c-ink); }
+.fig-b.graph { padding: 22px 26px; border-radius: 14px; }
+.glass { position: relative; overflow: hidden; border-radius: inherit; aspect-ratio: var(--a); }
+.graph > .glass { border-radius: 0; }
+.glass img { display: block; width: 100%; }
+/* A film: a still with a button on it, until you press that */
+.film { container-type: inline-size; position: relative; aspect-ratio: 16 / 9; background: #000; }
+.film > :is(video, img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.film > .playb { position: absolute; left: 50%; top: 50%; width: min(64px, 36cqw); height: min(64px, 36cqw); translate: -50% -50%; }
+.film > .playb .i { width: 26px; height: 26px; }
+.film > .num { position: absolute; right: 12px; bottom: 12px; padding: 1px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.72); color: #fff; font-size: calc(13 * var(--px)); }
+.film > .num:empty, .film:has(> video[controls]) > :is(.playb, .num), .fig-b:has(.away) > .nub { display: none !important; }
+/* With text beside it. A phone only has room for that beside a small one. */
+:is(.type, td, th) > .fig.beside:is(.edit:not(.ph) *, .slim) { display: block; }
+:is(.type, td, th) > .fig.beside:is(.edit:not(.ph) *, .slim) > .fig-f { float: left; margin: 0 26px 12px 0; padding-top: 7px; }
+:is(.type, td, th) > .fig.beside[data-side='right']:is(.edit:not(.ph) *, .slim) > .fig-f { float: right; margin: 0 0 12px 26px; }
+.type > :is(h2, h3) + .fig.beside:is(.edit:not(.ph) *, .slim) + * { --space: 0.7; }
+.type > .fig.beside:first-child:is(.edit:not(.ph) *, .slim) + * { --space: 0; }
+.type > .fig.beside ~ :is(ul, ol, .said, hr) { display: flow-root; min-width: min(100%, 9em); }
+.type > :is(.tableWrapper, .codebox, .contents, .eq) { clear: both; }
+/* A picture you selected: a line around it and four corners to pull */
+.type .fig.ProseMirror-selectednode { outline: 0; }
+.ProseMirror-selectednode > .fig-f > .fig-b::after { content: ''; position: absolute; inset: -3px; border: 2px solid var(--ring); border-radius: 14px; pointer-events: none; }
+.nub { position: absolute; z-index: 2; display: none; place-items: center; width: 24px; height: 24px; touch-action: none; }
+[contenteditable='true'] .ProseMirror-selectednode:not(.cropping) > .fig-f > .fig-b > .nub { display: grid; }
+.nub::before { content: ''; width: 13px; height: 13px; border-radius: 4px; background: var(--background); box-shadow: 0 0 0 2px var(--ring); }
+.nub:hover::before { background: var(--pick); }
+.nub:is(.a, .c) { left: -14px; }
+.nub:is(.b, .d) { right: -14px; }
+.nub:is(.a, .b) { top: -14px; }
+.nub:is(.c, .d) { bottom: -14px; }
+.nub:is(.a, .d) { cursor: nwse-resize; }
+.nub:is(.b, .c) { cursor: nesw-resize; }
+@media (pointer: coarse) { .nub::after { content: ''; position: absolute; inset: -10px; } }
+.fig figcaption { min-width: min(100%, 14em); margin-top: 10px; font-size: calc(13 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -0.003em; color: var(--muted-foreground); }
+[contenteditable='true'] .fig:is(:hover, .is-empty) .bare::before { content: 'Add a caption'; float: inline-start; height: 0; color: var(--control); pointer-events: none; }
+/* Any other file: a slice of its card in Assets, on one line. It fits itself to a phone, and to the cell of a table. */
+.node-file { container-type: inline-size; min-width: min(100%, 13em); }
+.type > .node-file + .node-file { margin-top: 10px; }
+.att { position: relative; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 6px 14px 6px 6px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), var(--shadow-sm); font: 400 calc(14 * var(--px)) / calc(20 * var(--px)) var(--font); letter-spacing: -0.006em; color: var(--foreground); }
+.att-i { position: relative; flex: none; align-self: stretch; width: 92px; min-height: 64px; border-radius: 11px; overflow: hidden; }
+.dark .att-i { box-shadow: inset 0 0 0 1px var(--c-line); }
+:root:not(.dark) .att-i { --c-mat: color-mix(in srgb, var(--c) 32%, #fff); --c-line: rgb(255 255 255 / 0.55); }
+.att b { display: block; font-weight: 500; }
+.att small { display: block; font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--muted-foreground); }
+/* A small sheet with a coloured tab */
+.wee { position: absolute; left: 50%; top: 15px; width: 46px; height: 60px; margin-left: -23px; border-radius: 4px; background: var(--sheet); box-shadow: 0 0 0 1px var(--hair), 0 6px 14px -5px rgb(0 40 24 / 0.35); transform: rotate(-4deg); }
+.dark .wee { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-ink) 55%, #000); }
+.wee::before { content: ''; position: absolute; left: 4px; bottom: 100%; width: 22px; height: 8px; border-radius: 4px 4px 0 0; background: var(--c); }
+.wee::after { content: ''; position: absolute; inset: 9px 8px; background: repeating-linear-gradient(var(--input) 0 3px, transparent 3px 8px); }
+.wee.sheet::after { inset: 8px 0; background: linear-gradient(90deg, transparent 17px, var(--border) 17px 18px, transparent 18px 31px, var(--border) 31px 32px, transparent 32px), repeating-linear-gradient(var(--border) 0 1px, transparent 1px 9px), linear-gradient(var(--c-soft) 0 9px, transparent 9px); }
+.wee > .i { position: absolute; z-index: 1; left: 50%; top: 17px; width: 24px; height: 24px; margin-left: -12px; padding: 4px; border-radius: 7px; background: var(--c); color: var(--c-on); stroke-width: 2; }
+.att .disc { position: absolute; left: 13px; top: 9px; transform: scale(0.5); transform-origin: 0 0; }
+.att .sleeve b { color: inherit; font-weight: 700; }
+.line-1 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.line-1 > .num { flex: none; }
+/* Selected: a line around it. Its tools float under it (Card.tsx). */
+.ProseMirror .node-file.ProseMirror-selectednode { outline: 0; }
+/* A press on its words must select the card. Without this, the browser puts the cursor in the paragraph above. */
+[contenteditable='true'] .att { user-select: none; }
+[contenteditable='true'] .node-file.ProseMirror-selectednode .att { box-shadow: 0 0 0 2px var(--ring); }
+/* The file isn't here: only its outline is left. */
+.att.away { background: none; box-shadow: none; border: 1.5px dashed var(--control); }
+.att.away .att-i { box-shadow: inset 0 0 0 1.5px var(--border); }
+.att.away .wee { background: none; box-shadow: inset 0 0 0 1.5px var(--control); }
+.att.away .wee::before { background: var(--control); }
+.att.away .wee::after { background: none; }
+.att.away .wee > .i { background: var(--muted); color: var(--muted-foreground); }
+@media (pointer: coarse) { .att :is(.btn, .playb) { min-width: 44px; height: 44px; } }
+@container (max-width: 400px) {
+  .att { gap: 12px; padding-inline-end: 10px; }
+  .att-i { width: 64px; }
+  .att > .btn:not(.sm) { width: 44px; height: 44px; padding: 0; border-radius: 12px; }
+  .att > .btn > span { display: none; }
+  .play-a { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 0 12px; }
+  .play-a > .att-i { width: 84px; }
+  .play-a .disc { left: 16px; top: 13px; scale: 0.84; }
+  .play-a > .grow { display: contents; }
+  .play-a .line-1 { display: block; grid-area: 1 / 2; }
+  .play-a > .playb { grid-area: 1 / 3; }
+  .play-a .track { grid-column: 1 / -1; height: 44px; margin: 0 4px -6px; width: calc(100% - 8px); }
+  .play-a > .btn.num { display: none; }
+}
+/* Links to other documents. A name stays in one piece, unless it is longer than a whole line. */
+.type .ref { display: inline-block; max-width: 100%; margin-block: -0.12em; overflow-wrap: anywhere; padding: 0.12em 0.35em 0.12em 0.25em; border-radius: 5px; background: var(--c-soft); color: var(--c-ink); font-weight: 500; text-decoration: none; }
+.type .ref:hover { text-decoration: underline; }
+.ref .i { width: 1em; height: 1em; margin-inline-end: 0.3em; vertical-align: -0.13em; }
+.type .ref.away { background: none; color: var(--muted-foreground); box-shadow: inset 0 0 0 1.5px var(--input); }
+.type span.ref.away { text-decoration: none; }
+/* What it says about itself doesn't look like the text it is in. */
+.type .gone-b { gap: 12px; padding-inline-start: 12px; font: 400 0.875rem/1.25rem var(--font); letter-spacing: 0; text-align: start; white-space: nowrap; color: var(--foreground); }
+/* Under the text: the pages inside, and the documents that link here */
+.col > .below { margin-top: 58px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 0.875rem; line-height: 1.25rem; }
+.below h2 { font-size: 0.9375rem; line-height: 1.25rem; font-weight: 600; letter-spacing: -0.012em; }
+.below > * + h2 { margin-top: 30px; }
+.below .docs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.below .doc-p { height: 104px; }
+.below .pp { zoom: 0.82; top: 34px; }
+.below .doc-m { min-height: 0; padding: 9px 12px; }
+.below .more-f { align-content: center; gap: 6px; min-height: 150px; }
+.froms { display: grid; gap: 2px; margin: 8px -10px 0; }
+.froms > a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; }
+.froms > a:hover { background: var(--accent); }
+.froms b { display: block; font-weight: 500; }
+.froms small { display: block; font-size: 0.8125rem; line-height: 1.1875rem; color: var(--muted-foreground); }
+.froms mark { padding: 1px 3px; border-radius: 4px; background: var(--c-soft); color: var(--c-ink); font-weight: 500; }
+.type :is(p, h2, h3).is-empty::before { content: attr(data-placeholder); float: inline-start; height: 0; color: var(--control); pointer-events: none; }
+/* Only while the cursor is in the text. A document that starts with a line opens with that line selected, and nobody did that. */
+.ProseMirror-focused .ProseMirror-selectednode { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: 8px; }
+.type hr.ProseMirror-selectednode { outline-offset: 6px; }
+/* Each paragraph finds its own direction. The box around it follows the first one. */
+.type :is(ul, ol):has(> li:first-child > p:first-child:dir(rtl), > li:first-child > div > p:first-child:dir(rtl)),
+.type li:has(> p:first-child:dir(rtl), > div > p:first-child:dir(rtl)),
+.type blockquote:has(> p:first-child:dir(rtl)),
+.type table:has(tr:first-child > :first-child > p:dir(rtl)) { direction: rtl; }
+
+/* 3. The buttons beside a block, and the bars and menus that float */
+.hand { position: absolute; z-index: 2; display: flex; }
+.hand.near { border-radius: 7px; background: var(--popover); box-shadow: 0 0 0 1px var(--hair), var(--shadow-md); }
+.hand .btn { width: 24px; height: 26px; border-radius: 6px; }
+.hand .btn[draggable] { cursor: grab; }
+.hand .btn.icon[aria-expanded='true'] { background: var(--foreground); color: var(--background); }
+.hand .menu { max-height: min(560px, calc(100vh - 32px)); }
+/* The block whose menu is open */
+.held { position: absolute; z-index: -1; display: none; }
+.held::before { content: ''; position: absolute; inset: -4px -6px; border-radius: 9px; background: var(--accent); }
+.hand:has([aria-expanded='true']) + .held { display: block; }
+/* One menu at a time: the tools of a picture or a card wait until this one closes. */
+.words:has(> .hand [aria-expanded='true']) > .kit { visibility: hidden; }
+.picker { width: 336px; }
+.picker .menu { max-height: 340px; }
+.picker .mi { padding: 5px 10px 5px 6px; }
+.picker .cut { display: block; }
+.bubble { display: flex; align-items: center; gap: 1px; padding: 4px; border-radius: 11px; font-size: 0.8125rem; }
+:is(.bubble, .tools) .btn { height: 30px; padding: 0 8px; border-radius: 7px; }
+:is(.bubble, .tools) .btn.icon { width: 30px; padding: 0; }
+:is(.bubble, .tools, .pgs, .dock) .btn:is(:hover:enabled, [aria-pressed='true'], [aria-expanded='true']) { background: var(--accent); color: var(--foreground); }
+.pick .i:last-child { color: var(--muted-foreground); }
+.bubble .vsep { margin: 0 4px; }
+.langs { width: 236px; padding: 6px; }
+.langs .input { margin-bottom: 5px; }
+.langs .menu { max-height: 292px; padding: 0; }
+.langs .none { padding: 8px; color: var(--muted-foreground); }
+/* The bar over a picture or a table */
+.kit { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; padding: 4px; border-radius: 12px; font-size: 0.8125rem; white-space: nowrap; }
+.kit .btn { min-width: 32px; height: 32px; padding: 0 9px; border-radius: 8px; font-size: 0.8125rem; color: var(--foreground); }
+.kit .btn.icon { padding: 0; }
+.kit .btn:is(:hover:enabled, [aria-expanded='true']):not(.primary) { background: var(--accent); }
+.kit .btn[aria-pressed='true'] { background: var(--pick); color: var(--pick-ink); }
+.kit .vsep { margin: 0 5px; }
+@media (pointer: coarse) { .kit .btn, .kit .wells button { min-width: 44px; height: 44px; } }
+.kit > .mut { padding: 0 8px; }
+.side-i > rect { fill: currentColor; stroke: none; }
+/* Cropping: what goes is dark, what stays is light. It takes the place of the picture until you are done. */
+.edit .type .fig.cropping { --room: 66vh; display: flow-root; }
+.edit .type .fig.cropping > .fig-f { float: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+.cropping figcaption, .cropping > .fig-f > .fig-b > .glass { display: none; }
+.type .cropping > .fig-f > .fig-b { width: 100%; padding: 0; background: none; box-shadow: none; }
+.type .cropping > .fig-f > .fig-b::after { content: none; }
+.cropper { position: relative; width: min(100%, var(--room) * var(--a)); margin: 0 auto; overflow: hidden; border-radius: 12px; touch-action: none; user-select: none; }
+.cropper img { display: block; width: 100%; }
+.cut-o { position: absolute; outline: 2px solid #fff; box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.62); cursor: move; }
+.cut-o:not(:active) { transition: left 0.16s, top 0.16s, width 0.16s, height 0.16s; }
+.cut-o::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(33.33% - 0.5px), rgb(255 255 255 / 0.65) 0 calc(33.33% + 0.5px), transparent 0 calc(66.66% - 0.5px), rgb(255 255 255 / 0.65) 0 calc(66.66% + 0.5px), transparent 0), linear-gradient(transparent calc(33.33% - 0.5px), rgb(255 255 255 / 0.65) 0 calc(33.33% + 0.5px), transparent 0 calc(66.66% - 0.5px), rgb(255 255 255 / 0.65) 0 calc(66.66% + 0.5px), transparent 0); }
+.cut-o > button { position: absolute; width: 26px; height: 26px; border: solid #c6fe1e; border-width: 0; }
+.cut-o > button::after { content: ''; position: absolute; inset: -10px; }
+.cut-o > :nth-child(1) { left: -4px; top: -4px; border-width: 6px 0 0 6px; cursor: nwse-resize; }
+.cut-o > :nth-child(2) { right: -4px; top: -4px; border-width: 6px 6px 0 0; cursor: nesw-resize; }
+.cut-o > :nth-child(3) { left: -4px; bottom: -4px; border-width: 0 0 6px 6px; cursor: nesw-resize; }
+.cut-o > :nth-child(4) { right: -4px; bottom: -4px; border-width: 0 6px 6px 0; cursor: nwse-resize; }
+.cut-o:focus-visible, .cut-o > :focus-visible { outline: 3px solid #c6fe1e; outline-offset: 0; }
+.type .kit { font: 400 0.8125rem/1.25rem var(--font); letter-spacing: -0.006em; color: var(--foreground); }
+.shapes { margin-top: 12px; }
+.shapes .row { flex-wrap: wrap; gap: 1px; }
+.shapes i { display: block; border: 1.75px solid currentColor; border-radius: 3px; }
+.shapes button:first-child i { border-style: dashed; }
+.shapes > .btn { margin-inline-start: 4px; }
+.note-p { margin-top: 8px; font-size: calc(13 * var(--px)); line-height: calc(20 * var(--px)); color: var(--muted-foreground); }
+/* The buttons for a thumb in a panel, and cropping on a phone */
+.tray .lab { margin: 6px 4px 8px; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; color: var(--muted-foreground); }
+.tray .seg + .lab, .tray .full + .lab { margin-top: 14px; }
+.tray .full { width: 100%; height: 48px; margin-top: 12px; border-radius: 13px; font-size: 0.9375rem; }
+.tray .wells { justify-content: space-between; gap: 0; padding: 0; }
+.tray .wells button { width: 44px; height: 44px; border-radius: 13px; }
+.tray .pair { display: flex; align-items: center; justify-content: space-between; margin: 14px 4px 0; padding: 0; border: 0; font-weight: 500; }
+.tray .step { height: 46px; border-radius: 13px; }
+.tray .step .btn.icon { width: 44px; height: 44px; border-radius: 12px; }
+.tray .step b { min-width: 52px; font-weight: 500; text-align: center; }
+.slabs { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 8px; }
+.seg + .slabs { margin-top: 14px; }
+.slab { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 64px; padding: 10px 4px; border-radius: 13px; background: var(--muted); font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; }
+.slab:active { background: var(--accent); }
+.slab.red { color: var(--red); }
+.modal:has(> .screen) { padding: 0; }
+.modal > .screen { display: flex; flex-direction: column; width: 100%; height: 100%; max-height: none; border-radius: 0; overflow: hidden; }
+.crop-p { --room: calc(100dvh - 300px); flex: 1; min-height: 0; display: grid; align-content: center; gap: 22px; padding: 16px; background: var(--sidebar); }
+.crop-p > .mut { font-size: 0.875rem; line-height: 1.25rem; text-align: center; text-wrap: balance; }
+.screen > .shapes { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0; padding: 12px 10px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.screen > .shapes > .btn { display: grid; justify-items: center; align-content: end; gap: 7px; height: 64px; margin: 0; padding: 10px 0; border-radius: 13px; line-height: 1.0625rem; }
+.screen > .shapes > .btn[aria-pressed='true'] { background: var(--pick); color: var(--pick-ink); }
+/* Describing: the picture as it stands in the document, and a box for the words */
+.thumb { --room: 240px; margin-top: 14px; pointer-events: none; }
+.area { display: block; field-sizing: content; width: 100%; min-height: 62px; max-height: 160px; margin-top: 12px; padding: 9px 12px; border: 0; border-radius: 9px; outline: 0; resize: none; background: var(--background); box-shadow: 0 0 0 1px var(--ring), 0 0 0 4px color-mix(in srgb, var(--ring) 22%, transparent); }
+/* The box to write an equation in */
+.eqbox { width: 612px; padding: 14px; }
+.tex { display: block; field-sizing: content; width: 100%; min-height: 46px; max-height: 160px; padding: 12px 14px; border: 0; border-radius: 10px; outline: 0; resize: none; background: var(--background); box-shadow: 0 0 0 2px var(--ring); font: 400 0.9375rem/1.375rem var(--mono); letter-spacing: 0; }
+.dark .pop .tex { background: #000; }
+.bits { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 12px 0; }
+.bits button { display: grid; place-items: center; height: 44px; border-radius: 9px; background: var(--muted); font: 400 1.125rem/1 'Source Serif 4 Variable', serif; letter-spacing: 0; }
+.bits button:is(:hover, [aria-expanded='true']) { background: var(--pick); color: var(--pick-ink); }
+.bits svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bits :is(sup, sub) { font-size: 0.62em; }
+.frac { display: grid; justify-items: center; font-size: 0.875rem; }
+.frac > span { padding: 0.1em 0.28em; }
+.frac > :first-child { border-bottom: 1px solid currentColor; }
+.eqbox .seg { flex: none; }
+.eqbox .seg button { white-space: nowrap; }
+.eqbox [role='status'] { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; font-size: 0.8125rem; line-height: 1.125rem; color: var(--red); }
+.linkbox { display: flex; align-items: center; gap: 2px; }
+.linkbox input { width: 250px; height: 30px; padding: 0 10px; border: 0; outline: 0; background: none; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 44px; padding: 6px 12px; border-bottom: 1px solid var(--border); flex: none; }
+.tools > span:not(.vsep) { display: flex; gap: 2px; }
+.tools > [inert] { opacity: 0.4; }
+.tools .btn { font-weight: 400; color: var(--sidebar-foreground); }
+.tools .vsep { margin: 0 6px; }
+.step { display: inline-flex; align-items: center; height: 28px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--border); }
+.step .btn.icon { width: 26px; height: 26px; }
+.step input { width: 30px; height: 26px; padding: 0; border: 0; border-radius: 5px; background: none; outline: 0; font-weight: 500; text-align: center; }
+.step input:focus { background: var(--pick); color: var(--pick-ink); }
+.step input:disabled { opacity: 0.5; }
+.tools .font .cut { width: 96px; text-align: start; }
+.under { stroke-width: 3.5; }
+.under[data-ink] { stroke: currentColor; }
+/* What the menus for words show: each font in its own letters, each weight, each colour in both themes */
+.menu:has(.name) { width: 348px; max-height: min(640px, calc(100vh - 32px)); }
+.menu:has(.name) .mi { min-height: 40px; padding: 4px 10px; }
+.menu:has(.name) .menu-l { padding-inline: 10px; }
+.name { font-size: 1.125rem; line-height: 1.625rem; letter-spacing: 0; white-space: nowrap; }
+.name[data-font='hand'] { font-size: 1.4375rem; }
+.name[data-font='urdu'] { font-size: 0.9375rem; line-height: 2rem; }
+.name:is([data-font='arab'], [data-font='hebr']) { font-size: 1.1875rem; }
+.name + .grow { font-size: 0.8125rem; text-align: end; color: var(--muted-foreground); }
+.weights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 2px 5px 6px; }
+.weights button { position: relative; display: grid; justify-items: center; gap: 1px; padding: 6px 0 7px; border-radius: 10px; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); }
+.weights button > span:first-child { font-size: 1.375rem; line-height: 1.75rem; color: var(--foreground); letter-spacing: 0; }
+.weights button:hover:enabled { background: var(--accent); }
+.weights button:disabled { opacity: 0.45; }
+.weights button[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--check); color: var(--foreground); }
+.menu:has(.inks) { width: 338px; padding: 6px 12px 12px; }
+.menu:has(.inks) .menu-l { padding: 6px 2px 8px; }
+.inks { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; }
+.inks button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; height: 44px; border-radius: 10px; font: 600 1.1875rem/1.375rem var(--display); }
+.inks button::after { content: ''; width: 18px; height: 4px; border-radius: 4px; background: currentColor; }
+.inks button:hover { background: var(--accent); }
+.inks button:is([aria-checked='true'], [aria-pressed='true']) { box-shadow: inset 0 0 0 2px var(--check); }
+:is(.menu, .tray) :is(.inks, .weights) .yes { top: -4px; right: -3px; width: 16px; height: 16px; box-shadow: 0 0 0 2px var(--popover); color: var(--tick); }
+.tray .inks .yes .i { width: 9px; height: 9px; }
+.both { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair); }
+.both > span { display: grid; gap: 1px; padding: 10px 14px 11px; background: var(--background); color: var(--foreground); font-size: 0.9375rem; font-weight: 500; }
+.both small { font-size: 0.75rem; line-height: 1rem; font-weight: 400; color: var(--muted-foreground); }
+.rows { display: grid; gap: 4px; width: 26px; padding-inline: 2px; }
+.rows.tight { gap: 2px; }
+.rows.wide { gap: 7px; }
+.rows i { height: 2px; border-radius: 2px; background: currentColor; }
+
+/* 4. Comments sit beside the words they are about */
+.notes { position: absolute; left: calc(100% + 48px); top: 0; bottom: 0; width: 288px; z-index: 3; }
+/* The two tabs stay in sight, and the open comments slide along under them. */
+/* What came along from a file: a till receipt */
+.slip-r { filter: drop-shadow(0 0 1px rgb(0 40 24 / 0.34)) drop-shadow(0 10px 16px rgb(0 40 24 / 0.13)); }
+.dark .slip-r { filter: drop-shadow(0 0 1px #8a8a8a); }
+.slip-r > div { --cut: 8px; padding: 18px 18px 28px; border-radius: 12px 12px 0 0; background: var(--card); mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--cut)) 100%; }
+.slip-r header { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; }
+.slip-r header .grow { min-width: 0; }
+.slip-r header b { display: block; font-weight: 600; }
+.slip-r header small { display: block; font-size: 0.8125rem; line-height: 1.125rem; color: var(--muted-foreground); }
+.slip-r h3 { padding-top: 12px; margin-bottom: 6px; border-top: 1.5px dashed var(--input); font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; }
+.slip-r ul { display: grid; gap: 5px; padding-bottom: 14px; }
+.slip-r li { display: flex; gap: 8px; font-size: 0.84375rem; line-height: 1.25rem; }
+.slip-r li > .i { margin-top: 3px; width: 14px; height: 14px; stroke-width: 2.4; }
+:is(.slip-r, .slip-p) .yes-l .i { color: var(--good); }
+:is(.slip-r, .slip-p) .no-l { color: var(--muted-foreground); }
+.slip-r p { padding-top: 12px; border-top: 1.5px dashed var(--input); font-size: 0.8125rem; line-height: 1.125rem; color: var(--muted-foreground); }
+:is(.slip-r, .slip-p) p a { color: var(--link); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+/* On a phone it is a panel */
+.tray > header .named { flex: 1; margin: 0; min-width: 0; }
+.tray > header:has(.named) { height: 58px; }
+.tray .named .grow { min-width: 0; }
+.tray .named b { display: block; font: 600 1rem/1.25rem var(--font); letter-spacing: -0.014em; }
+.tray .named small { display: block; font-size: 0.8125rem; line-height: 1.125rem; color: var(--muted-foreground); }
+.slip-p h3 { margin: 10px 4px 4px; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.slip-p li { display: flex; gap: 10px; padding: 4px; font-size: 0.9375rem; line-height: 1.375rem; }
+.slip-p li .i { flex: none; margin-top: 3px; stroke-width: 2.3; }
+.slip-p p { margin: 12px -16px 0; padding: 12px 20px 0; border-top: 1px dashed var(--input); font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
+.notes > .seg { position: sticky; z-index: 2; top: 10px; display: flex; }
+.notes > .seg button { flex: 1; height: 30px; }
+.seg .num { color: var(--muted-foreground); font-weight: 400; }
+.notes > .old { position: sticky; top: 56px; margin: 14px -6px 0; padding: 0 6px 16px; max-height: calc((100dvh - 190px) / var(--zoom, 1)); overflow-y: auto; scrollbar-width: thin; }
+.old, .talk { display: grid; gap: 12px; align-content: start; }
+:is(.old, .talk) .note { position: relative; }
+.hint { display: grid; justify-items: center; gap: 8px; margin-top: 14px; padding: 18px 22px 20px; border-radius: 12px; background: var(--muted); font-size: 0.8125rem; line-height: 1.125rem; text-align: center; text-wrap: balance; color: var(--muted-foreground); }
+.about { display: block; width: calc(100% - 34px); min-height: 24px; margin-bottom: 9px; padding-inline-start: 10px; border-inline-start: 3px solid var(--mark-line); text-align: start; font-size: 0.8125rem; line-height: 1.5rem; color: var(--muted-foreground); }
+.about > span { display: block; }
+button.about:hover { color: var(--foreground); }
+.note { position: absolute; top: 0; left: 0; width: 100%; padding: 14px; border-radius: 12px; background: var(--c-mat); box-shadow: var(--shadow-md); }
+.canvas.beside .desk { padding-right: 336px; }
+/* The coloured strip at the top of the page stays free. */
+.canvas .notes { top: 34px; }
+.note-x { position: absolute; z-index: 1; top: 10px; right: 10px; }
+/* The first message leaves room for the button that resolves them all. */
+.note > .note-x + .msg header { padding-inline-end: 32px; }
+.note:has(> .about) > .note-x + .msg header { padding-inline-end: 0; }
+.was { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--control); color: var(--muted-foreground); }
+.was + p { margin-top: 4px; }
+.note > footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--c-line); font-size: 0.8125rem; line-height: 1.125rem; color: var(--muted-foreground); }
+.again-in { margin-top: 4px; }
+.again-in > textarea { display: block; width: 100%; min-height: 60px; max-height: 220px; padding: 8px 10px; border-radius: 9px; background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); resize: none; field-sizing: content; }
+.again-in > textarea:focus { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
+.again-in > .row { justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.reply { height: 34px; margin-top: 14px; background: var(--card); padding: 0 4px 0 10px; box-shadow: 0 0 0 1px var(--border); }
+.reply .btn { width: 26px; height: 26px; border-radius: 6px; }
+.draft header { min-height: 28px; justify-content: space-between; }
+.draft .reply { margin-top: 10px; }
+.talk .note { box-shadow: none; }
+.talk > .seg { display: flex; }
+.talk > .seg button { flex: 1; height: 32px; }
+
+/* 5. Pages: the same document on sheets of paper. Editor.tsx fills in how wide a sheet is (--w) and its margins (--mt, --mr, --mb, --ml). */
+.pages .stage { padding: 0 24px 72px; }
+.pages .cover { --c-mat: inherit; --c-line: inherit; height: auto; bottom: 0; box-shadow: none; }
+.dark .pages .cover { --c-line: color-mix(in srgb, var(--c) 27%, transparent); }
+.pages .desk { flex: none; align-items: stretch; }
+.pages .col { display: grid; width: var(--w); max-width: none; }
+/* `article`, because dialogs that come up from the bottom of a phone are sheets too. */
+.papers, .pages article.sheet { grid-area: 1 / 1; min-width: 0; }
+.papers { display: grid; align-content: start; gap: var(--apart); }
+.paper { position: relative; border-radius: 2px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.14); }
+/* What stands in the margins: its middle is a little nearer to the text than to the edge of the paper. */
+.hf { position: absolute; left: var(--ml); right: var(--mr); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hf.top { top: calc(var(--mt) * 0.15); height: calc(var(--mt) * 0.85); }
+.hf.bottom { bottom: calc(var(--mb) * 0.15); height: calc(var(--mb) * 0.85); }
+.hf > :nth-child(2) { text-align: center; }
+.hf > :last-child { text-align: right; }
+.hf :lang(ur) { line-height: 2.2; }
+/* While you write there, the text goes pale and the six places light up. */
+.pages article.sheet[inert] { opacity: 0.34; pointer-events: none; }
+.paper:has(label) .hf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hf label { display: flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 7px; background: var(--c-mat); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--foreground); cursor: text; }
+.hf label:nth-child(2) { justify-content: center; }
+.hf label:last-child { justify-content: flex-end; }
+.hf label:focus-within { background: var(--background); box-shadow: 0 0 0 2px var(--ring); }
+.hf label > span { flex: none; white-space: pre; }
+.hf input { field-sizing: content; min-width: 1ch; max-width: 100%; height: 32px; padding: 0; border: 0; outline: 0; background: none; text-align: inherit; }
+@supports not (field-sizing: content) { .hf input { flex: 1; } }
+.hf:has(label)::before { position: absolute; left: 0; padding: 0 8px; border-radius: 6px; background: var(--c); color: var(--c-on); font: 500 12px/20px var(--font); }
+.hf.top:has(label)::before { content: 'Top of every page'; bottom: calc(50% + 21px); }
+.hf.bottom:has(label)::before { content: 'Bottom of every page'; top: calc(50% + 21px); }
+.card { position: absolute; z-index: 7; right: 24px; top: 16px; width: 288px; max-height: calc(100% - 32px); overflow-y: auto; padding: 16px; border-radius: 16px; }
+.card h2 { font-size: 1rem; line-height: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
+.card h3 { margin: 14px 0 8px; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; color: var(--muted-foreground); }
+.card .seg { display: flex; }
+.card .seg button { flex: 1; height: 30px; padding: 0 4px; }
+.card > .btn.primary { width: 100%; height: 38px; margin-top: 16px; border-radius: 10px; }
+.card > .empty { margin-top: 14px; font-size: 0.8125rem; line-height: 1.125rem; }
+.card .pair { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 0; border: 0; font-weight: 500; }
+.six { display: grid; place-items: center; height: 236px; border-radius: 12px; }
+.six > div { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 150px; height: 206px; padding: 8px 9px; border-radius: 3px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 10px 24px -10px rgb(0 40 24 / 0.3); }
+.six > div::before { content: ''; position: absolute; inset: 48px 18px; background: repeating-linear-gradient(var(--border) 0 4px, transparent 4px 11px); }
+.six > div > div { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.six button { height: 28px; border-radius: 7px; border: 1.5px dashed var(--control); font: 600 0.8125rem/1 var(--display); text-align: center; }
+.six button:hover { background: var(--accent); }
+.six button[aria-pressed='true'] { border: 0; background: var(--primary); color: var(--primary-foreground); box-shadow: inset 0 0 0 1px var(--primary-line); }
+.pages article.sheet { position: relative; padding: var(--mt) var(--mr) var(--mb) var(--ml); }
+.pages .title { margin-top: 0; font-size: calc(32 * var(--px)); line-height: 1.06; letter-spacing: -0.035em; }
+.pages .title:lang(ur) { font-size: calc(30 * var(--px)); line-height: 2; letter-spacing: 0; }
+.pages .props { margin-top: 13px; }
+.pages .words { margin-top: 18px; }
+.pages .type { --size: calc(14.667 * var(--px)); --own: 1.65; --flow: 1.15; }
+.pages .type h2 { font-size: 1.36em; }
+.pages .type h3 { font-size: 1.14em; }
+/* A page can end in the middle of a paragraph, so its lines may not depend on the lines after them. */
+.pages .type p { text-wrap: wrap; }
+/* The empty space before each page. pages.ts fills in how high it is, and measures the text without it. */
+.sheet:not(.whole) .type .tops { margin-top: var(--gap); }
+.gap, .type tr.gap > td { box-sizing: content-box; height: var(--gap); padding: 0; border-block: 1px solid transparent; pointer-events: none; user-select: none; }
+.gap { display: block; }
+.type tr.gap { display: table-row; border: 0; }
+.type tr.gap > td { border-color: var(--border); }
+.whole :is(.gap, .again) { display: none !important; }
+.again { user-select: none; }
+/* A table of contents: its headings, and their pages if there are any */
+.contents { display: grid; gap: 1px; padding: 14px 16px 12px; border-radius: 14px; background: var(--c-mat); }
+.dark .contents { box-shadow: inset 0 0 0 1px var(--c-line); }
+.contents > b { margin-bottom: 6px; font: 600 1.14em/1.4 var(--display); color: var(--foreground); }
+.contents > button { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; font: inherit; letter-spacing: inherit; color: var(--foreground); }
+.contents > button:hover > :first-child { text-decoration: underline; text-underline-offset: 3px; }
+.contents i { flex: 1; min-width: 20px; border-bottom: 2px dotted var(--c-ink); opacity: 0.55; transform: translateY(-3px); }
+.contents .num { min-width: 2ch; text-align: end; font-weight: 500; }
+.contents > .deep { padding-inline-start: 22px; font-size: 0.94em; color: var(--prose); }
+.type .contents > p { font-size: 0.94em; color: var(--muted-foreground); }
+/* A page break */
+.pb { clear: both; display: flex; align-items: center; gap: 10px; height: 28px; color: var(--c-ink); font: 500 0.8125rem/1.75rem var(--font); letter-spacing: 0; cursor: default; user-select: none; }
+.pb::before, .pb::after { content: ''; flex: 1; border-top: 2px dashed var(--c); }
+.pb > span { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px 0 10px; border-radius: 8px; background: var(--c-soft); }
+.pb button { position: relative; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; }
+.ph .pb button::before { content: ''; position: absolute; inset: -11px; }
+.pb button:hover { background: var(--background); }
+[contenteditable='false'] > .pb button { display: none; }
+[contenteditable='false'] > .pb > span { padding-inline: 10px; }
+.canvas .pb:not(:hover, .ProseMirror-selectednode) { opacity: 0.75; }
+.pages .notes { left: calc(100% + 24px); }
+.pages.beside .desk { padding-right: 312px; }
+.ruler { flex: none; position: sticky; top: 0; z-index: 5; width: var(--w); height: 30px; margin-bottom: -6px; background: var(--c-mat); }
+.ruler > svg { display: block; width: 100%; height: 30px; }
+.knob { position: absolute; top: 0; display: grid; place-items: start center; width: 24px; height: 24px; margin-left: -12px; border-radius: 6px; cursor: ew-resize; touch-action: none; }
+.knob svg { width: 12px; height: 11px; margin-top: 2px; fill: var(--foreground); overflow: visible; transition: transform 0.15s; }
+.knob:is(:hover, :active) svg { fill: var(--ring); transform: scale(1.25); }
+@media (pointer: coarse) { .knob::after { content: ''; position: absolute; inset: 0 -10px -20px; } }
+/* While you move a margin, it lights up and says how wide it is. */
+.edge { position: absolute; z-index: 4; top: 6px; bottom: 0; background: color-mix(in srgb, var(--c) 13%, transparent); pointer-events: none; }
+.edge-left { left: 0; border-right: 1.5px dashed var(--c-ink); }
+.edge-right { right: 0; border-left: 1.5px dashed var(--c-ink); }
+.edge > b { position: sticky; top: 46px; display: block; width: max-content; margin: 14px auto 0; padding: 0 10px; border-radius: 8px; background: var(--foreground); color: var(--background); font: 500 0.8125rem/1.75rem var(--font); }
+/* The outline: a card beside the text, or a list in a dialog */
+.toc-card { position: absolute; z-index: 8; top: 10px; right: 14px; display: flex; flex-direction: column; width: 258px; max-height: calc(100% - 24px); padding: 8px 8px 10px; border-radius: 14px; }
+.toc-card > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 2px 0 10px; font-weight: 600; }
+.toc { display: grid; overflow-y: auto; scrollbar-width: thin; }
+/* The paper makes room for the card. In Canvas there is room, until the window gets narrower. */
+.pages.listed .desk { padding-right: 272px; }
+@container (max-width: 1190px) { .canvas.listed .desk { padding-right: 250px; } }
+.toc button { position: relative; display: flex; gap: 10px; min-height: 34px; padding: 7px 10px 7px 20px; border-radius: 8px; line-height: 1.25rem; text-align: start; color: var(--muted-foreground); }
+.toc button::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 7px; width: 2px; background: var(--border); }
+.toc button:hover { background: var(--accent); }
+.toc button:is(:hover, [aria-current]) { color: var(--foreground); }
+.toc [aria-current] { font-weight: 500; }
+.toc .deep { padding-inline-start: 34px; }
+.toc .here { position: absolute; inset-block: 5px; inset-inline-start: 6px; width: 4px; border-radius: 4px; background: var(--c); }
+.toc .num { font-weight: 400; }
+.modal .toc { margin: 10px -8px 0; }
+.modal.sheet .toc button { min-height: 48px; padding-block: 14px; font-size: 1rem; }
+.pgs { position: absolute; left: 20px; bottom: 18px; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 11px; background: var(--popover); box-shadow: 0 0 0 1px var(--hair), var(--shadow-md); font-size: 0.8125rem; }
+.pgs .vsep { margin: 0 4px; }
+.pgs .num { padding: 0 6px; white-space: nowrap; }
+.pgs .pct { min-width: 46px; text-align: center; }
+.pgs .btn { width: 28px; height: 28px; border-radius: 7px; }
+
+/* The document as Markdown: the text, and beside it what it becomes */
+.modal:has(> .md) { align-items: center; padding-block: 16px; }
+.modal > .md { --px: 0.0625rem; display: flex; flex-direction: column; width: 1180px; height: min(100%, 50rem); max-height: none; padding: 20px 22px 18px; overflow: hidden; }
+.md h2 { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+.md-2 { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.md-2 > * { min-width: 0; min-height: 0; border-radius: 13px; }
+.md-l:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; background: var(--muted); }
+.md-in { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden auto; }
+/* The box and the coloured text under it break their lines at the same places, so everything about their letters is the same. */
+.md-t { --gut: 34px; grid-area: 1 / 1; margin: 0; padding-block: 14px; font: 400 0.8125rem/1.3125rem var(--mono); letter-spacing: 0; tab-size: 4; }
+.md-t, .md-t > div { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
+.md-t > div { position: relative; min-height: 1.3125rem; padding-inline: var(--gut) 14px; }
+.md-t > .on { background: color-mix(in srgb, var(--c) 16%, transparent); }
+.md-t > .on > .i { position: absolute; left: 10px; top: 3px; width: 15px; height: 15px; color: var(--c-ink); }
+.md-t .k { color: var(--t-violet); font-weight: 500; }
+textarea.md-t { z-index: 1; width: 100%; border: 0; border-radius: 0; padding-inline: var(--gut) 14px; background: none; color: transparent; caret-color: var(--foreground); outline: 0; resize: none; overflow: hidden; }
+textarea.md-t::selection { background: rgb(18 100 255 / 0.24); }
+.dark textarea.md-t::selection { background: rgb(120 170 255 / 0.36); }
+.md .newly { --lit: var(--pick); --line: transparent; border-radius: 3px; background: var(--pick); color: var(--pick-ink); box-shadow: 0 0 0 1px var(--pick); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.md-l > p { display: flex; align-items: center; gap: 5px; padding: 11px 14px; border-top: 1px solid var(--border); font-size: 0.8125rem; line-height: 1.125rem; color: var(--muted-foreground); }
+.md-l > p > span[class^='c-'] { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; background: var(--c-soft); color: var(--c-ink); }
+.md-l > p > .grow { padding-inline-start: 7px; }
+.md-r { overflow: hidden auto; padding: 24px 30px; box-shadow: inset 0 0 0 1px var(--border); }
+.md-r .title { display: block; margin: 0; font-size: calc(30 * var(--px)); line-height: 1.06; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.md-r .title::after { content: none; }
+.md-r .type { --size: calc(14.5 * var(--px)); --own: 1.6; --flow: 1.05; margin-top: 14px; }
+
+/* 6. Narrower windows. First comments slide onto the page's margin, then they and the outline open in a dialog. */
+@container (max-width: 1160px) {
+  .pages .stage { padding-inline: 16px; }
+  .pages.beside .desk { padding-right: 196px; }
+  .pages .notes { left: calc(100% - 76px); width: 272px; }
+  .canvas .stage { padding-inline: 56px; }
+}
+@container (max-width: 1000px) {
+  :is(.canvas, .pages):is(.beside, .listed) .desk { padding-right: 0; }
+  .notes:not(.slip-r), .toc-card { display: none; }
+  /* There is no room beside the text, so it lies on it until you close it. */
+  .notes.slip-r { left: auto; right: -12px; bottom: auto; }
+  .room > .side-r { position: absolute; z-index: 9; inset-block: 0; inset-inline-end: 0; max-width: 100%; box-shadow: var(--shadow-lg); }
+}
+@container (max-width: 62.5rem) { .bar .state span { display: none; } }
+@container (max-width: 53.75rem) { .bar .crumb > :is(a, button, .i) { display: none; } }
+
+/* 7. Dark: lines where the light theme has fills */
+.dark :is(.said, .fig-b.graph), .dark .note { box-shadow: inset 0 0 0 1px var(--c-line); }
+.dark .note { background: var(--card); }
+
+/* 8. Phone */
+.ph .state { gap: 4px; font-size: 0.75rem; line-height: 1rem; }
+.ph-seg { flex: none; padding: 0 16px 10px; }
+.ph-seg .seg { display: flex; border-radius: 12px; }
+.ph-seg .seg button { flex: 1; height: 44px; border-radius: 9px; font-size: 0.875rem; }
+.ph .seg-on { border-radius: 9px; }
+.ph .stage { display: block; padding: 34px 20px 130px; }
+.ph .cover { height: 66px; }
+.ph.inbin .stage { padding-block: 42px 40px; }
+.ph.inbin .col { padding-top: 0; }
+.ph .title { font-size: calc(37 * var(--px)); }
+.about-d > header { margin: 0 -8px 8px 6px; }
+.about-d > header h2 { font-size: 1.0625rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+.about-d .own { margin-top: 12px; }
+.about-d .given { margin-top: 14px; }
+.about-d .facts a { display: block; margin: -12px 0; padding: 12px 0; }
+.about-d .given h2 { font-size: 0.9375rem; line-height: 1.25rem; font-weight: 600; letter-spacing: -0.012em; }
+.ph .title:lang(ur) { font-size: calc(32 * var(--px)); }
+.ph .props .btn { height: 44px; margin-block: -10px; }
+.ph .type { --size: calc(17 * var(--px)); --own: 1.65; --flow: 1.15; }
+.ph .type h2 { font-size: 1.36em; }
+.ph .fig-b.graph { padding: 12px; }
+.ph .type .said { padding-block: 14px 18px; padding-inline: 62px 16px; }
+.ph .said::before, .ph .said::after { inset-inline-start: 14px; top: 14px; }
+.ph .check { width: 20px; height: 20px; }
+.ph .col > .below { margin-top: 28px; padding-top: 18px; font-size: 0.9375rem; }
+.ph .below .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ph .below .doc-p { height: 92px; }
+.ph .below .more-f { grid-column: 1 / -1; grid-auto-flow: column; align-items: center; min-height: 50px; border-radius: 14px; }
+.ph .froms > a { min-height: 60px; }
+.ph .gone-b .btn { height: 44px; }
+.ph .type li[data-checked] > label { --box: 20px; --hit: 12px; }
+.ph .type li[data-checked] + li { margin-top: 0.7em; }
+.ph.pages .stage { padding: 16px 16px 130px; }
+.ph.pages .cover { height: auto; }
+.ph.pages .col { display: block; width: auto; }
+.ph.pages article.sheet { min-height: 60vh; padding: 36px 24px; border-radius: 2px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--shadow-md); }
+.ph.pages .title { font-size: calc(28 * var(--px)); }
+.ph.pages .type { --size: calc(16 * var(--px)); }
+/* Pages: whole sheets as wide as the screen */
+.fit .stage { padding: 16px 12px calc(90px + env(safe-area-inset-bottom)); }
+.fit .col { cursor: pointer; }
+/* Close up, a page ends in the flow of the text: its number, a strip of the desk, and the top of the next sheet. That is drawn from one
+   edge of the sheet to the other, whatever the text around it stands in. */
+.ph.pages { --desk: var(--c-mat); --desk-line: var(--c-line); }
+.ph.pages article.sheet { counter-reset: leaf; }
+.ph .gap, .ph .type tr.gap > td { position: static; height: 126px; vertical-align: top; }
+.ph .gap { counter-increment: leaf; }
+.ph :is(span.gap, tr.gap > td)::after {
+  content: counter(leaf); position: absolute; left: -25px; right: -25px; height: 126px; padding-top: 34px;
+  background:
+    linear-gradient(var(--hair), var(--hair)) 0 73px / 100% 1px no-repeat, linear-gradient(var(--hair), var(--hair)) 0 90px / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--desk-line) 1px, transparent 1px) -15px 74px / 20px 16px repeat-x,
+    linear-gradient(var(--desk), var(--desk)) 0 74px / 100% 16px no-repeat,
+    linear-gradient(var(--paper), var(--paper)) 1px 0 / calc(100% - 2px) 100% no-repeat;
+}
+.ph.pages:not(.inbin) article.sheet::after { content: counter(leaf); counter-increment: leaf; display: block; margin: 34px 0 -14px; }
+.ph :is(span.gap, tr.gap > td, article.sheet)::after { font: 400 0.8125rem/1.125rem var(--font); letter-spacing: 0; text-align: center; text-indent: 0; color: var(--muted-foreground); }
+.modal:has(> .md.ph) { padding: 0; }
+.modal > .md.ph { width: 100%; height: 100%; padding: 0 0 env(safe-area-inset-bottom); border-radius: 0; box-shadow: none; }
+.md.ph h2 { font-size: 0.9375rem; }
+.md.ph .md-2 { margin: 4px 12px 12px; }
+.md.ph .md-2 > * { border-radius: 16px; }
+.md.ph .md-t { --gut: 30px; font-size: 0.84375rem; line-height: 1.375rem; }
+.md.ph .md-t > div { min-height: 1.375rem; }
+.md.ph .md-t > .on > .i { left: 8px; }
+.md.ph .md-r { padding: 22px 20px; }
+.dock { position: absolute; z-index: 6; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; padding: 5px; border-radius: 18px; background: var(--popover); box-shadow: 0 0 0 1px var(--hair), var(--shadow-lg); }
+.dock .btn { flex-shrink: 1; width: 44px; height: 44px; border-radius: 12px; }
+.dock.wide { align-items: center; gap: 6px; padding-left: 16px; }
+.dock.wide > .num { margin-right: auto; font-size: 0.875rem; color: var(--muted-foreground); white-space: nowrap; }
+.dock.wide .btn { width: auto; padding: 0 14px; font-size: 0.875rem; }
+/* A tablet has room for the whole page, and gets the phone's tools by the right thumb. */
+.edit:not(.ph, .fit) > .dock { left: auto; right: 20px; gap: 4px; }
+@media (pointer: coarse) {
+  .edit:not(.ph) .props .btn { margin-block: -8px; }
+}
+.modal.sheet .note-x { top: 0; right: 0; }
+.modal.sheet .note:has(> .about) .note-x { top: 4px; right: 4px; }
+.modal.sheet .about { min-height: 44px; margin: -6px 0 4px; line-height: 2.75rem; width: calc(100% - 44px); border-image: linear-gradient(transparent 12px, var(--mark-line) 0 32px, transparent 0) 1; }
+.modal.sheet .msg header > .icon { margin-block: -12px; }
+.modal.sheet .again-in > textarea { font-size: 1rem; }
+.modal.sheet .talk > .seg { border-radius: 12px; }
+.modal.sheet .talk > .seg button { height: 44px; border-radius: 9px; font-size: 0.875rem; }
+.modal.sheet .talk .seg-on { border-radius: 9px; }
+.modal.sheet .reply { min-height: 48px; padding-right: 2px; }
+
+/* The bar lies over the last lines, so what you are writing stays clear of it. */
+.edit:has(> .dock) .stage { scroll-padding-block: 12px 86px; }
+.dock .btn.primary:hover:enabled { background: var(--primary-hover); color: var(--primary-foreground); }
+
+/* The panels at the bottom. If one opens over another, only the last one shows. */
+.edit:is(:has(> .tray), :has(.cropping)) > .dock, .tray:has(~ .tray) { display: none; }
+/* The round corners of a panel lie over the page, so what you are changing stays clear of them. */
+.edit:has(> .tray) .stage { scroll-padding-block: 12px 34px; }
+.ph .codebox > header { height: 50px; }
+.ph .codebox > header .btn { height: 44px; font-size: 0.875rem; }
+.tray.langs { width: auto; height: 46%; padding: 6px 16px calc(12px + env(safe-area-inset-bottom)); }
+.tray.langs .input { margin-bottom: 8px; }
+.tray.langs .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; align-content: start; }
+.tray.langs .mi { padding: 4px 12px; }
+.tray.eqbox { width: auto; }
+.tray .tex { min-height: 50px; padding-block: 14px; font-size: 1rem; }
+.tray .bits { grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+.tray .bits button { height: 46px; }
+.tray.eqbox > .row { display: grid; }
+.tray.eqbox [role='status'] { grid-row: 1; justify-content: flex-start; }
+.tray .linkbox { gap: 8px; }
+.tray .linkbox input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 12px; background: var(--background); box-shadow: 0 0 0 2px var(--ring); font-size: 1rem; }
+.tray .linkbox .btn { width: 48px; height: 48px; border-radius: 12px; }
+.tray .linkbox .btn[type='submit'] { background: var(--primary); color: var(--primary-foreground); }
+
+/* How words look */
+.tray fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.tray fieldset:disabled { opacity: 0.45; }
+.halves { display: flex; gap: 10px; }
+.halves > * { flex: 1; min-width: 0; }
+.tray .pile > * + * { margin-top: 10px; }
+.halves > .btn.outline { justify-content: space-between; height: 46px; padding: 0 14px; border-radius: 12px; font-size: 0.9375rem; }
+.halves > .marks { flex: 1.35; }
+.marks, .tray .halves > .step { display: flex; justify-content: space-between; height: 48px; padding: 2px; border-radius: 12px; background: var(--muted); box-shadow: none; }
+.marks .btn.icon { flex: 0 1 44px; width: auto; height: 44px; border-radius: 10px; }
+.marks .btn[aria-pressed='true'] { background: var(--pick); color: var(--pick-ink); }
+.marks .i, .halves .seg .i { width: 20px; height: 20px; }
+.tray .step input { flex: 1; min-width: 0; height: 40px; font-size: 1rem; font-weight: 600; }
+.tray .inks { gap: 0; margin-inline: -8px; }
+.tray .inks button { height: 50px; font-size: 1.3125rem; }
+.modal.sheet .menu:has(.name) { width: auto; }
+.modal.sheet .menu:has(.name) .mi { min-height: 46px; }
+.modal.sheet .weights button { padding: 9px 0 10px; font-size: 0.8125rem; }
+
+/* A whole block, with a line around it */
+.ringed { border-radius: 10px; outline: 2px solid var(--ring); outline-offset: 5px; }
+.tray .slabs + .lab { margin-top: 16px; }
+.nine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.nine button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; border-radius: 13px; box-shadow: inset 0 0 0 1px var(--border); font-size: 0.8125rem; line-height: 1.0625rem; }
+.nine button[aria-pressed='true'] { background: var(--pick); color: var(--pick-ink); box-shadow: none; font-weight: 500; }
+.tray .pair { min-height: 44px; }
+
+/* Page tools: each button is a small drawing of what it does */
+.page-p h2, .sheet > .setup h2 { padding: 0 4px 12px; font-size: 1.0625rem; line-height: 1.5rem; outline: 0; }
+.four { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.four > button { display: grid; gap: 1px; min-width: 0; padding: 6px 6px 12px; border-radius: 18px; background: var(--muted); text-align: start; }
+.four > button:active { background: var(--accent); }
+.four > button:disabled > :not(small) { opacity: 0.45; }
+.four b { padding: 9px 8px 0; font-size: 0.9375rem; line-height: 1.25rem; font-weight: 600; letter-spacing: -0.012em; }
+.four small { padding: 0 8px; font-size: 0.8125rem; line-height: 1.125rem; color: var(--muted-foreground); }
+.four > button > span { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; height: 132px; border-radius: 13px; overflow: hidden; }
+.dark .four > button > span { box-shadow: inset 0 0 0 1px var(--c-line); }
+.four i { position: relative; width: 74px; height: 100px; border-radius: 3px; background: repeating-linear-gradient(var(--input) 0 3px, transparent 3px 9px) 50% 14px / 48px 72px no-repeat var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 8px 18px -8px rgb(0 40 24 / 0.35); }
+.for-setup i::after { content: ''; position: absolute; inset: 9px 8px; border: 1.5px dashed var(--c-ink); }
+.for-heads i { background-position: 50% 24px; background-size: 48px 52px; }
+.for-heads i::before { content: ''; position: absolute; top: 9px; left: 13px; width: 26px; height: 6px; border-radius: 3px; background: var(--c); }
+.for-heads i::after { content: '1'; position: absolute; bottom: 4px; left: 28px; width: 18px; border-radius: 5px; background: var(--primary); color: var(--primary-foreground); font: 700 0.6875rem/1rem var(--display); text-align: center; }
+.for-break i { zoom: 0.82; background-size: 48px 34px; }
+.for-break i:first-child::after { content: ''; position: absolute; left: 8px; right: 8px; top: 58px; border-top: 2px dashed var(--c); }
+.for-print i { transform: translateY(16px); }
+.for-print i::before { content: ''; position: absolute; left: -17px; right: -17px; top: -34px; height: 40px; border-radius: 9px; background: var(--c); }
+.for-print i::after { content: ''; position: absolute; left: -7px; right: -7px; top: -4px; height: 5px; border-radius: 3px; background: var(--c-on); opacity: 0.55; }
+
+/* Page setup, with the sheet itself first */
+.modal.sheet .setup { padding: 10px 14px calc(20px + env(safe-area-inset-bottom)); }
+.modal.sheet .paperbox { gap: 12px; margin: 0; }
+.modal.sheet .paperbox :is(legend, h3) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.modal.sheet .paperbox .seg { margin-top: 12px; border-radius: 12px; }
+.modal.sheet .paperbox .seg button { height: 44px; border-radius: 9px; font-size: 0.875rem; }
+.modal.sheet .paperbox .seg-on { border-radius: 9px; }
+.modal.sheet .try { --wide: min(150px, 100vw - 232px); --high: 140px; order: -1; height: 256px; }
+.modal.sheet .try label { height: 44px; padding-inline-end: 12px; font-size: 0.875rem; }
+.modal.sheet .try input { width: 2.6em; height: 44px; font-size: 1rem; }
+.modal.sheet .sizes { margin-inline: -4px; }
+.modal.sheet .sizes label { padding: 9px 0 8px; font-size: 0.71875rem; letter-spacing: -0.02em; }
+.modal.sheet .sizes b { margin-top: 6px; }
+.modal.sheet .leafy { zoom: 0.72; }
+.modal.sheet .setup .dlg-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.setup .dlg-b > .mut { grid-column: 1 / -1; padding-inline: 4px; }
+.modal.sheet .setup .btn, .page-p .full { justify-content: center; height: 48px; border-radius: 13px; font-size: 0.9375rem; }
+
+/* The top and the bottom of every page */
+.ends { padding: 14px 14px 0; border-radius: 16px; overflow: hidden; }
+.ends > div { padding: 12px 12px 14px; border-radius: 3px 3px 0 0; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 10px 24px -10px rgb(0 40 24 / 0.3); }
+.ends h3 { margin-bottom: 6px; font-size: 0.78125rem; line-height: 1rem; font-weight: 400; color: var(--muted-foreground); }
+.ends > div > :first-child::after { content: ''; display: block; height: 45px; margin: 14px 4px 12px; background: repeating-linear-gradient(var(--border) 0 4px, transparent 4px 12px); }
+.ends > div > div > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ends label { display: grid; align-content: center; min-height: 44px; padding: 4px 8px; border-radius: 9px; background: var(--c-mat); box-shadow: inset 0 0 0 1px var(--c-line); font-size: 1rem; line-height: 1.25rem; letter-spacing: -0.02em; cursor: text; }
+.ends label:nth-child(2) { text-align: center; }
+.ends label:nth-child(3) { text-align: end; }
+.ends label:focus-within { background: var(--background); box-shadow: 0 0 0 2px var(--ring); }
+.ends label > * { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: inherit; text-align: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ends label > span { color: transparent; }
+.ends label b { font-weight: inherit; color: var(--foreground); }
+.ends textarea { width: 100%; height: 100%; outline: 0; resize: none; overflow: hidden; background: none; color: var(--foreground); }
+.ends .numbered::placeholder { color: var(--foreground); opacity: 1; }
+.page-p .lab { margin: 16px 4px 8px; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; color: var(--muted-foreground); }
+.page-p .halves { gap: 14px; }
+.page-p .six { height: 142px; background: var(--c-mat); }
+.page-p .six > div { width: min(158px, 100%); height: 126px; padding: 6px; background: none; box-shadow: none; }
+.page-p .six > div::before { inset: 56px 12px; background: repeating-linear-gradient(var(--c-line) 0 3px, transparent 3px 8px); }
+.page-p .six button { height: 44px; background-color: var(--paper); }
+.page-p .six button[aria-pressed='true'] { background: var(--primary); }
+.ways { display: grid; }
+.ways label { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 4px; font-size: 0.9375rem; font-weight: 500; }
+.ways input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--control); }
+.ways input:checked { box-shadow: inset 0 0 0 6px var(--check); }
+.page-p .halves > .mut { align-self: center; font-size: 0.875rem; line-height: 1.25rem; }
+.page-p > .pair { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin: 8px 4px 0; padding: 0; border: 0; font-size: 0.9375rem; font-weight: 500; }
+.page-p .full { width: 100%; margin-top: 8px; }
+
+/* 9. Printing. Print.tsx lays the document out once more, out of sight, and copies each page onto a sheet of its own. */
+.print { position: fixed; z-index: -1; left: 0; top: 0; width: var(--w); visibility: hidden; color: var(--foreground); zoom: var(--dot); }
+.print *, .print ::before, .print ::after { animation: none !important; transition: none !important; }
+.leaves { display: none; }
+/* `contain` makes it one piece. Without it, the browser may still move the last lines of a sheet to the next one. */
+.leaf { position: relative; width: var(--w); height: var(--h); overflow: hidden; contain: strict; }
+.leaf > article.sheet { position: absolute; inset: 0 0 auto; }
+.print .title > textarea { display: none; }
+.print .title::after { visibility: visible; }
+.print :is(.add, .pb, .eq > span, .playb, .att :is(.btn, .track, .at)) { visibility: hidden; }
+.print [data-code='copy'] { display: none; }
+.print [data-comment] { background: none !important; box-shadow: none !important; }
+@media print {
+  body:has(> .print) > :not(.print), .print > .desk { display: none !important; }
+  .print { position: static; display: block; visibility: visible; zoom: 1; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .leaves { display: block; }
+  .leaf { break-after: page; break-inside: avoid; height: calc(var(--h) - 1px); }
+  .leaf:last-child { break-after: auto; }
+}

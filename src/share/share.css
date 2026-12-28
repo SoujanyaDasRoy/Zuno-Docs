@@ -1,0 +1,21 @@
+/* On a computer it hangs from the Share button, at the top right. */
+.modal:not(.sheet):has(> .share) { justify-items: end; padding: 62px 20px 20px; }
+.modal > .share { width: 436px; padding: 18px; overflow: auto; }
+.modal:not(.sheet) > .share { max-height: calc(100dvh - 82px); }
+.share-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -18px -18px 0; padding: 14px 14px 14px 18px; border-radius: 12px 12px 0 0; }
+.sheet .share-t { margin: 0 0 12px; border-radius: 12px; }
+.share-t h2 { font-size: 1rem; line-height: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
+.share-t .btn { color: var(--foreground); }
+.notice { display: flex; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 9px; background: var(--amber-soft); color: var(--amber); font-size: 0.8125rem; line-height: 1.1875rem; }
+.notice .i { margin-top: 1.5px; }
+.notice b { font-weight: 600; }
+.share fieldset { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
+.share .tight { flex-wrap: nowrap; margin-bottom: 8px; }
+.share .tight .btn { height: 36px; }
+.share .hr { margin: 8px -18px; }
+.sheet > .share .hr { margin-inline: -14px; }
+.share .tile { width: 32px; height: 32px; }
+.person { display: flex; align-items: center; gap: 10px; min-height: 44px; line-height: 1.125rem; }
+.person small { display: block; font-size: 0.78125rem; color: var(--muted-foreground); }
+.kept { display: flex; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 9px; background: var(--muted); color: var(--muted-foreground); font-size: 0.8125rem; line-height: 1.1875rem; }
+.kept .i { margin-top: 1.5px; }

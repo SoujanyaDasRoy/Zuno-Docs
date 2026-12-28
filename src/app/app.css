@@ -1,0 +1,197 @@
+/* The frame around every screen: sidebar, panel, top bar and the phone's bottom tabs. */
+.shell { display: flex; height: 100dvh; overflow: hidden; }
+/* The first stop for the Tab key: past the sidebar, straight to the page. */
+.skip { position: absolute; z-index: 30; top: 10px; left: 10px; }
+.skip:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.side-box { position: relative; flex: none; overflow: clip; }
+.side { position: absolute; inset: 0 auto 0 0; width: 256px; display: flex; flex-direction: column; gap: 12px; padding: 8px; }
+.side > * { flex: none; }
+/* The list scrolls only when it has to. Its slim bar sits in the sidebar's own margin, so rows never change width. 4px all round leaves room for the focus ring. */
+.side > .side-s { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 14px; margin: -4px -8px -4px -4px; padding: 4px; scroll-padding: 4px; }
+.side-s > * { flex: none; }
+.side-s::-webkit-scrollbar { width: 4px; }
+.side-s::-webkit-scrollbar-thumb { border: solid #0000; border-width: 0 1px 0 0; border-radius: 9px; background: var(--control) padding-box; }
+.ws { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 8px 0 6px; border-radius: 9px; line-height: 1.0625rem; }
+:is(.ws, .me-b):is(:hover, [aria-expanded='true']) { background: var(--sidebar-accent); }
+:is(.ws, .me) b { display: block; font-weight: 500; }
+:is(.ws, .me) small { display: block; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); }
+.ws > .i { color: var(--muted-foreground); }
+.me { display: flex; align-items: center; gap: 4px; padding-inline-end: 4px; }
+.me-b { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 44px; padding: 0 8px; border-radius: 9px; line-height: 1.0625rem; }
+.find { display: flex; gap: 8px; padding: 0 1px; }
+.find .input { flex: 1; height: 32px; padding: 0 6px 0 9px; color: var(--muted-foreground); }
+.find .input:hover { background: var(--accent); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav.low { margin-top: auto; }
+.nav-l { display: flex; align-items: center; height: 26px; margin-bottom: 2px; padding-inline-end: 3px; border-radius: 8px; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); }
+.nav-l > button:first-child { display: flex; align-items: center; gap: 3px; flex: 1; height: 100%; padding-inline-start: 8px; border-radius: 8px; }
+.nav-l:hover { background: var(--sidebar-accent); color: var(--foreground); }
+.nav-l small { margin-inline-start: auto; padding-inline-end: 5px; font-size: 0.75rem; font-weight: 400; }
+.nav-l > .btn { width: 24px; height: 24px; border-radius: 6px; }
+.turn { display: grid; opacity: 0.8; }
+.ni { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px; border-radius: 8px; color: var(--sidebar-foreground); text-align: start; }
+.ni > .i { color: var(--muted-foreground); }
+.ni:hover { background: var(--sidebar-accent); color: var(--foreground); }
+.ni.on { background: var(--pick); color: var(--pick-ink); font-weight: 500; }
+.ni.on > .i { color: inherit; }
+.dark .ni.on :is(.ft, .mt) { color: inherit; }
+.dark .ni.on .ft .i { fill: none; }
+.ni small { font-size: 0.75rem; font-weight: 400; color: var(--muted-foreground); }
+.ni.on small { color: inherit; }
+.over { background: var(--pick) !important; color: var(--pick-ink) !important; }
+/* The name of a folder or tag opens it. Three dots, for its menu, appear when you point at it. The arrow folds it, and never moves. */
+.ni.fr { padding: 0; }
+.fr > .go { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 100%; padding: 0 8px; border-radius: 8px; }
+.fr > .btn { width: 0; height: 24px; border-radius: 6px; opacity: 0; overflow: hidden; }
+.fr:hover > .btn, .fr > .btn:is(:focus-visible, [aria-expanded='true']) { width: 24px; margin-inline-end: 3px; opacity: 1; }
+@media (hover: none) { .fr > .btn { width: 24px; margin-inline-end: 3px; opacity: 1; } }
+.fr > .flip { display: grid; place-items: center; width: 24px; height: 24px; margin-inline-end: 3px; border-radius: 6px; color: var(--muted-foreground); }
+.fr > .flip:hover, .fr > .btn.ghost:is(:hover, [aria-expanded='true']) { background: color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
+.fr.on > :is(.flip, .btn) { color: inherit; }
+.fr > small { min-width: 24px; padding-inline-end: 8px; text-align: end; }
+@media (pointer: coarse) {
+  .ni { height: 40px; }
+  .nav-l { height: 36px; }
+  .find .input { height: 40px; }
+  :is(.fr, .nav-l) > .btn, .fr > .flip { min-width: 36px; min-height: 36px; }
+}
+.sub { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; margin-inline-start: 15px; padding-inline-start: 8px; border-inline-start: 1px solid var(--border); }
+.bare { padding: 4px 8px 6px; font-size: 0.8125rem; color: var(--muted-foreground); }
+/* Where something can go. The buttons under it stay in sight however long the list gets. */
+.tree { display: grid; gap: 1px; max-height: min(352px, 46vh); margin: 10px -8px 0; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.tree .mi { min-height: 34px; }
+.tree .mi small { max-width: 40%; }
+
+.rail { width: 52px; align-items: center; gap: 2px; padding: 8px 0 12px; }
+.ws-r { margin: 4px 0 10px; border-radius: 9px; }
+.rail .vsep { width: 20px; height: 1px; margin: 8px 0; }
+.rail > .grow { flex: 1; }
+.rail .btn.on { background: var(--pick); color: var(--pick-ink); }
+.me-r { margin-top: 8px; border-radius: 50%; }
+
+/* Changing what the sidebar shows. What you drag floats over its edge, so nothing may cut that off. */
+.side-box:has(> .mine) { overflow: visible; z-index: 3; }
+.mine-h { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px 0 8px; }
+.mine-h h2 { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.012em; }
+.side.mine > .side-s { margin-inline-end: -64px; padding-inline-end: 64px; scrollbar-width: none; scrollbar-gutter: auto; }
+.mine .tip { padding: 0 8px; font-size: 0.78125rem; line-height: 1.0625rem; color: var(--muted-foreground); }
+.eg { display: grid; gap: 5px; }
+.eg.in { margin: 5px 0 0 22px; }
+.er { display: flex; align-items: center; gap: 7px; min-height: 34px; padding-inline-end: 8px; border-radius: 9px; background: var(--background); box-shadow: 0 0 0 1px var(--border); }
+.er.group { min-height: 38px; font-weight: 500; }
+.er.off { background: var(--sidebar); color: var(--muted-foreground); }
+.ln:has(> .er > .grip:active) > .er { box-shadow: 0 0 0 1.5px var(--check), var(--shadow-lg); }
+.er-l { display: flex; align-items: center; align-self: stretch; gap: 7px; flex: 1; min-width: 0; cursor: pointer; }
+.er > .btn { width: 26px; height: 26px; }
+.grip { display: grid; place-items: center; align-self: stretch; width: 24px; margin-inline-end: -5px; border-radius: 9px; color: var(--muted-foreground); cursor: grab; touch-action: none; }
+.grip:active { cursor: grabbing; }
+.mine .btn.dash { width: 100%; height: 38px; border-radius: 9px; }
+
+.panel { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; margin: 8px 8px 8px 0; border-radius: 14px; background: var(--background); box-shadow: 0 0 0 1px var(--hair), var(--shadow-sm); overflow: hidden; container-type: inline-size; }
+/* The page rests while you change the sidebar. */
+.hush { position: absolute; z-index: 5; inset: 0; background: color-mix(in srgb, var(--sidebar) 55%, transparent); }
+/* While you drag files over Zuno */
+.catch { position: absolute; z-index: 8; inset: 0; display: grid; align-content: center; justify-items: center; gap: 34px; padding: 40px; border-radius: 14px; background: color-mix(in srgb, var(--background) 90%, transparent); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 3px var(--check); text-align: center; pointer-events: none; }
+.catch > .h { font-size: 2.125rem; line-height: 2.5rem; }
+.goes-2 { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 420px); justify-content: center; gap: 20px; width: 100%; }
+.goes { padding: 6px 6px 20px; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), var(--shadow-md); }
+.goes > .graph { position: relative; display: block; height: 236px; margin-bottom: 18px; border-radius: 19px; overflow: hidden; }
+:root:not(.dark) .goes > .graph { --c-mat: color-mix(in srgb, var(--c) 32%, #fff); --c-line: rgb(255 255 255 / 0.55); }
+.dark .goes > .graph { box-shadow: inset 0 0 0 1px var(--c-line); }
+.goes > b { display: block; font: 600 1.1875rem/1.5rem var(--display); letter-spacing: -0.026em; }
+.goes > p { max-width: 21.5rem; margin: 6px auto 0; padding: 0 14px; color: var(--muted-foreground); }
+.goes .pp { top: var(--y); left: 50%; width: 128px; height: 190px; margin-left: var(--x); transform: rotate(var(--r)); text-align: start; }
+.goes .tab { left: 8px; }
+.lies { position: absolute; left: var(--x); top: var(--y); transform: rotate(var(--r)); text-align: start; }
+.still { display: block; width: 138px; height: 78px; border-radius: 2px; background: linear-gradient(#17306b 62%, #26303f 0); }
+/* The iris: the new theme is drawn over the old one and uncovered in a growing circle. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Nothing at this address: the page has walked off. */
+.lost { flex: 1; display: grid; grid-template-columns: minmax(0, 560px); place-content: center; justify-items: center; gap: 12px; min-height: 0; padding: 24px; overflow: auto; text-align: center; }
+.walk { position: relative; width: 520px; max-width: 100%; margin-bottom: 14px; }
+.walk > .graph { position: absolute; left: 5%; top: 9%; width: 61%; height: 78%; border-radius: 26px; }
+.dark .walk > .graph { box-shadow: inset 0 0 0 1px var(--c-line); }
+.walk > svg { position: relative; display: block; width: 100%; height: auto; }
+.w-tab { fill: var(--c); }
+.walk text { fill: var(--c-on); font: 600 17px var(--display); }
+.w-gone { fill: none; stroke: var(--c-ink); stroke-width: 2.5; stroke-dasharray: 7 8; stroke-linecap: round; }
+.w-step { fill: var(--c-ink); opacity: 0.45; }
+.w-leg { fill: none; stroke: var(--foreground); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.w-shoe { fill: #c6fe1e; stroke: var(--foreground); stroke-width: 2.5; stroke-linejoin: round; }
+.dark .w-shoe { stroke: #000; }
+.w-sheet { fill: var(--sheet); stroke: var(--foreground); stroke-width: 2; }
+.w-fold { fill: var(--c-soft); stroke: var(--foreground); stroke-width: 2; stroke-linejoin: round; }
+.w-ink { fill: var(--foreground); }
+.w-line { fill: var(--input); }
+.lost > p { max-width: 46ch; font-size: 1rem; line-height: 1.5rem; color: var(--muted-foreground); }
+.lost > .row { justify-content: center; margin-top: 14px; }
+.lost .btn { height: 36px; }
+
+/* On a phone the whole screen is the page. Tabs at the bottom replace the sidebar. */
+.tabs { isolation: isolate; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--background); flex: none; }
+.tabs > :not(.btn) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border-radius: 12px; font-size: 0.6875rem; line-height: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--muted-foreground); }
+.tabs [aria-current] { color: var(--foreground); }
+.tab-i { position: relative; display: grid; place-items: center; width: 52px; height: 30px; }
+.tab-i > .i { position: relative; z-index: 1; }
+.tabs [aria-current] .i { color: var(--pick-ink); }
+.tab-on { position: absolute; inset: 0; border-radius: 99px; background: var(--pick); }
+.tabs .btn.primary { width: 48px; height: 48px; border-radius: 15px; margin: 0 auto; }
+/* Facts of your own about a document or a file. Each one changes right where it stands. */
+.own { margin: 14px 0 0; }
+.own > div { display: grid; grid-template-columns: 138px minmax(0, 1fr); align-items: center; min-height: 40px; margin: 0 -8px; padding: 0 8px; border-radius: 9px; }
+.own > div:is(:hover, :focus-within) { background: var(--accent); }
+.own :is(dt, dd) { margin: 0; min-width: 0; }
+.own :is(.own-n, .own-v) { display: flex; align-items: center; width: 100%; min-height: 32px; border-radius: 6px; text-align: start; }
+.own-n { gap: 8px; padding-inline-end: 8px; color: var(--muted-foreground); }
+.own-n > .i { flex: none; }
+.own-n:is(:hover, [aria-expanded='true']) { color: var(--foreground); }
+.own dd textarea { display: block; width: 100%; padding: 6px 0; border: 0; border-radius: 6px; outline: 0; background: none; resize: none; field-sizing: content; overflow-wrap: anywhere; }
+.own dd textarea:focus { box-shadow: 0 2px var(--ring); border-radius: 0; }
+/* The browser's own field for a day shows only while you use it. A press anywhere on it opens its calendar. */
+.a-day { position: relative; display: flex; align-items: center; min-height: 32px; }
+.a-day > input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; outline: 0; background: none; opacity: 0; cursor: pointer; }
+.a-day > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+.a-day > input:focus { opacity: 1; box-shadow: 0 2px var(--ring); }
+.a-day > input:focus + span { visibility: hidden; }
+.a-day > span { pointer-events: none; }
+:disabled .add-f { display: none; }
+.add-f { margin: 4px 0 0 -8px; }
+/* The kinds of fact to choose from */
+.dlg.newfact { width: 334px; }
+.sorts-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
+.sorts-5 > label { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; padding: 8px 2px 7px; border-radius: 11px; font-size: 0.75rem; line-height: 1rem; text-align: center; color: var(--muted-foreground); cursor: pointer; }
+.sorts-5 > label:hover { background: var(--accent); }
+.sorts-5 > label:has(:checked) { box-shadow: inset 0 0 0 2px var(--check); color: var(--foreground); }
+.sorts-5 > label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sorts-5 > label:has(:disabled) { cursor: default; }
+.sorts-5 > label:has(:disabled):not(:has(:checked)) { opacity: 0.45; background: none; }
+.sorts-5 .yes { top: -5px; right: -3px; }
+.sorts-5 > label:not(:has(:checked)) > .yes { display: none; }
+
+@media (max-width: 760px) {
+  body { background: var(--background); }
+  .shell { flex-direction: column; }
+  .panel { margin: 0; border-radius: 0; box-shadow: none; min-height: 0; }
+  .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .lost { padding: 0 24px 40px; }
+  .lost > .h { font-size: 1.875rem; line-height: 2.1875rem; }
+  .lost > .row { flex-direction: column; align-items: stretch; width: 100%; gap: 10px; }
+  .lost .btn { height: 48px; border-radius: 13px; font-size: 0.9375rem; }
+  .ph-s > .mine { display: grid; gap: 16px; padding: 18px 20px 40px; }
+  .mine .tip { padding: 0; font-size: 0.875rem; line-height: 1.25rem; }
+  .mine .eg { gap: 7px; }
+  .mine .er { min-height: 48px; gap: 10px; padding-inline-end: 14px; border-radius: 13px; }
+  .mine .grip { width: 44px; margin-inline-end: -10px; }
+  .mine .er > .btn { width: 40px; height: 44px; }
+  .mine .btn.dash { height: 46px; border-radius: 13px; font-size: 0.875rem; }
+  .mine .check { width: 22px; height: 22px; }
+  .ph-bar .done { width: auto; height: 40px; padding: 0 16px; margin-inline-end: 4px; }
+  .own > div { min-height: 48px; font-size: 0.9375rem; }
+  .own :is(.own-n, .own-v), .a-day { min-height: 44px; }
+  .own dd textarea { padding: 11px 0; font-size: 1rem; line-height: 1.375rem; }
+  .a-day > input { font-size: 1rem; }
+  .btn.add-f { min-height: 44px; padding: 0 10px; font-size: 0.9375rem; color: var(--foreground); }
+  .sorts-5 { gap: 6px; }
+  .sorts-5 > label { padding: 12px 2px 10px; font-size: 0.8125rem; }
+}

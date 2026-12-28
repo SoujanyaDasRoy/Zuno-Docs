@@ -1,0 +1,183 @@
+# Tech stack for Zuno Docs
+
+**Decided 2026-12-25:** the front end is built with TypeScript and React, and things move with Framer Motion.
+
+**In use, not decided:** the front end also needed an editor, a build tool and fonts. Section 11 lists what it uses today and how hard each part would be to change.
+
+**Status of everything else:** on hold since 2026-12-24. Nothing else here is confirmed or ruled out, including Google Drive as the first storage service. The architecture is discussed first. Researched 2026-12-24. [BACKEND.md](BACKEND.md) suggests tools for the server in its section 9, which are on hold too; section 12 here has what I found while making it.
+
+A *tech stack* is the set of programming languages and ready-made libraries a product is built from. Facts below link to their source. Versions and licenses come from the npm registry (the public library catalog) on the same date. Lines starting with **My view** are judgment.
+
+## 1. Recommendation in short
+
+Build Zuno as a web app in **TypeScript**, with **React** for the interface, **Tiptap** for the editor and **Yjs** for merging edits. Add one small server that handles accounts and never holds documents.
+
+| Part | Choice | License | Needed from |
+|---|---|---|---|
+| Language | TypeScript, for both app and server | Apache-2.0 | 0.1 |
+| Interface | React, built with Vite | MIT | 0.1 |
+| Buttons, menus, dialogs | React Aria Components | Apache-2.0 | 0.1 |
+| Editor | Tiptap's free packages, built on ProseMirror | MIT | 0.1 |
+| Merging edits | Yjs 13, **if it passes the test in section 3** | MIT | 0.1 |
+| Saving on the device | IndexedDB, the browser's built-in database | Built in | 0.1 |
+| Server | Node.js with Hono | MIT | 0.1 |
+| Sign-in | Better Auth | MIT | 0.1 |
+| Server database | SQLite, accounts only | Public domain | 0.1 |
+| Tests | Vitest and Playwright | MIT, Apache-2.0 | 0.1 |
+| Search | MiniSearch, on the user's device | MIT | 0.2 |
+| Code, equations, diagrams | CodeMirror, KaTeX, Mermaid | MIT | 0.3 |
+| Pages | Built by us | Ours | 0.4 |
+| Word files | `docx` to export, Mammoth to import | MIT, BSD-2-Clause | 0.4 |
+
+None of these licenses blocks AGPL-3.0 or a later commercial edition.
+
+**How sure I am:** confident about everything except merging and pages. Those two are the hard parts of Zuno, and the Phase 0 prototypes exist to settle them.
+
+## 2. Editor
+
+Every option below shows text through the browser. They differ in what they let you build and what they cost.
+
+| Option | License | Verdict |
+|---|---|---|
+| **Tiptap** | MIT core, paid extras | **Recommended.** A friendlier layer over ProseMirror, actively maintained. Drag handles, slash menus, tables and Markdown are in the free part |
+| ProseMirror alone | MIT | The same engine with more work. Tiptap still lets us reach it when needed |
+| Lexical | MIT | Good and active, started at Meta. Still at version 0.54. I found fewer building blocks for pages and suggestions |
+| BlockNote | [MPL-2.0; some packages GPL-3.0 or paid](https://github.com/TypeCellOS/BlockNote) | Fastest route to a Notion-like editor. Its Word export is one of the GPL packages, which would complicate a commercial edition |
+| SuperDoc | [AGPL-3.0 or paid](https://github.com/superdoc-dev/superdoc) | Has real Word-style pages, but is built around Word files, and its license would block our commercial edition |
+
+**Avoid Tiptap's paid extras.** Pages, comments, suggestions and Word conversion are sold separately: [Pages starts on the $149 a month plan, and Track Changes is a $249 a month add-on](https://tiptap.dev/pricing). They aren't open source, so people hosting Zuno themselves couldn't use them freely. We build those features ourselves.
+
+**Right-to-left text:** Tiptap has a [setting that picks the direction automatically](https://tiptap.dev/docs/editor/api/editor), with overrides per block.
+
+**Not tested:** typing on Android phones and screen reader use. I found no reliable evidence for any editor. Both need trying on real devices.
+
+## 3. Merging edits: the biggest risk
+
+Offline editing needs a *CRDT*: a way of storing edits so that copies changed separately can always be combined.
+
+| | Yjs | Automerge | Loro |
+|---|---|---|---|
+| Downloads a week | 19.7 million | 124,000 | 403,000 |
+| Connection to our editor | Stable, widely used | [Beta, by its own description](https://github.com/automerge/automerge-prosemirror) | Version 0.4 |
+| Splitting a paragraph while someone else edits it | [Known weakness](https://github.com/yjs/y-prosemirror/blob/master/CAVEATS.md) | [Stores paragraph breaks as markers in the text](https://automerge.org/docs/reference/under-the-hood/rich-text-schema/), which avoids it by design | Not confirmed |
+| Full editing history | Only with cleanup turned off | [Always kept](https://automerge.org/blog/automerge-3/) | Kept |
+
+**The problem with Yjs.** Its maintainers document that splitting a paragraph [deletes the second half and inserts a copy](https://github.com/yjs/y-prosemirror/blob/master/CAVEATS.md). Suppose your phone splits a paragraph while your laptop, offline, edits its second half. The laptop's words can end up in the wrong paragraph, and its deletions can be undone. Moving a block likely has the same problem. The same page says that content which no longer fits the document's structure after a merge is dropped. That page covers the newer, unfinished version of the Yjs connection. It says the older one drops content the same way, and I found an [unresolved report of rare text loss](https://discuss.yjs.dev/t/random-rare-data-loss-in-production-with-y-prosemirror/3728) with the older one, though its author wasn't sure of the cause.
+
+This conflicts with Zuno's first rule: never silently lose content. So Yjs alone is not enough.
+
+**My view:** use Yjs, because it is by far the most proven, and add two safeguards that Zuno needs anyway:
+
+1. **Keep every device's edits.** Files of edits are only added, never rewritten, so nothing is gone for good.
+2. **Check after each merge.** If both sides changed the same block and one of them split, moved or removed it, keep both versions and show them to the user, as PRD §14.2 requires.
+
+**Phase 0 test:** run the same cases through Yjs and Automerge. Two offline copies split, join, move, convert and delete the same blocks, including inside a table. The check passes if every typed word survives in the right place, or both versions are shown. If the safeguards can't make Yjs pass, use Automerge.
+
+Yjs 14 adds [suggestions and version comparison](https://github.com/yjs/y-prosemirror), but its own page tells most users to stay on 13 for now. Look again before 0.6.
+
+## 4. Storing documents
+
+### Format
+
+Ordinary cloud storage can't merge a file that two devices changed. The [known solution](https://tonsky.me/blog/crdt-filesync/) is that each device writes only its own files, and every device reads them all and combines them.
+
+**What this means for users:** a document in their storage is a small folder of Zuno files, not one Word or Markdown file they can open elsewhere. Exporting stays important, and the interface should say so.
+
+### On the device
+
+A website has limited access to a computer's files:
+
+- **Opening a real folder** works in Chrome and Edge, but [not in Firefox or Safari](https://caniuse.com/mdn-api_window_showdirectorypicker).
+- **Safari can delete a site's saved data** after [seven days of Safari use without a visit](https://web.dev/articles/storage-for-the-web). Apps added to the home screen are exempt.
+
+So "on this device" in 0.1 means storage inside the browser, plus asking the browser to keep it, a clear warning and easy export. A real folder can be an extra in Chrome and Edge. A desktop app, using a tool such as [Tauri](https://v2.tauri.app/start/), would remove the limit later. It isn't in the PRD.
+
+### First cloud storage service
+
+| | Staying connected | Access Zuno asks for |
+|---|---|---|
+| **Google Drive** | Without a server, [the user must click again](https://developers.google.com/identity/oauth2/web/guides/choose-authorization-model) whenever access expires. With a server, usually just once | [Only files made with Zuno or picked by the user](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), the lightest review level |
+| **OneDrive** | Browser-only access must be [renewed every 24 hours](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens), often unnoticed | [Its own app folder](https://learn.microsoft.com/en-us/onedrive/developer/rest-api/concepts/special-folders-appfolder) |
+| **Dropbox** | [Supports browser-only apps](https://developers.dropbox.com/oauth-guide) | Its own app folder. [Approval needed soon after 50 users](https://www.dropbox.com/developers/reference/developer-guide) |
+
+**My view:** start with Google Drive, since I expect most early users to have it already. If your testers mostly use another service, start there instead. Dropbox is the simplest to build.
+
+**A decision for you:** to avoid Google's repeated clicks, Zuno's server must take part in renewing access. The renewal key can be stored encrypted in the user's own browser instead of on our server. Then a break-in at Zuno wouldn't hand over a stored list of everyone's keys. I recommend that.
+
+## 5. Server
+
+It does four things: serve the app, sign people in, renew storage access and, from 0.5, pass live edits between people.
+
+- **One program and one database file.** Anyone hosting Zuno runs a single container, a packaged program that runs on any machine. SQLite is enough until one machine isn't; Better Auth also supports PostgreSQL if we outgrow it.
+- **No cloud vendor's special services,** so self-hosting stays possible.
+- **Company sign-on later:** Better Auth has a free [add-on for SAML and OpenID Connect](https://www.better-auth.com/docs/plugins/sso), which suits the possible Enterprise edition.
+- **Live editing (0.5):** Hocuspocus, an MIT-licensed server for Yjs, could relay edits. Content would pass through the server's memory, so PRD §25 B must be decided first.
+
+## 6. Pages
+
+There is no good free solution to adopt. A [free Tiptap add-on](https://github.com/hugs7/tiptap-extension-pagination) hasn't changed since March 2025, and in a [ProseMirror forum project](https://discuss.prosemirror.net/t/a-new-text-editor-with-pagination/6667) merged table cells broke the page layout.
+
+**Plan:** keep one document and draw page gaps, headers and footers over it, without storing pages in the document. That is what lets the two modes share a document. Prototype 2 tests it with a table across two pages.
+
+**PDF export:** use the browser's print feature on the pages Zuno has already drawn. The browser's own page numbers and headers [don't work in Firefox or Safari](https://caniuse.com/mdn-css_at-rules_page_bottom-center), so Zuno must draw them.
+
+**Word import will be imperfect.** Mammoth [keeps structure but ignores exact styling](https://github.com/mwilliamson/mammoth.js). If 0.4 needs closer results, we'd write our own importer.
+
+## 7. Why React
+
+- **React:** the largest choice of libraries and tutorials, which matters while you're learning. [React Aria](https://react-aria.adobe.com/) covers keyboard, touch, screen readers and right-to-left layouts, all required by the PRD.
+- **Svelte and Solid:** smaller and often faster, but React Aria doesn't support them. The editor does most of the heavy work in any case.
+- **Next.js:** made for websites that build pages on a server. Zuno runs in the browser and works offline, so it would add complexity for little gain.
+
+## 8. License traps found
+
+- **Citations (0.7):** the common engine, citeproc, is [CPAL or AGPL](https://github.com/Juris-M/citeproc-js/blob/master/LICENSE). Citation.js says MIT but its style add-on depends on citeproc. Either could complicate a commercial edition. Decide before 0.7.
+- **BlockNote's `xl` packages** are GPL-3.0 or paid.
+- **CKEditor** uses its own license terms, so check them before considering it.
+
+## 9. What I couldn't confirm
+
+- How each merging library behaves in our exact cases. I read the documentation and ran nothing.
+- Whether a very long document stays smooth in Tiptap. Prototype 3 tests this.
+- Editor quality on Android and with screen readers.
+- How files shared between two people work under Google's limited access. This matters for 0.5.
+
+## 10. If you approve
+
+1. Record the stack in PRD.md, ROADMAP.md and CLAUDE.md.
+2. Build prototype 1, the merging test, first. It can change the plan more than anything else.
+3. Then prototypes 2 (pages) and 3 (long documents).
+
+## 11. What the front end uses today
+
+Added 2026-12-25, when the front end was built.
+
+| Part | In use | License | Status |
+|---|---|---|---|
+| Language and interface | TypeScript and React | Apache-2.0, MIT | **Decided** |
+| Movement | Motion, the current name of Framer Motion | MIT | **Decided** |
+| Editor | Tiptap's free packages | MIT | In use. The hardest to change: documents are saved in its form, so existing ones would need converting |
+| Building and running | Vite | MIT | In use. Easy to change |
+| Fonts | Geist, Geist Mono, Funnel Display and Noto Nastaliq Urdu, included in the app | OFL-1.1 | Part of the approved design |
+| Fonts to choose for your text | [Source Serif 4](https://fontsource.org/fonts/source-serif-4/about), [Atkinson Hyperlegible Next](https://fontsource.org/fonts/atkinson-hyperlegible-next/about), [Caveat](https://fontsource.org/fonts/caveat/about), [Noto Naskh Arabic](https://fontsource.org/fonts/noto-naskh-arabic/about) and [Frank Ruhl Libre](https://fontsource.org/fonts/frank-ruhl-libre), included too | OFL-1.1 | Approved 2026-12-26 |
+| Icons | Lucide. The 126 icons Zuno uses are copied into [icons.ts](src/ui/icons.ts) | ISC, some MIT | Part of the approved design |
+| Menus, dialogs and buttons | Our own, on top of features browsers already have | Ours | In use. Section 1 suggested React Aria, which wasn't needed so far |
+| Equations | [Temml](https://github.com/ronkok/Temml). It turns LaTeX into MathML, a form the browser draws by itself. Section 1 suggested KaTeX, which would add its own maths fonts | MIT | Approved 2026-12-26 |
+| Colours in code | [lowlight](https://github.com/wooorm/lowlight), which uses [highlight.js](https://github.com/highlightjs/highlight.js/blob/main/LICENSE). Section 1 suggested CodeMirror, a whole editor of its own | MIT, BSD-3-Clause | Approved 2026-12-26 |
+| Printing and PDF | The browser's print window, with pages Zuno lays out itself, as section 6 suggested | Built in | In use |
+| Word files | [Mammoth](https://github.com/mwilliamson/mammoth.js) opens them, [docx](https://github.com/dolanmiu/docx) saves them. Both load only when you use them. Mammoth brings no fonts and colours along, so Zuno says what stayed behind and keeps the original file in Assets | BSD-2-Clause, MIT | Approved 2026-12-26 |
+| Saving | IndexedDB, the browser's own database | Built in | In use until storage is decided |
+| Merging | Our own, very careful one: it joins two versions only when different parts changed, such as the title in one and the text in the other. Otherwise it keeps both | Ours | A stand-in. Section 3's test still decides the real one |
+| Tests | Node.js's own test runner | Built in | In use |
+
+**Licenses:** I checked every installed package again on 2026-12-27. All are MIT, ISC, Zlib, BSD-2-Clause, BSD-3-Clause, Apache-2.0, OFL-1.1 (the fonts), or one of two that aren't part of the finished app: MPL-2.0 (Lightning CSS, a build tool) and PSF-2.0 (argparse, used only by Mammoth's command-line program). JSZip, which Mammoth and docx bring along, lets you choose between MIT and GPL-3.0. Zuno uses it under MIT. None blocks AGPL-3.0 or a later commercial edition.
+
+**Speed, measured again on 2026-12-26 in Chrome on this computer:** a document of about 100 pages (45,000 words) opens in half a second. At about 300 pages it opens in 2.4 seconds. Typing stays smooth in both views; in Pages at 300 pages, the text moves on to the next page about half a second after a new line. With the computer slowed down four times, to imitate a mid-range phone, the 100-page document opens in 3 seconds, with short hiccups while typing. No real phone has been tried yet.
+
+## 12. Found while planning the backend
+
+Added 2026-12-25. This changes no decision.
+
+- **Better Auth has a new owner.** The company Vercel [announced in July 2026](https://vercel.com/blog/vercel-acquires-better-auth) that it bought Better Auth, and says it stays open source under MIT. **My view:** still usable, and worth watching, because Zuno must not depend on one cloud company.
+- **Google limits how much one app may do with Drive.** All users of an app share [1,000,000 "units" a minute](https://developers.google.com/workspace/drive/api/guides/quotas), and one save costs 50. From 1 April 2027 Google [charges apps that sign up for more](https://developers.google.com/workspace/guides/quota-pricing) than the standard limits. Staying within them costs nothing.
+- **Node.js now has SQLite built in,** but still calls it a [release candidate](https://nodejs.org/api/sqlite.html), meaning almost finished. The alternative is the library better-sqlite3 (MIT).

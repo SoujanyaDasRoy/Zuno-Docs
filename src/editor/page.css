@@ -1,0 +1,110 @@
+/* The look of a document that is saved as a web page. The file holds this, words.css, its pictures and its fonts, so it looks the same everywhere.
+   The names are those of ui.css, in the light theme: what leaves Zuno has no theme. One rem is the size of ordinary text. */
+:root {
+  --display: 'Funnel Display Variable', 'Geist Variable', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font: 'Geist Variable', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+  --urdu: 'Noto Nastaliq Urdu Variable', 'Noto Naskh Arabic', serif;
+  --background: #fff; --foreground: #00160d; --prose: #1f2d26; --link: #004f32;
+  --muted: #f0f4ea; --muted-foreground: #56665d; --border: #e0e7d8; --control: #86958b; --check: #004f32; --tick: #c6fe1e;
+  --t-red: #c4232a; --t-orange: #b84a05; --t-gold: #8a6500; --t-green: #007a46; --t-blue: #1259e6; --t-violet: #5f3ddb; --t-pink: #bd2790; --t-grey: #5f7268;
+  color-scheme: light; font-size: 106.25%; -webkit-text-size-adjust: 100%;
+}
+*, ::before, ::after { box-sizing: border-box; }
+body { --own: 1.75; max-width: 39rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; background: var(--background); color: var(--prose); font: 400 1rem/var(--own) var(--font); letter-spacing: -0.011em; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+:where(h1, h2, h3, p, ul, ol, figure, blockquote, pre) { margin: 0; padding: 0; }
+
+/* --space is the gap above a block, measured in its own letter size. */
+body > * { --space: 0; margin-top: calc(var(--space) * 1em); }
+body > * + * { --space: 1.25; }
+body > .title + * { --space: 1.5; }
+body > * + :is(h2, h3) { --space: 1.75; }
+body > :is(h2, h3) + * { --space: 0.7; }
+p { text-wrap: pretty; }
+.title { font: 600 3rem/1.02 var(--display); letter-spacing: -0.042em; text-wrap: balance; color: var(--foreground); }
+h2, h3 { --own: 1.28; font: 600 1.5625em/var(--own) var(--display); letter-spacing: -0.024em; color: var(--foreground); }
+h3 { --own: 1.35; font-size: 1.22em; letter-spacing: -0.018em; }
+.lead { --own: 1.6; font-size: 1.1875em; line-height: var(--own); letter-spacing: -0.016em; color: var(--muted-foreground); }
+:is(p, h1, h2, h3, figcaption):lang(ur) { --own: 2.2; font-family: var(--urdu); font-size: 1.25em; line-height: var(--own); letter-spacing: 0; }
+.title:lang(ur) { --own: 2; font-size: 2.6rem; font-weight: 500; }
+h2:lang(ur) { font-size: 1.7em; font-weight: 500; }
+[data-lines='tight'] { --lines: 0.82; }
+[data-lines='tight']:lang(ur) { --lines: 0.88; }
+[data-lines='wide'] { --lines: 1.24; }
+[data-lines] { line-height: calc(var(--own) * var(--lines)); }
+
+strong { font-weight: 600; color: var(--foreground); }
+u { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+mark { padding: 0.12em 0; border-radius: 2px; background: #e0fb8e; color: inherit; }
+code { padding: 0.14em 0.36em; border-radius: 5px; background: var(--muted); font: 0.875em/1 var(--mono); letter-spacing: 0; }
+pre { padding: 16px 18px; overflow-x: auto; border-radius: 14px; background: var(--muted); font: 0.84em/1.65 var(--mono); letter-spacing: 0; color: var(--foreground); tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; }
+div[data-tex] { overflow-x: auto; padding: 0.4em 0; font-size: 1.42em; text-align: center; color: var(--foreground); }
+span[data-tex] { font-size: 1.12em; }
+hr { height: 1px; border: 0; background: var(--border); }
+
+ul, ol { padding-inline-start: 1.45em; }
+li::marker { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+li + li, li :is(p + *, ul, ol) { margin-top: 0.4em; }
+[data-type='taskList'] { list-style: none; padding: 0; }
+li[data-checked] { display: flex; align-items: flex-start; gap: 11px; }
+li[data-checked] > label { display: grid; height: calc(1em * var(--own)); align-content: center; }
+li[data-checked] > div { flex: 1; min-width: 0; }
+li[data-checked='true'] > div > p { color: var(--muted-foreground); text-decoration: line-through; text-decoration-thickness: 1px; }
+input { appearance: none; display: grid; place-content: center; width: 17px; height: 17px; margin: 0; border: 1.5px solid var(--control); border-radius: 5px; }
+input:checked { background: var(--check); border-color: var(--check); }
+input:checked::before { content: ''; width: 9px; height: 5px; margin-top: -2px; border: solid var(--tick); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+
+blockquote { position: relative; padding-block: 18px 20px; padding-inline: 68px 22px; border-radius: 14px; background: #fff6d6; }
+blockquote::before, blockquote::after { content: ''; position: absolute; top: 18px; inset-inline-start: 18px; width: 34px; height: 34px; border-radius: 8px; background: #ffd84b; }
+blockquote::after { background: #332b0f; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z'/%3E%3C/svg%3E") center / 16px no-repeat; }
+blockquote > * + * { margin-top: 8px; }
+blockquote > p + p { --own: 1.6; font-size: 0.9375em; line-height: var(--own); color: #5f4d10; }
+
+table { --own: 1.45; width: 100%; border: 1px solid var(--border); border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: clip; font-size: 0.9375em; line-height: var(--own); }
+td, th { min-width: 5em; height: 46px; padding: 8px 14px; border-top: 1px solid var(--border); text-align: start; font-weight: inherit; }
+tr:first-child > * { border-top: 0; }
+th { height: 38px; background: var(--muted); font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
+[data-hue] { font-weight: 500; }
+/* Once someone pulled an edge, the columns are shares of the table, whatever is in them. */
+table:has(col) { table-layout: fixed; }
+table:has(col) :is(td, th) { min-width: 0; overflow-wrap: anywhere; }
+
+/* A picture is as wide as you made it, or as it is itself. Its caption never makes it wider. */
+figure { width: fit-content; min-width: min(100%, 14em); max-width: 100%; margin-inline: auto; clear: both; }
+figure[data-side='left'] { margin-left: 0; }
+figure[data-side='right'] { margin-right: 0; }
+figure[style*='float'] { margin-top: calc(var(--space) * 1em + 7px); margin-bottom: 12px; }
+figure[style*='float: left'] { margin-right: 26px; }
+figure[style*='float: right'] { margin-left: 26px; }
+figure[style*='float'] ~ :is(ul, ol, blockquote, hr) { display: flow-root; }
+body > :is(table, pre, nav, div) { clear: both; }
+img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+figure:not([data-wide]) > img { max-height: 80vh; width: auto; margin-inline: auto; }
+figcaption { contain: inline-size; margin-top: 10px; font-size: 0.78125rem; line-height: 1.5; letter-spacing: -0.003em; color: var(--muted-foreground); }
+/* What can't be in this file: its name is all that is left. */
+.file { padding: 12px 16px; border: 1.5px dashed var(--control); border-radius: 14px; font-size: 0.875em; font-weight: 500; color: var(--muted-foreground); }
+
+nav { padding: 14px 18px 12px; border-radius: 14px; background: var(--muted); }
+nav::before { content: 'Contents'; display: block; margin-bottom: 6px; font: 600 1.14em/1.4 var(--display); color: var(--foreground); }
+nav ul { list-style: none; padding: 0; }
+nav li + li { margin-top: 0.1em; }
+nav a { color: var(--foreground); }
+nav a:not(:hover) { text-decoration: none; }
+nav .deep { padding-inline-start: 22px; font-size: 0.94em; }
+
+@media (max-width: 640px) {
+  body { padding: 2rem 1.2rem 4rem; }
+  .title { font-size: 2.2rem; }
+  /* No room for words beside a picture */
+  figure[style*='float'] { float: none !important; width: auto !important; margin: calc(var(--space) * 1em) auto 0; }
+  table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; }
+  table:has(col) :is(td, th) { overflow-wrap: break-word; }
+  blockquote { padding-inline: 62px 16px; }
+}
+@media print {
+  body { max-width: none; padding: 0; }
+  :is(h1, h2, h3) { break-after: avoid; }
+  :is(figure, tr, li) { break-inside: avoid; }
+}

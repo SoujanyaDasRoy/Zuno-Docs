@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zuno backend plan</title>
+<meta name="claude:search" content="A picture guide to how the server side of the Zuno Docs editor could be built. It shows what runs on your device, in your own storage and on the server, draws every feature as numbered steps between them, and lists build order, risks, open decisions and a learning path. Bright lime, blue, orange and violet; black with neon lime at night. Also called an architecture explainer or a system design walkthrough.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c6fe1e'/%3E%3Cpath fill='%2300160d' d='M9.500 9.500h13v3.100l-8.100 7.100h8.100v2.800h-13v-3.100l8.100-7.100H9.500z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..700&family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<!--
+  The backend plan for Zuno Docs, as pictures you can play. Open this file in a browser.
+  The plan itself is kept in BACKEND.md. Change it there first, then here, in `const plan` further down.
+  Colours and shapes follow src/ui/ui.css.
+-->
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #000); --ink: light-dark(#00160d, #f5f5f5); --soft: light-dark(#4f5f56, #adadad);
+  --pale: light-dark(#f3f7ea, #121212); --card: light-dark(#fff, #1c1c1c); --line: light-dark(#dde5d3, #363636);
+  --sheet: light-dark(#fff, #1c1c1c); --mark: light-dark(#00160d, #f5f5f5); --dim: light-dark(#c5d1c8, #5c5c5c);
+  --lime: #c6fe1e; --pick: light-dark(#e3fd95, #c6fe1e); --pick-ink: light-dark(#003a25, #000);
+  --link: light-dark(#004f32, #c6fe1e); --ring: light-dark(#00824b, #c6fe1e); --shade: light-dark(rgb(0 40 24 / 0.13), rgb(0 0 0 / 0.7));
+  --display: 'Funnel Display', Geist, system-ui, sans-serif;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+/* c: solid, on: text on it, go: lines and arrows, tint: small areas, mat: large areas, rule: graph paper, text: words on tint or mat */
+.blue { --c: #1264ff; --go: light-dark(#1264ff, #4c8bff); --on: #fff; --tint: light-dark(#dce8ff, #14305f); --mat: light-dark(#e7efff, #02070f); --rule: light-dark(#cbdcfc, rgb(76 139 255 / 0.24)); --text: light-dark(#0b3c99, #a9c7ff); }
+.orange { --c: #ff8b37; --go: light-dark(#d8620b, #ff8b37); --on: #331c0b; --tint: light-dark(#ffe1c9, #4f2b10); --mat: light-dark(#ffefe2, #110a04); --rule: light-dark(#fbd9be, rgb(255 139 55 / 0.2)); --text: light-dark(#83400f, #ffc190); }
+.violet { --c: #7a5af8; --go: light-dark(#7a5af8, #9278ff); --on: #fff; --tint: light-dark(#e4defe, #322768); --mat: light-dark(#eeeafe, #080611); --rule: light-dark(#d8cffc, rgb(146 120 255 / 0.24)); --text: light-dark(#493695, #cfc3ff); }
+.pink { --c: #ee46bc; --go: light-dark(#dc2ea8, #ee46bc); --on: #2a0a20; --tint: light-dark(#fcdaf2, #4d1a40); --mat: light-dark(#fde9f8, #11050d); --rule: light-dark(#f8d0ed, rgb(238 70 188 / 0.22)); --text: light-dark(#8a236b, #fab9e8); }
+.yellow { --c: #ffd84b; --go: light-dark(#a17600, #ffd84b); --on: #332b0f; --tint: light-dark(#ffefb7, #443809); --mat: light-dark(#fff6d6, #120f05); --rule: light-dark(#f3da8c, rgb(255 216 75 / 0.18)); --text: light-dark(#5f4d10, #ffe48a); }
+.green { --c: #00d87d; --go: light-dark(#009656, #00d87d); --on: #002b19; --tint: light-dark(#ccf7e5, #07402a); --mat: light-dark(#dcf9ec, #000f09); --rule: light-dark(#b4ecd5, rgb(0 216 125 / 0.18)); --text: light-dark(#005632, #86efc0); }
+.graph { background: linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 22px 22px var(--mat); }
+.band { --mat: light-dark(#c6fe1e, #000); --rule: light-dark(rgb(0 60 20 / 0.09), rgb(198 254 30 / 0.12)); border-block: 3px solid light-dark(#c6fe1e, #c6fe1e); }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 46px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 Geist, system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, .num { font-family: var(--display); font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(34px, 5vw, 52px); max-width: 17ch; }
+h2 { font-size: clamp(28px, 3.6vw, 40px); max-width: 24ch; }
+h3 { font-size: 25px; }
+h4 { font-size: 17px; font-weight: 600; }
+p { max-width: 68ch; text-wrap: pretty; }
+a { color: var(--link); text-underline-offset: 3px; }
+small, .small { font-size: 14px; line-height: 1.45; color: var(--soft); }
+code { font: 500 0.88em 'Geist Mono', ui-monospace, monospace; padding: 1px 5px; border-radius: 5px; background: var(--pale); overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: start; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+section { padding-block: clamp(52px, 7vw, 92px); }
+.in { max-width: 1200px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 32px); }
+.lead { margin-top: 12px; font-size: 18px; }
+.sub { margin-top: clamp(48px, 6vw, 76px); }
+.pale { background: var(--pale); }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pic { display: block; width: 100%; height: auto; aspect-ratio: 120 / 84; }
+.tile { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 13px; background: var(--c); color: var(--on); transform: rotate(-6deg); }
+.tile .i { width: 22px; height: 22px; }
+.sheet { background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 8px 22px -8px var(--shade); }
+.ver { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--pick); color: var(--pick-ink); font-size: 13px; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
+
+/* Choosing between a few pictures */
+.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick button { min-height: 44px; padding: 8px 16px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 500; line-height: 1.3; }
+.pick button:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pick button[aria-pressed=true] { background: var(--pick); color: var(--pick-ink); box-shadow: inset 0 0 0 1.5px var(--pick-ink); }
+
+/* Top bar */
+.bar { background: var(--bg); border-bottom: 1px solid var(--line); z-index: 5; position: relative; }
+.bar div { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.bar a { flex: none; padding: 12px 11px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.bar a:hover { text-decoration: underline; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+
+/* 1. The idea */
+header.band { padding-block: clamp(26px, 3.4vw, 40px); }
+header.band h1 { color: light-dark(#00160d, #c6fe1e); }
+header.band p { margin-top: 14px; font-size: 18px; line-height: 1.45; max-width: 46ch; }
+header.band .pick { margin-top: 26px; }
+header.band .pick button { box-shadow: none; }
+header.band .pick button[aria-pressed=true] { background: light-dark(#00160d, #c6fe1e); color: light-dark(#c6fe1e, #000); }
+header.band .say-it { font-weight: 500; min-height: 6em; }
+.scene { display: grid; gap: 14px 44px; }
+.three { display: grid; grid-template-columns: minmax(0, 1fr) clamp(78px, 17%, 130px) minmax(0, 1fr); grid-template-areas: 'me a st' 'b . c' 'sv sv sv' '. d .' 'ot ot ot'; padding: clamp(8px, 1.4vw, 16px); border-radius: 26px; background: var(--bg); box-shadow: 0 14px 34px -14px var(--shade), 0 0 0 1.5px light-dark(transparent, var(--line)); }
+@media (min-width: 980px) { .scene { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: center; } }
+.place { border-radius: 20px; padding: 8px; display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+.place > .pic { width: min(150px, 84%); margin: 10px auto 2px; }
+.place .meta { padding: 10px 12px; border-radius: 14px; background: var(--card); }
+.place b { display: block; font-weight: 600; line-height: 1.25; }
+.place small { display: block; margin-top: 3px; font-size: 13.5px; }
+.place.wide { grid-template: auto / minmax(90px, 170px) minmax(0, 1fr); align-items: center; }
+.place.wide > .pic { margin: 6px auto; width: min(150px, 92%); }
+.place.thin > .pic { width: min(84px, 80%); }
+.closed { --mat: var(--pale); --rule: var(--line); }
+.closed > .pic { filter: saturate(0); opacity: 0.4; }
+/* A path between two places. The small page on it moves only a few times, then rests. */
+.way { position: relative; display: grid; justify-items: center; align-content: center; gap: 7px; text-align: center; font-size: 13.5px; font-weight: 500; line-height: 1.2; min-height: 62px; }
+.way:is(.off, .cut) { color: var(--soft); }
+.way span { position: relative; padding: 2px 7px; border-radius: 8px; background: var(--bg); }
+.way div { position: relative; }
+.way div::before { content: ''; position: absolute; border: 0 solid var(--ink); }
+.way:is(.off, .cut) div::before { border-style: dashed; border-color: var(--soft); }
+.across div { width: 100%; height: 22px; }
+.across div::before { inset: 9px 4px auto; border-top-width: 3px; }
+.down div { position: absolute; inset-block: 0; width: 18px; }
+.down div::before { inset: 4px auto 4px 7.5px; border-left-width: 3px; }
+.way i { position: absolute; width: 18px; height: 22px; border-radius: 4px; background: var(--lime); border: 2px solid #00160d; }
+.way.pass i { height: 18px; border-radius: 50%; }
+.across i { left: calc(50% - 9px); }
+.down i { left: 0; bottom: 0; }
+.way.off i { display: none; }
+.across.cut i { left: 0; }
+.down.cut i { top: 0; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .across.on i { animation: across 1.5s ease-in-out 8 alternate; }
+  .down.on i { animation: down 1.5s ease-in-out 8 alternate; }
+  .chip, .pick button { transition: box-shadow 0.15s; }
+}
+@keyframes across { from { left: 0; } to { left: calc(100% - 18px); } }
+@keyframes down { from { bottom: calc(100% - 20px); } to { bottom: 0; } }
+
+/* Shelves: your storage */
+.shelves { display: grid; gap: 7px; padding: 8px; border-radius: 14px; background: var(--c); }
+.shelf { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 5px; min-height: 58px; padding: 7px 9px 0; border-radius: 8px; background: var(--sheet); }
+.shelf b { flex-basis: 100%; font-size: 13.5px; align-self: start; }
+.shelf i { width: 11px; height: 26px; border-radius: 3px 3px 0 0; background: var(--c); }
+.shelf i:nth-of-type(3n + 1) { height: 31px; }
+.shelf i:nth-of-type(3n) { height: 22px; }
+
+/* 2. Where the work happens */
+.fields { display: grid; gap: 16px; margin-top: 30px; }
+.field { border-radius: 24px; padding: 20px; }
+.field header { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 16px; align-items: center; }
+.field .num { font-size: 50px; color: var(--text); }
+.field p { font-weight: 500; line-height: 1.35; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 13px 6px 8px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.2; text-decoration: none; box-shadow: 0 2px 6px -2px var(--shade); }
+a.chip:hover { box-shadow: 0 0 0 2px var(--c); }
+.chip .ver { background: var(--tint); color: var(--text); }
+.chip.plain { min-height: 32px; padding: 4px 10px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); font-size: 14px; font-weight: 400; }
+@media (min-width: 1000px) { .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 3. The server */
+.house { display: flex; flex-direction: column-reverse; margin-top: 34px; }
+.floor { display: grid; gap: 12px; padding: 14px; background: var(--c); }
+.floor:first-child { border-radius: 0 0 22px 22px; }
+.floor + .floor { border-bottom: 3px solid var(--mat); }
+.floor > p { color: var(--on); line-height: 1.25; }
+.floor > p b { display: block; font: 600 26px/1.1 var(--display); letter-spacing: -0.02em; }
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 10px; }
+.room { display: grid; grid-template: auto 1fr auto / auto minmax(0, 1fr); align-items: center; gap: 9px 12px; padding: 13px; border-radius: 13px; background: var(--card); }
+.room .tile { width: 38px; height: 38px; border-radius: 11px; }
+.room .tile .i { width: 20px; height: 20px; }
+.room b { font-weight: 600; line-height: 1.2; }
+.room :is(small, code) { grid-column: 1 / -1; align-self: start; justify-self: start; }
+.room code { font-size: 13px; }
+.roof { display: grid; place-items: center; height: 74px; color: var(--on); background: var(--c); clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); font: 600 22px var(--display); letter-spacing: -0.02em; }
+@media (min-width: 760px) { .floor { grid-template-columns: 118px minmax(0, 1fr); padding: 16px 18px; } }
+.rules { display: grid; gap: 10px; margin-top: 20px; }
+.rules li { display: flex; gap: 10px; }
+@media (min-width: 820px) { .rules { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+
+.doors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 2vw, 22px); margin-top: 26px; }
+.doors li { text-align: center; font-weight: 600; font-size: clamp(13px, 1.7vw, 16px); line-height: 1.2; }
+.doors small { display: block; margin-top: 4px; font-weight: 400; font-size: 13px; }
+.door { position: relative; display: grid; place-items: center; max-width: 104px; aspect-ratio: 5 / 7; margin: 0 auto 10px; border-radius: 999px 999px 8px 8px; background: var(--lime); color: #00160d; }
+.door::after { content: ''; position: absolute; right: 13%; top: 60%; width: 8%; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
+.door .i { width: 40%; height: auto; stroke-width: 2.6; }
+.stopped .door { background: light-dark(#c4232a, #ff8b8f); color: light-dark(#fff, #2b0002); }
+.later { color: var(--soft); }
+.later .door { background: var(--card); box-shadow: inset 0 0 0 2px var(--rule); }
+.answer { display: flex; align-items: center; gap: 12px; width: fit-content; margin-top: 24px; padding: 12px 18px; font-size: 18px; font-weight: 500; }
+
+.sides { display: grid; gap: 16px; margin-top: 24px; }
+.sides > div { border-radius: 22px; padding: 18px; }
+.sides h4 { margin-bottom: 12px; }
+.sides .sheet { box-shadow: none; }
+.sides dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px 16px; }
+.sides dt { color: var(--soft); }
+.note { display: inline-block; margin-top: 14px; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: light-dark(#ffe893, #443809); color: light-dark(#5a4300, #ffe48a); font-size: 15px; }
+@media (min-width: 820px) { .sides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tables { display: grid; gap: 16px; margin-top: 20px; }
+.tables > div { padding: 18px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 3px var(--c); }
+.tables ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 10px; margin-top: 14px; }
+.tables li { padding: 11px 13px; border-radius: 13px; background: var(--tint); color: var(--text); }
+.tables li b { display: block; font-weight: 600; }
+.tables li span { font-size: 14.5px; line-height: 1.35; display: block; }
+@media (min-width: 940px) { .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.never { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.never li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 9px; border-radius: 10px; background: var(--card); font-weight: 500; }
+.never .i { color: light-dark(#c4232a, #ff8b8f); stroke-width: 2.6; }
+
+/* 4. Your storage */
+.big-shelves { margin-top: 28px; padding: 12px; gap: 12px; border-radius: 24px; }
+.big-shelves > li { display: grid; gap: 14px; padding: 16px 16px 0; border-radius: 14px; background: var(--sheet); }
+.big-shelves .docs { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; align-self: end; }
+.big-shelves .docs span { width: 104px; min-height: 92px; padding: 10px; border-radius: 9px 9px 0 0; background: var(--tint); color: var(--text); box-shadow: inset 0 5px var(--c); font-size: 14px; font-weight: 600; line-height: 1.2; padding-top: 15px; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 14px; }
+.keys li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 10px; background: var(--tint); color: var(--text); font-weight: 500; font-size: 15px; }
+@media (min-width: 720px) { .big-shelves > li { grid-template-columns: 190px minmax(0, 1fr) auto; align-items: center; } }
+@media (min-width: 720px) and (max-width: 960px) { .keys { max-width: 160px; } }
+.writers { display: grid; justify-items: center; gap: 10px; margin-top: 24px; }
+.writers ul { display: grid; gap: 10px; width: 100%; }
+.writers li { display: grid; grid-template-columns: 74px 34px minmax(0, 1fr); align-items: center; gap: 8px; }
+.writers .sheet { padding: 12px 16px; border-radius: 13px; }
+.writers b { display: block; font-weight: 600; }
+.to { position: relative; height: 3px; background: var(--go); }
+.to::after { content: ''; position: absolute; right: -2px; top: -6px; width: 12px; height: 15px; background: var(--go); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.writers > .to { width: 34px; margin-block: 18px; rotate: 90deg; }
+.joined { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; }
+@media (min-width: 900px) { .writers { grid-template-columns: minmax(0, 6fr) 60px minmax(0, 5fr); align-items: center; gap: 22px; } .writers > .to { width: 100%; rotate: none; } .writers .joined { padding: 26px; border-radius: 20px; } }
+.clash { display: grid; gap: 14px; margin-top: 22px; }
+.clash h4 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.clash h4 .pic { width: 46px; }
+.clash li { padding: 3px 8px; border-radius: 7px; }
+.clash li:first-child { font: 600 19px/1.3 var(--display); letter-spacing: -0.01em; }
+.clash li b { display: inline-block; width: 1.1em; font-weight: 600; }
+.clash .new { background: light-dark(#e3fd95, #2f3d08); color: light-dark(#00160d, #e6ff9b); }
+.clash .gone { background: light-dark(#ffe0e1, #45181a); color: light-dark(#8d1318, #ffc3c5); text-decoration: line-through; }
+.clash .look { background: light-dark(#ffe893, #443809); color: light-dark(#5a4300, #ffe48a); }
+.verdict { grid-column: 1 / -1; font-size: 19px; font-weight: 500; }
+@media (min-width: 820px) { .clash { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 5. Every feature */
+.book { display: grid; gap: 28px; margin-top: 28px; }
+.toc { display: none; }
+.jump { display: grid; gap: 6px; margin-bottom: 18px; font-weight: 500; }
+.jump select { width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--card); color: inherit; box-shadow: inset 0 0 0 1.5px var(--line); font: 500 16px Geist, system-ui, sans-serif; }
+@media (min-width: 960px) {
+  .book { grid-template-columns: 252px minmax(0, 1fr); gap: 40px; }
+  .toc { display: block; scrollbar-width: thin; position: sticky; top: 66px; align-self: start; max-height: calc(100dvh - 82px); overflow-y: auto; padding: 14px 12px; border-radius: 18px; background: var(--pale); }
+  .toc h4 { margin: 16px 8px 4px; font-size: 14px; color: var(--soft); font-weight: 500; }
+  .toc h4:first-child { margin-top: 2px; }
+  .toc a { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 5px 9px; border-radius: 9px; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.2; text-decoration: none; }
+  .toc a .i { width: 17px; height: 17px; color: var(--soft); }
+  .toc a:hover { background: light-dark(#e6eed8, #262626); }
+  .toc a[aria-current] { background: var(--pick); color: var(--pick-ink); }
+  .toc a[aria-current] .i { color: inherit; }
+  .jump { display: none; }
+}
+#feature { outline: 0; scroll-margin-top: 28px; }
+.f-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+.f-head h3 { font-size: clamp(27px, 3.4vw, 36px); }
+.f-head .tile { width: 54px; height: 54px; border-radius: 16px; grid-row: span 2; }
+.f-head .tile .i { width: 27px; height: 27px; }
+.f-what { margin-top: 16px; font-size: 19px; line-height: 1.45; }
+.f-now { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--soft); }
+.f-now .i { color: light-dark(#00824b, #5ce0a5); stroke-width: 2.6; }
+.stage { --mat: light-dark(#fbfdf7, #0b0b0b); --rule: light-dark(#e9f0df, #1f1f1f); margin-top: 20px; padding: clamp(14px, 2.4vw, 26px) clamp(8px, 2.4vw, 26px) clamp(18px, 2.4vw, 28px); border-radius: 24px; box-shadow: inset 0 0 0 1.5px var(--line); }
+.stage .pick { justify-content: flex-end; padding-inline: 6px; margin-bottom: 4px; }
+.lanes { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.lanes li { display: grid; justify-items: center; align-content: end; gap: 7px; padding-inline: 2px; text-align: center; font-weight: 600; font-size: clamp(13px, 1.6vw, 15.5px); line-height: 1.2; }
+.lanes .pic { width: min(104px, 94%); }
+.flow { position: relative; padding-top: 14px; }
+.flow > i { position: absolute; inset-block: 4px 0; left: calc((var(--i) + 0.5) * 100% / var(--n) - 1.5px); border-left: 3px dotted var(--go); opacity: 0.45; }
+.flow li { position: relative; padding-block: 6px 9px; }
+.say { width: fit-content; padding: 2px 7px; border-radius: 7px; background: light-dark(#fbfdf7, #0b0b0b); font-weight: 500; line-height: 1.32; text-wrap: balance; }
+.start .say { margin-left: calc((var(--lo) + 0.5) * 100% / var(--n) - 14px); }
+.end .say { margin-left: auto; margin-right: calc((var(--n) - var(--hi) - 0.5) * 100% / var(--n) - 14px); text-align: right; }
+.mid .say { margin-inline: auto; max-width: calc((var(--hi) - var(--lo)) * 100% / var(--n) + 110px); text-align: center; }
+.arrow { position: relative; height: 26px; margin-top: 4px; margin-left: calc((var(--lo) + 0.5) * 100% / var(--n)); width: calc((var(--hi) - var(--lo)) * 100% / var(--n)); }
+.arrow::before { content: ''; position: absolute; inset: 11.5px 4px auto; height: 3px; background: var(--go); }
+.arrow::after { content: ''; position: absolute; top: 5px; width: 13px; height: 16px; background: var(--go); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.right .arrow::after { right: 1px; }
+.left .arrow::after { left: 1px; transform: scaleX(-1); }
+.flow b { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c); color: var(--on); font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.arrow b { position: absolute; top: 0; z-index: 1; }
+.right .arrow b { left: -13px; }
+.left .arrow b { right: -13px; }
+.arrow i { display: none; position: absolute; top: 2px; width: 17px; height: 21px; border-radius: 4px; background: var(--lime); border: 2px solid #00160d; }
+.self .say { display: flex; align-items: center; gap: 9px; padding: 6px 14px 6px 6px; border-radius: 19px; background: var(--tint); color: var(--text); text-align: left; }
+.self.start .say { margin-left: calc((var(--lo) + 0.5) * 100% / var(--n) - 19px); }
+.self.end .say { margin-right: calc((var(--n) - var(--lo) - 0.5) * 100% / var(--n) - 19px); flex-direction: row-reverse; padding: 6px 6px 6px 14px; text-align: right; }
+.self.mid .say { flex-direction: column; gap: 4px; max-width: min(100%, 330px); padding: 6px 16px 9px; text-align: center; }
+.playing li:not(.now) { opacity: 0.28; }
+.playing .now:not(.self) .say { background: var(--lime); color: #00160d; }
+.playing .now.self .say { box-shadow: 0 0 0 3px var(--lime); }
+@media (prefers-reduced-motion: no-preference) {
+  .flow li { transition: opacity 0.2s; }
+  .playing .now .arrow i { display: block; animation: go 1s 0.15s ease-in-out both; }
+  .playing .now.left .arrow i { animation-direction: reverse; }
+}
+@keyframes go { from { left: 14px; } to { left: calc(100% - 26px); } }
+
+.keep { display: grid; gap: 10px; margin-top: 14px; }
+.keep li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 0 14px; align-items: center; padding: 13px 15px; border-radius: 18px; background: var(--mat); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.keep .pic { width: 62px; grid-row: span 2; }
+.keep b { font-weight: 600; align-self: end; line-height: 1.3; }
+.keep span { align-self: start; line-height: 1.4; }
+.keep .none { background: none; }
+.keep .none .pic { filter: saturate(0.2); opacity: 0.55; }
+.keep .none :is(b, span) { color: var(--soft); }
+.cols { display: grid; gap: 30px 40px; margin-top: 32px; }
+.build { counter-reset: n; display: grid; gap: 11px; margin-top: 14px; }
+.build li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 11px; line-height: 1.45; }
+.build li::before { counter-increment: n; content: counter(n); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; line-height: 1; }
+.wrong { display: grid; gap: 14px; margin-top: 14px; }
+.wrong dt { display: flex; gap: 10px; font-weight: 600; line-height: 1.4; }
+.wrong dt .i { margin-top: 2px; color: light-dark(#a35200, #ffb16b); }
+.wrong dd { margin: 3px 0 0 28px; line-height: 1.45; color: var(--soft); }
+.ends { display: grid; gap: 12px; margin-top: 30px; }
+.ends > div { padding: 16px 18px; border-radius: 18px; background: var(--pale); }
+.ends .ask { grid-column: 1 / -1; background: var(--pick); color: var(--pick-ink); }
+.ends h4 { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+.ends .ask p + p { margin-top: 6px; }
+.ends dl { display: grid; gap: 5px; }
+.ends dt, .ends dd { display: inline; }
+.ends dt { font-weight: 600; }
+.turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 26px; }
+.turn a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 18px 8px 13px; border-radius: 13px; color: var(--ink); font-weight: 600; line-height: 1.2; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+.turn a:last-child { margin-left: auto; padding: 8px 13px 8px 18px; background: var(--lime); color: #00160d; box-shadow: none; }
+@media (min-width: 720px) { .keep { grid-template-columns: repeat(3, minmax(0, 1fr)); } .keep li { grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; } .keep .pic { grid-row: auto; margin-bottom: 4px; } .keep span { align-self: auto; } .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ends { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 6. Who may do what */
+.stairs { display: grid; gap: 10px; margin-top: 30px; }
+.stairs > li { padding: 16px; border-radius: 18px; background: var(--card); box-shadow: inset 0 7px var(--c); padding-top: 22px; }
+.stairs h3 { font-size: 23px; }
+.stairs ul { display: grid; gap: 7px; margin-top: 11px; }
+.stairs ul li { display: flex; gap: 8px; line-height: 1.35; }
+.stairs ul .i { margin-top: 2px; color: var(--text); stroke-width: 2.6; }
+.stairs p { margin-top: 10px; }
+@media (min-width: 900px) { .stairs { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; } .stairs > li { min-height: calc(206px + var(--s) * 48px); border-radius: 18px 18px 0 0; } .stairs { border-bottom: 7px solid var(--c); } }
+
+/* 7. When something breaks */
+.breaks { width: 100%; margin-top: 28px; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
+.breaks th { font-weight: 600; font-size: clamp(13px, 1.7vw, 16px); line-height: 1.25; vertical-align: bottom; padding: 4px 2px 8px; }
+.breaks th:first-child { width: 29%; text-align: start; vertical-align: middle; font-size: clamp(14px, 1.7vw, 16px); }
+.breaks td { height: 60px; border-radius: 13px; text-align: center; font-weight: 600; font-size: clamp(13px, 1.7vw, 16px); background: var(--tint); color: var(--text); }
+.breaks td .i { display: block; margin: 0 auto 2px; stroke-width: 2.6; }
+.breaks .stops { --tint: light-dark(#ffe0e1, #45181a); --text: light-dark(#8d1318, #ffc3c5); }
+.plain-list { display: grid; gap: 9px; margin-top: 20px; }
+.plain-list li { display: flex; gap: 10px; max-width: 76ch; }
+.plain-list .i { margin-top: 3px; }
+
+/* 8. Building it together */
+#path :is(h2, .lead) { color: light-dark(#00160d, #c6fe1e); }
+#path .lead { color: light-dark(#00160d, #f5f5f5); }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin-top: 26px; }
+.how li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 15px; background: var(--card); font-weight: 500; line-height: 1.25; }
+.how .tile { width: 38px; height: 38px; border-radius: 11px; }
+.trip { display: grid; gap: 26px; margin-top: 38px; }
+.trip > li { display: grid; gap: 12px; }
+.trip > li > div b { font: 600 22px/1.15 var(--display); letter-spacing: -0.02em; display: block; }
+.trip > li > div span { font-size: 15px; line-height: 1.35; display: block; margin-top: 3px; }
+.lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 12px; }
+.lessons li { padding: 16px; border-radius: 18px; background: var(--card); }
+.lessons h4 { display: flex; align-items: center; gap: 10px; font: 600 20px/1.2 var(--display); letter-spacing: -0.02em; }
+.lessons h4 b { display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 50%; background: #00160d; color: #c6fe1e; font: 600 15px/1 Geist, system-ui, sans-serif; letter-spacing: 0; box-shadow: 0 0 0 1.5px light-dark(#00160d, #c6fe1e); }
+.lessons p { margin-top: 9px; line-height: 1.4; }
+.lessons .win { display: flex; gap: 8px; font-weight: 500; }
+.lessons .win .i { margin-top: 2px; stroke-width: 2.6; color: light-dark(#00824b, #c6fe1e); }
+@media (min-width: 900px) { .trip > li { grid-template-columns: 190px minmax(0, 1fr); gap: 26px; } }
+
+/* 9 and 10. Decisions, tools, facts */
+.board { display: grid; gap: 34px; margin-top: 30px; }
+.board > li { display: grid; gap: 12px; }
+.board ul { display: grid; gap: 10px; }
+.board ul li { display: grid; gap: 4px 24px; padding: 14px 18px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.board b { font-weight: 600; line-height: 1.4; }
+.board a { white-space: nowrap; }
+@media (min-width: 900px) { .board > li { grid-template-columns: 150px minmax(0, 1fr); } .board ul li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.kit { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-top: 24px; }
+.kit li { padding: 16px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.kit b { display: block; font: 600 21px/1.2 var(--display); letter-spacing: -0.02em; margin: 2px 0 6px; }
+.kit p { line-height: 1.4; }
+.facts { display: grid; gap: 0; margin-top: 18px; }
+.facts li { display: grid; gap: 4px 28px; padding-block: 15px; border-top: 1px solid var(--line); }
+.facts p { line-height: 1.45; }
+@media (min-width: 900px) { .facts li { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr) minmax(0, 3fr); } }
+details { margin-top: 30px; }
+summary { min-height: 48px; display: flex; align-items: center; gap: 10px; font: 600 22px var(--display); letter-spacing: -0.02em; cursor: pointer; }
+summary::marker, summary::-webkit-details-marker { content: ''; display: none; }
+details[open] summary .i { transform: rotate(90deg); }
+.glossary { columns: 320px 3; column-gap: 34px; margin-top: 12px; }
+.glossary div { break-inside: avoid; padding-block: 7px; line-height: 1.4; }
+.glossary dt { font-weight: 600; }
+footer.end { padding-block: 26px 44px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="laptop" viewBox="0 0 120 84"><rect x="16" y="3" width="88" height="63" rx="9" fill="var(--c)"/><rect x="23" y="10" width="74" height="49" rx="4" fill="var(--sheet)"/><rect x="31" y="18" width="34" height="7" rx="3.500" fill="var(--mark)"/><path d="M33 33h52M33 41h44" stroke="var(--dim)" stroke-width="4" stroke-linecap="round"/><path d="M33 50h26" stroke="#c6fe1e" stroke-width="6" stroke-linecap="round"/><path d="M5 68h110l-4 8a8 8 0 0 1-7 5H16a8 8 0 0 1-7-5z" fill="var(--c)"/><path d="M49 68h22v1a4 4 0 0 1-4 4H53a4 4 0 0 1-4-4z" fill="#000" opacity="0.250"/></symbol>
+  <symbol id="phone" viewBox="0 0 120 84"><rect x="37" y="1" width="46" height="82" rx="11" fill="var(--c)"/><rect x="43" y="8" width="34" height="64" rx="5" fill="var(--sheet)"/><rect x="48" y="15" width="19" height="6" rx="3" fill="var(--mark)"/><path d="M50 30h20M50 38h15" stroke="var(--dim)" stroke-width="4" stroke-linecap="round"/><path d="M50 48h12" stroke="#c6fe1e" stroke-width="6" stroke-linecap="round"/><path d="M54 77.500h12" stroke="var(--on)" stroke-width="3" stroke-linecap="round" opacity="0.700"/></symbol>
+  <symbol id="shelf" viewBox="0 0 120 84"><rect x="13" y="2" width="94" height="80" rx="10" fill="var(--c)"/><rect x="21" y="9" width="78" height="30" rx="4" fill="var(--sheet)"/><rect x="21" y="45" width="78" height="30" rx="4" fill="var(--sheet)"/><rect x="28" y="16" width="9" height="23" rx="2" fill="#1264ff"/><rect x="39" y="12" width="9" height="27" rx="2" fill="#ee46bc"/><rect x="50" y="18" width="9" height="21" rx="2" fill="#ffd84b"/><rect x="64" y="14" width="9" height="25" rx="2" fill="#00d87d" transform="rotate(13 68 39)"/><rect x="28" y="50" width="9" height="25" rx="2" fill="#7a5af8"/><rect x="39" y="54" width="9" height="21" rx="2" fill="#ff8b37"/></symbol>
+  <symbol id="desk" viewBox="0 0 120 84"><rect x="27" y="1" width="66" height="33" rx="7" fill="var(--tint)"/><g fill="none" stroke="var(--text)" stroke-width="2.600" stroke-linecap="round"><circle cx="43" cy="11" r="3.600"/><path d="M43 14.600V27m0-4h4"/><circle cx="59" cy="11" r="3.600"/><path d="M59 14.600V27m0-4h4"/><circle cx="75" cy="11" r="3.600"/><path d="M75 14.600V27m0-4h4"/></g><path d="M74 45a11 11 0 0 1 22 0z" fill="#ffd84b"/><circle cx="85" cy="32" r="2.800" fill="#ffd84b"/><path d="M22 45v-3a3 3 0 0 1 3-3h13l2 2 2-2h13a3 3 0 0 1 3 3v3z" fill="var(--sheet)" stroke="var(--dim)" stroke-width="1.500"/><rect x="5" y="44" width="110" height="11" rx="5.500" fill="var(--c)"/><path d="M12 53h96v21a9 9 0 0 1-9 9H21a9 9 0 0 1-9-9z" fill="var(--c)"/><path d="M12 55h96v4H12z" fill="#000" opacity="0.180"/><rect x="46" y="62" width="28" height="15" rx="4" fill="#c6fe1e"/><path d="M55.500 65.500h9v2.300l-5 4h5v2.200h-9v-2.300l5-4h-5z" fill="#00160d"/></symbol>
+  <symbol id="person" viewBox="0 0 120 84"><path d="M23 83a37 33 0 0 1 74 0z" fill="var(--c)"/><circle cx="60" cy="26" r="24" fill="var(--sheet)"/><circle cx="60" cy="25" r="20" fill="var(--c)"/><path d="M53 21v3M67 21v3M52 31q8 7 16 0" fill="none" stroke="var(--on)" stroke-width="3.200" stroke-linecap="round"/></symbol>
+  <symbol id="door" viewBox="0 0 120 84"><path d="M33 80V20A18 18 0 0 1 51 2h18a18 18 0 0 1 18 18v60z" fill="var(--c)"/><path d="M42 80V24a12 12 0 0 1 12-12h12a12 12 0 0 1 12 12v56z" fill="var(--sheet)" opacity="0.450"/><circle cx="71" cy="49" r="3.800" fill="var(--on)"/><path d="M22 80.500h76" stroke="var(--dim)" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="sheet" viewBox="0 0 120 84"><rect x="30" y="1" width="60" height="82" rx="10" fill="var(--c)"/><rect x="36" y="7" width="48" height="70" rx="5" fill="var(--sheet)"/><rect x="43" y="15" width="25" height="7" rx="3.500" fill="var(--mark)"/><path d="M45 31h30M45 39h24M45 47h28" stroke="var(--dim)" stroke-width="4" stroke-linecap="round"/><path d="M45 61h16" stroke="#c6fe1e" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="file" viewBox="0 0 120 84"><path d="M32 11A10 10 0 0 1 42 1h24l22 22v50a10 10 0 0 1-10 10H42a10 10 0 0 1-10-10z" fill="var(--c)"/><path d="M66 1l22 22H74a8 8 0 0 1-8-8z" fill="#000" opacity="0.200"/><path d="M43 40h34M43 50h34M43 60h20" stroke="var(--on)" stroke-width="4.500" stroke-linecap="round"/></symbol>
+  <symbol id="disk" viewBox="0 0 120 84"><path d="M26 16v52c0 8 15 15 34 15s34-7 34-15V16z" fill="var(--c)"/><path d="M26 34c0 8 15 15 34 15s34-7 34-15M26 52c0 8 15 15 34 15s34-7 34-15" fill="none" stroke="var(--on)" stroke-width="2.600" opacity="0.600"/><ellipse cx="60" cy="16" rx="34" ry="15" fill="var(--tint)" stroke="var(--c)" stroke-width="3"/></symbol>
+  <symbol id="bubble" viewBox="0 0 120 84"><path d="M20 15A14 14 0 0 1 34 1h52a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H58L40 82V63h-6a14 14 0 0 1-14-14z" fill="var(--c)"/><path d="M38 24h44M38 39h27" stroke="var(--on)" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="code" viewBox="0 0 120 84"><rect x="15" y="3" width="90" height="77" rx="11" fill="var(--c)"/><rect x="22" y="19" width="76" height="54" rx="5" fill="var(--sheet)"/><circle cx="27" cy="11" r="2.800" fill="var(--on)"/><circle cx="37" cy="11" r="2.800" fill="var(--on)"/><path d="M50 34L37 46l13 12M70 34l13 12-13 12" fill="none" stroke="var(--mark)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="robot" viewBox="0 0 120 84"><path d="M60 7v11" stroke="var(--c)" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="5" r="4.500" fill="#c6fe1e"/><rect x="28" y="16" width="64" height="45" rx="14" fill="var(--c)"/><circle cx="47" cy="36" r="7" fill="var(--sheet)"/><circle cx="73" cy="36" r="7" fill="var(--sheet)"/><circle cx="47" cy="36" r="3" fill="var(--mark)"/><circle cx="73" cy="36" r="3" fill="var(--mark)"/><path d="M50 51h20" stroke="var(--on)" stroke-width="3.500" stroke-linecap="round"/><path d="M36 83V74a9 9 0 0 1 9-9h30a9 9 0 0 1 9 9v9z" fill="var(--c)"/></symbol>
+  <symbol id="grid" viewBox="0 0 120 84"><rect x="16" y="2" width="88" height="80" rx="11" fill="var(--c)"/><path d="M24 20h22v15H24zM49 20h22v15H49zM74 20h22v15H74zM24 38h22v15H24zM49 38h22v15H49zM74 38h22v15H74zM24 56h22v17H24zM49 56h22v17H49zM74 56h22v17H74z" fill="var(--sheet)"/><path d="M54 46h12" stroke="#7a5af8" stroke-width="5" stroke-linecap="round"/></symbol>
+</svg>
+
+<nav class="bar" aria-label="Sections"><div class="in">
+  <a href="#idea">The idea</a><a href="#map">What runs where</a><a href="#server">The server</a><a href="#storage">Your storage</a><a href="#features">Features</a><a href="#roles">Roles</a><a href="#breaks">When something breaks</a><a href="#path">Lessons</a><a href="#decisions">Decisions</a><a href="#facts">Tools and facts</a>
+</div></nav>
+
+<header class="band graph" id="idea"><div class="in scene">
+  <div>
+    <h1>Zuno’s server is a front desk, not a bookshelf</h1>
+    <p>It knows who people are and who may open what. Documents stay on your devices and in storage that you own.</p>
+    <p>This is a plan. None of it is built yet, and nothing is decided unless it says so.</p>
+    <div class="pick" id="scenes" role="group" aria-label="Choose a situation"></div>
+    <p class="say-it" id="scene-say" aria-live="polite"></p>
+  </div>
+  <figure class="three" id="three" role="group" aria-label="Your device, your storage, Zuno’s server and other people, with the paths between them"></figure>
+</div></header>
+
+<section class="pale" id="map"><div class="in">
+  <h2 id="map-title"></h2>
+  <p class="lead">Each part of Zuno sits where its work is done. Pick one with a release number to see how we build it. The outlined ones need no backend.</p>
+  <div class="fields" id="fields"></div>
+</div></section>
+
+<section class="violet graph" id="server"><div class="in">
+  <h2>One small program, with a room for each job</h2>
+  <p class="lead">The building grows by a floor with some releases. For the first one it has only four rooms.</p>
+  <figure class="house" id="house" role="group" aria-label="The rooms of Zuno’s server, by release"></figure>
+  <ul class="rules">
+    <li><svg class="i" aria-hidden="true"><use href="#ic-check"/></svg><span>Only the notebook opens the database. Other rooms ask it.</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#ic-check"/></svg><span>Only live rooms hold text, in memory, and only while a shared document is open.</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#ic-check"/></svg><span>A test checks these rules, as one already does for the front end.</span></li>
+  </ul>
+
+  <div class="sub">
+    <h3>Every request walks through the same five doors</h3>
+    <p class="lead">Pick one and see how far it gets.</p>
+    <div class="pick" id="requests" role="group" aria-label="Choose a request" style="margin-top:18px"></div>
+    <ol class="doors" id="doors"></ol>
+    <p class="answer sheet" id="answer" aria-live="polite"></p>
+  </div>
+
+  <div class="sub">
+    <h3>One document, seen from both sides</h3>
+    <div class="sides">
+      <div class="orange" style="background:var(--tint)"><h4>In your storage</h4><div class="sheet">
+        <h3>Night reading room</h3>
+        <p style="margin-top:10px">The library stays open until ten from 3 March. Bring a lamp and something quiet to read.</p>
+        <span class="note"><b>Meera:</b> Who has the key?</span>
+      </div></div>
+      <div style="background:var(--tint)"><h4>On Zuno’s server</h4><div class="sheet"><dl>
+        <dt>Id</dt><dd><code>k3x9…</code></dd><dt>Owner</dt><dd>You</dd><dt>Guest list</dt><dd>Meera, editor</dd><dt>Link</dt><dd>fingerprint <code>9f2c…</code>, read only</dd><dt>Last visit</dt><dd>Meera, opened, 14:02</dd>
+      </dl></div></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Everything the database remembers</h3>
+    <div class="tables" id="tables"></div>
+    <h4 style="margin-top:26px">What it never holds</h4>
+    <ul class="never" id="never"></ul>
+  </div>
+</div></section>
+
+<section class="orange graph" id="storage"><div class="in">
+  <h2>Your storage has two shelves, and the server gets a key to only one</h2>
+  <p class="lead">When you share a document, Zuno moves it to the shared shelf. A break-in at Zuno could then reach that shelf, but not the private one.</p>
+  <ul class="shelves big-shelves">
+    <li><div><h3>Private</h3><small>Straight between your devices and your storage</small></div><div class="docs"><span class="blue">Room budget</span><span class="green">Diary</span><span class="yellow">Letter to Tomas</span></div><ul class="keys"><li class="blue"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg>Your devices</li></ul></li>
+    <li><div><h3>Shared</h3><small>Also reachable while you are offline</small></div><div class="docs"><span class="pink">Night reading room</span></div><ul class="keys"><li class="blue"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg>Your devices</li><li class="violet"><svg class="i" aria-hidden="true"><use href="#ic-key"/></svg>Zuno’s server</li></ul></li>
+  </ul>
+  <p style="margin-top:16px">The people you invite never get a key. They ask the server, and it asks the guest list.</p>
+
+  <div class="sub">
+    <h3>Inside one document, each writer has a file of its own</h3>
+    <p class="lead">Nobody ever writes in someone else’s file, so nobody can overwrite anybody. Every device reads them all and joins them.</p>
+    <div class="writers">
+      <ul>
+        <li class="blue"><svg class="pic" aria-hidden="true"><use href="#laptop"/></svg><span class="to"></span><div class="sheet"><b>Changes from the laptop</b><small>Only the laptop writes here</small></div></li>
+        <li class="blue"><svg class="pic" aria-hidden="true"><use href="#phone"/></svg><span class="to"></span><div class="sheet"><b>Changes from the phone</b><small>Only the phone writes here</small></div></li>
+        <li class="violet"><svg class="pic" aria-hidden="true"><use href="#desk"/></svg><span class="to"></span><div class="sheet"><b>Changes from the live room</b><small>Only when the document is shared</small></div></li>
+      </ul>
+      <span class="to"></span>
+      <div class="sheet joined"><svg class="pic orange" aria-hidden="true"><use href="#sheet"/></svg><div><b>One joined copy</b><small>Made from all the files, so the document opens quickly. Older versions are kept next to it.</small></div></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>When two devices change the same document</h3>
+    <div class="pick" id="clash-pick" role="group" aria-label="Choose a clash" style="margin-top:18px"></div>
+    <div class="clash" id="clash" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="in">
+  <h2>Every feature, step by step</h2>
+  <p class="lead">Follow the numbers from top to bottom. Each arrow starts at whoever is speaking.</p>
+  <div class="book">
+    <nav class="toc" id="toc" aria-label="Features"></nav>
+    <div>
+      <label class="jump">Feature<select id="jump"></select></label>
+      <article id="feature" tabindex="-1" style="margin-top:4px"></article>
+    </div>
+  </div>
+</div></section>
+
+<section class="pink graph" id="roles"><div class="in">
+  <h2>Each role can do a little more than the one before</h2>
+  <p class="lead">An Editor of a folder is an Editor of everything inside it. That is decided. The rest of these steps is my suggestion.</p>
+  <ol class="stairs" id="stairs"></ol>
+</div></section>
+
+<section class="pale" id="breaks"><div class="in">
+  <h2>What still works when something breaks</h2>
+  <table class="breaks" id="breaks-table"></table>
+  <ul class="plain-list" id="breaks-notes"></ul>
+</div></section>
+
+<section class="band graph" id="path"><div class="in">
+  <h2>How we build it, together</h2>
+  <p class="lead">One small lesson at a time. Each one ends with something you can see working.</p>
+  <ol class="how" id="how"></ol>
+  <ol class="trip" id="trip"></ol>
+</div></section>
+
+<section id="decisions"><div class="in">
+  <h2>What you decide, and when</h2>
+  <p class="lead">You don’t have to answer these now. I ask each one when we get there. Next to each question is what I would choose.</p>
+  <ol class="board" id="board"></ol>
+</div></section>
+
+<section class="pale" id="facts"><div class="in">
+  <h2>Suggested tools</h2>
+  <p class="lead">Suggestions only. All of them are free, and none of them blocks a paid edition later.</p>
+  <ul class="kit" id="kit"></ul>
+  <div class="sub">
+    <h3>What I checked, and what it changed</h3>
+    <ul class="facts" id="fact-list"></ul>
+    <h3 style="margin-top:44px">What I couldn’t confirm</h3>
+    <ul class="plain-list" id="unsure"></ul>
+    <details><summary><svg class="i" aria-hidden="true"><use href="#ic-chevron-right"/></svg>All the new words</summary><dl class="glossary" id="glossary"></dl></details>
+  </div>
+</div></section>
+
+<footer class="end"><div class="in"><p class="small">Written 25 December 2026 for Zuno Docs. The plan itself is kept in BACKEND.md, in the project folder. People and documents in the pictures are made up. Icons: Lucide, ISC License, © Lucide Icons and Contributors.</p></div></footer>
+
+<script>
+/*
+ * The backend plan for Zuno Docs, as plain data. The script after it draws the page. Written 2026-12-25.
+ *
+ * Status: a proposal. PRD.md says what is decided. If this differs from BACKEND.md, BACKEND.md counts. An `ask` is a question for the owner, followed by the suggested answer. With a date after it, that is what the owner decided.
+ *
+ * A feature:
+ *   at      release that brings it (ROADMAP.md)        ref    where the PRD or roadmap asks for it
+ *   lanes   places in its picture, left to right       flow   steps: [from, to, what is said]
+ *   keep    what stays on the device (me), in the owner's storage (st) and on Zuno's server (sv)
+ *   build   the order to build it in                   wrong  [what can go wrong, what Zuno does]
+ *   done    the check that says it is finished         today  what the app does already
+ *   words   entries from `words`, at the end of the plan
+ */
+const plan = {
+  releases: {
+    '0.1': 'Write',
+    '0.2': 'Organize and find',
+    '0.3': 'Rich content',
+    '0.4': 'Pages',
+    '0.5': 'Collaborate',
+    '0.6': 'Control',
+    '0.7': 'Academic and technical',
+    '0.8': 'Files and storage',
+    '1.0': 'Stable',
+    1.1: 'AI assistant',
+    1.2: 'Extensions and API',
+    1.3: 'Zuno ecosystem',
+  },
+
+  // Each place keeps its colour and picture everywhere on the page.
+  places: {
+    me: { name: 'Your device', hue: 'blue', pic: 'laptop' },
+    ph: { name: 'Your phone', hue: 'blue', pic: 'phone' },
+    st: { name: 'Your storage', hue: 'orange', pic: 'shelf' },
+    s2: { name: 'New storage', hue: 'orange', pic: 'shelf' },
+    sv: { name: 'Zuno’s server', hue: 'violet', pic: 'desk' },
+    ot: { name: 'Meera’s device', hue: 'pink', pic: 'person' },
+    go: { name: 'Google', hue: 'yellow', pic: 'door' },
+    d1: { name: '“Night reading room”', hue: 'blue', pic: 'sheet' },
+    d2: { name: '“Room budget”', hue: 'blue', pic: 'sheet' },
+    fi: { name: 'Your file', hue: 'yellow', pic: 'file' },
+    db: { name: 'Database file', hue: 'violet', pic: 'disk' },
+    bk: { name: 'Backup', hue: 'green', pic: 'disk' },
+    dr: { name: 'Front door', hue: 'violet', pic: 'door' },
+    g1: { name: 'Google Drive', hue: 'orange', pic: 'shelf' },
+    g2: { name: 'OneDrive', hue: 'orange', pic: 'shelf' },
+    g3: { name: 'Dropbox', hue: 'orange', pic: 'shelf' },
+    ai: { name: 'AI service', hue: 'yellow', pic: 'bubble' },
+    pr: { name: 'Another program', hue: 'pink', pic: 'code' },
+    ro: { name: 'Test robot', hue: 'pink', pic: 'robot' },
+    sh: { name: 'Zuno Sheets', hue: 'green', pic: 'grid' },
+  },
+
+  features: [
+    // ---------- 0.1 Write ----------
+    {
+      id: 'sign-in', at: '0.1', name: 'Sign in', ref: '§3.2', icon: 'user-round',
+      what: 'You prove who you are with an account you already have. Zuno never sees that password.',
+      lanes: ['me', 'sv', 'go'],
+      flow: [
+        ['me', 'sv', '“Continue with Google”'],
+        ['sv', 'me', 'Go to Google, and take this one-time ticket'],
+        ['me', 'go', 'You type your password here, not in Zuno'],
+        ['go', 'me', 'Back to Zuno, with a one-time code'],
+        ['me', 'sv', 'The code and the ticket'],
+        ['sv', 'go', 'Who does this code belong to?'],
+        ['go', 'sv', 'Name, email and picture. Nothing else'],
+        ['sv', 'me', 'You’re in. Here is your pass'],
+      ],
+      keep: { me: 'A pass that scripts on the page can’t read.', sv: 'Name, email, picture, and which devices are signed in.' },
+      build: [
+        'Register Zuno with Google: its name, and the address people come back to.',
+        'Make three tables: people, sign-ins, sessions.',
+        'Build the trip to Google and back. The one-time ticket stops anyone from slipping in a code of their own.',
+        'Give the browser its pass as a protected cookie that ends after 30 days without use.',
+        'List the signed-in devices, each with a sign-out button.',
+        'Give every person a Zuno id of their own, so other ways to sign in can be added later.',
+        'Add “Delete my account”. It removes everything the server knows about you. Your documents stay in your storage.',
+      ],
+      wrong: [
+        ['Someone steals a pass', 'Sign that device out, and its pass stops working at once.'],
+        ['Google can’t be reached', 'People who are signed in stay signed in. New sign-ins wait.'],
+        ['You lose your Google account', 'What is on your devices stays there. From 0.8 you can add a second way in beforehand.'],
+      ],
+      done: 'Two devices show the same account, and signing one out leaves the other alone.',
+      ask: ['Which sign-in comes first?', 'Google. It stays a separate question from storage, as the PRD asks.'],
+      words: ['OAuth', 'cookie', 'session'],
+    },
+    {
+      id: 'connect-storage', at: '0.1', name: 'Connect your storage', ref: '§3.4', icon: 'hard-drive',
+      what: 'A second, separate question: may Zuno keep its own files in your Drive? It can’t see anything else there.',
+      lanes: ['me', 'st', 'sv'],
+      flow: [
+        ['me', 'st', 'May Zuno keep its own files here?'],
+        ['st', 'me', 'Yes. Here is a one-time code'],
+        ['me', 'sv', 'Please swap this code for keys'],
+        ['sv', 'st', 'The code, and proof that I am Zuno'],
+        ['st', 'sv', 'A one-hour key and a renewal key'],
+        ['sv', 'me', 'Both. The renewal key is locked, and I keep no copy'],
+        ['me', 'st', 'Makes a “Zuno” folder'],
+      ],
+      keep: { me: 'The one-hour key, and the renewal key inside a lock that only the server can open.', st: 'A Zuno folder that you can see.', sv: 'Which service you connected. No key, unless you share (0.5).' },
+      build: [
+        'Ask for the smallest permission there is: only files made with Zuno, or picked by you.',
+        'Do the swap on the server, because it needs Zuno’s own secret.',
+        'Lock the renewal key and hand it back. Once an hour the browser returns it, the server fetches a fresh one-hour key, and then forgets both.',
+        'Write one part of the app, `storage`, with five actions: list, read, write, remove, what’s new. Google Drive is the first to fill them in.',
+        'Offer “only on this device” too, with a clear warning that clearing the browser erases it.',
+      ],
+      wrong: [
+        ['You disconnect Zuno in Google’s settings', 'Zuno notices, keeps working on the device and offers to connect again.'],
+        ['The renewal key ends', 'Google ends one after six months without use, or after 7 days while Zuno is still in “testing”. One click connects again, and nothing is lost.'],
+        ['Your Drive is full', 'Changes stay on your device, marked as waiting, and Zuno says why.'],
+      ],
+      done: 'The next day Zuno saves to Drive without asking again, and the server’s database holds no key.',
+      ask: ['Which storage comes first?', 'Google Drive. I expect most people to have it already, and this permission needs only Google’s lightest review.'],
+      words: ['API', 'token', 'scope'],
+    },
+    {
+      id: 'save', at: '0.1', name: 'Save and sync', ref: '§14.1', icon: 'check',
+      what: 'Every change is safe on your device at once, and in your storage a few seconds later.',
+      lanes: ['me', 'st', 'ph'],
+      flow: [
+        ['me', 'me', 'You type. Saved on this device at once'],
+        ['me', 'st', 'Seconds later: adds to its own file'],
+        ['st', 'me', 'Got it. Now Zuno shows “Saved”'],
+        ['ph', 'st', 'Anything new?'],
+        ['st', 'ph', 'Yes, this piece'],
+        ['ph', 'ph', 'Joins it with its own copy'],
+      ],
+      keep: { me: 'A full copy of your documents, and a list of changes still to send.', st: 'For each document: one file of changes per device, and one joined copy.' },
+      build: [
+        'Prototype 1 first: two devices and ordinary storage, with no server in between.',
+        'Store documents in a form that can be joined. This replaces today’s “one whole document per save”.',
+        'Keep the list of unsent changes in the browser’s database, so it survives a crash.',
+        'Let each device write only its own file. Then two devices can’t overwrite each other.',
+        'Look for news when Zuno opens, when you come back to it, and every 30 seconds in between.',
+        'Show one of four states: Saved, Saving, Waiting, Needs you.',
+        'Now and then, write one joined copy, so a long document still opens quickly.',
+      ],
+      wrong: [
+        ['The browser closes in the middle of a save', 'The list of unsent changes is still there next time, and sending goes on.'],
+        ['Storage says “too many requests”', 'Zuno waits and tries again, a little longer each time. All Zuno users share one allowance at Google, so it also saves in batches.'],
+        ['A file is damaged or removed in Drive', 'Every file has a fingerprint, so Zuno notices. Your device offers to put its own copy back.'],
+      ],
+      done: 'Closing the browser in the middle of a sentence loses nothing that was typed.',
+      today: 'Saving on this device and joining two open tabs already work.',
+      words: ['sync', 'queue'],
+    },
+    {
+      id: 'two-devices', at: '0.1', name: 'Two devices, one document', ref: '§14.2', icon: 'files',
+      what: 'You change one document on a laptop and a phone, both without internet. Both sets of changes survive.',
+      lanes: [['me', 'Laptop'], 'st', ['ph', 'Phone']],
+      flow: [
+        ['me', 'me', 'No internet: changes the title'],
+        ['ph', 'ph', 'No internet: adds a paragraph'],
+        ['me', 'st', 'Back online: sends its file'],
+        ['ph', 'st', 'Back online: sends its file'],
+        ['st', 'ph', 'The laptop’s changes'],
+        ['st', 'me', 'The phone’s changes'],
+        ['me', 'me', 'Joins both: new title and new paragraph'],
+      ],
+      keep: { me: 'Its own copy, with everything joined.', st: 'Both devices’ files, side by side.' },
+      build: [
+        'Prototype 1: run the same clashes through Yjs and Automerge. Split, join, move and delete blocks, also inside a table.',
+        'Give every block an id that never changes.',
+        'After each join, check: did both sides change one block, and did one of them split, move or delete it?',
+        'If so, keep both versions and tell you.',
+        'Build the screen that shows two versions side by side.',
+      ],
+      wrong: [
+        ['Both change the same sentence', 'All the words stay. Zuno points at the paragraph, so you can check how it reads.'],
+        ['One deletes what the other changed', 'Both versions are kept until you choose.'],
+        ['A phone was offline for months', 'Its changes should still fit, because the joined copy remembers where every old piece was. Prototype 1 has to show it.'],
+      ],
+      done: 'In every test, each typed word ends up in the right place, or you are shown both versions.',
+      ask: ['Which tool joins the changes?', 'Yjs, if it passes prototype 1. Otherwise Automerge.'],
+      words: ['CRDT', 'conflict'],
+    },
+    {
+      id: 'folders', at: '0.1', name: 'Folders, tags and titles', ref: '§5, §17.3', icon: 'folder',
+      what: 'The sidebar looks the same on all your devices, and Zuno’s server never sees what is in it.',
+      lanes: ['me', 'st', 'ph'],
+      flow: [
+        ['me', 'me', 'You make a folder called “Taxes”'],
+        ['me', 'st', 'Adds it to the workspace file'],
+        ['ph', 'st', 'Anything new?'],
+        ['st', 'ph', 'A folder called “Taxes”'],
+      ],
+      keep: { me: 'A copy of the list.', st: 'One workspace file: folders, tags, stars and titles.' },
+      build: [
+        'Keep the whole sidebar in one small workspace file, joined in the same way as a document.',
+        'Let each document carry its own title and folder too, so the list can be rebuilt.',
+        'Settle clashes: if two devices move one document, the later move wins. It never ends up in two places.',
+        'After each join, check that no folder sits inside itself.',
+        '0.2: pages inside pages, your own sidebar sections, custom properties and settings such as text size travel the same way.',
+      ],
+      wrong: [
+        ['The workspace file is lost', 'Zuno rebuilds it from the documents.'],
+        ['One device removes a folder while the other adds to it', 'The new document moves up one level, like everything else that was in there. Removing a folder never deletes what is inside.'],
+      ],
+      done: 'Rename, move or star something on the phone, and the laptop shows the same.',
+      today: 'Folders, tags, stars and pages inside pages work on one device.',
+      ask: ['Where do folder names and titles live?', 'In your storage. The server can’t leak names that it doesn’t have.'],
+      words: ['metadata'],
+    },
+    {
+      id: 'bin', at: '0.1', name: 'Recycle Bin', ref: '§17.1', icon: 'trash-2',
+      what: 'A deleted document waits 30 days. Restoring puts it back where it was.',
+      lanes: ['me', 'st', 'ph'],
+      flow: [
+        ['me', 'st', 'Marks it “deleted”, with the date'],
+        ['st', 'ph', 'It moves to the bin here too'],
+        ['ph', 'st', 'Within 30 days: “Restore”'],
+        ['me', 'st', 'After 30 days: removes it for good'],
+      ],
+      keep: { me: 'The document, until it is removed.', st: 'The document and the date.' },
+      build: [
+        'Put the date in the synced document, so that every device agrees.',
+        'When Zuno opens, look for documents that have been in the bin for more than 30 days.',
+        'Before removing one for good, look once more whether another device restored it.',
+        'Remove its version history along with it. Its pictures stay in the library.',
+        '0.5: only the owner can delete a shared document. Others can only leave it.',
+      ],
+      wrong: [
+        ['Nobody opens Zuno for two months', 'Nothing is removed while Zuno is closed. It simply waits longer.'],
+        ['Deleted on the phone, edited on the laptop', 'The edit wins, and the document comes back.'],
+        ['You delete the file directly in Drive', 'If a device still has a copy, Zuno asks whether to put it back or let it go.'],
+      ],
+      done: 'Delete on one device, restore on another: same folder, tags and comments.',
+      today: 'Works on one device, with “Delete for good” for people who don’t want to wait.',
+      ask: ['What if the owner deletes a shared document?', 'Sharing pauses. Restoring it lets the same people back in.'],
+      words: ['soft delete'],
+    },
+    {
+      id: 'versions', at: '0.1', name: 'Version history', ref: '§15', icon: 'history',
+      what: 'Zuno remembers how a document looked before. Going back never erases the newer text.',
+      lanes: ['me', 'st'],
+      flow: [
+        ['me', 'st', 'You pause: keeps this moment'],
+        ['me', 'st', 'Later: keeps another'],
+        ['st', 'me', 'The list: when, and who changed it'],
+        ['me', 'me', 'Compares two, in one text'],
+        ['me', 'st', 'Restore: the old text becomes the newest version'],
+      ],
+      keep: { me: 'The versions you looked at.', st: 'All versions, next to the document.' },
+      build: [
+        'From 0.1, keep a version after ten quiet minutes, before a restore, and when you name one.',
+        'Save each as a small file next to the document.',
+        '0.2: the screen with a list, a preview, compare and restore.',
+        'Compare in one text, so it fits a phone too: new words underlined, removed words crossed out, each with a sign as well as a colour. Two versions side by side come with “Choosing between two versions”.',
+        'Thin out old automatic versions. Named ones always stay.',
+      ],
+      wrong: [
+        ['The history takes a lot of space', 'Settings show how much, and let you thin it out sooner.'],
+        ['Restoring was a mistake', 'The newer version is still in the list.'],
+      ],
+      done: 'Restoring an old version keeps the newer one, and both can be opened.',
+      today: 'Works on one device.',
+      ask: ['How many old versions stay?', 'All of them for two days, then one a day for a month, then one a week. A version with a name always stays.', '2026-12-26'],
+      words: ['snapshot', 'diff'],
+    },
+    {
+      id: 'offline', at: '0.1', name: 'Open without internet', ref: '§14', icon: 'download', zone: 'me',
+      what: 'Zuno itself opens on a plane, not only the document that was already open.',
+      lanes: ['me', 'sv'],
+      flow: [
+        ['sv', 'me', 'First visit: the whole app'],
+        ['me', 'me', 'Keeps a copy of the app'],
+        ['me', 'me', 'No internet: opens from that copy'],
+        ['sv', 'me', 'Later: a newer version, in the background'],
+        ['me', 'me', 'Switches to it the next time you open Zuno'],
+      ],
+      keep: { me: 'The app and your documents.', sv: 'The newest app, the same for everyone.' },
+      build: [
+        'Add a small helper to the browser that answers when the network can’t.',
+        'Fetch updates quietly and switch only at the next start, never in the middle of a sentence.',
+        'Let people add Zuno to their home screen.',
+        'Never block writing because the sign-in can’t be checked.',
+      ],
+      wrong: [
+        ['Safari clears sites you haven’t used for a while', 'Zuno warns you and suggests the home screen, which is exempt.'],
+        ['An update is broken', 'The older version stays until the new one has started properly once.'],
+      ],
+      done: 'With the internet off, Zuno opens, and a document written then reaches your storage later.',
+      ask: ['How long may you work without signing in again?', 'No limit for documents that are already on your device.'],
+      words: ['service worker', 'cache'],
+    },
+
+    // ---------- 0.2 Organize and find ----------
+    {
+      id: 'accounts', at: '0.2', name: 'Several accounts', ref: '§3.1', icon: 'chevrons-up-down',
+      what: 'Personal and work, both signed in. You switch with one click, and they never mix.',
+      lanes: ['me', 'sv'],
+      flow: [
+        ['me', 'sv', 'Signs in to a second account'],
+        ['sv', 'me', 'A second pass, next to the first'],
+        ['me', 'me', 'A separate drawer for each account'],
+        ['me', 'sv', 'Each tab says which account it means'],
+        ['sv', 'sv', 'Checks that account’s pass'],
+      ],
+      keep: { me: 'A separate database for each account.', st: 'Each account connects its own storage.', sv: 'A session for each account on each device.' },
+      build: [
+        'Let one browser hold several passes.',
+        'Give each account its own database in the browser.',
+        'Put a switcher in the sidebar, and open links in the right account.',
+        'Sign out of one account, or of all of them.',
+      ],
+      wrong: [
+        ['Two tabs use two accounts', 'Each tab keeps its own. The server checks the pass that belongs to it.'],
+        ['The computer is shared', 'Signing out can also remove that account’s documents from the device, once everything has been sent.'],
+      ],
+      done: 'Two tabs, two accounts, and a search in one never finds anything from the other.',
+      words: ['session'],
+    },
+    {
+      id: 'own-server', at: '0.2', name: 'Your own server', ref: '§3.4, §22', icon: 'settings', zone: 'sv',
+      what: 'You run Zuno on your own computer or at work. It is the same program, with a bookshelf added.',
+      lanes: ['me', ['sv', 'Your server'], ['s2', 'Its disk']],
+      flow: [
+        ['me', 'sv', 'You sign in, at your own address'],
+        ['me', 'sv', 'Saves a change'],
+        ['sv', 's2', 'Writes it to disk'],
+        ['sv', 'me', 'Got it'],
+      ],
+      keep: { me: 'A working copy, as always.', st: 'Your server’s own disk is the storage.', sv: 'Accounts and documents, because this server is yours.' },
+      build: [
+        'Add a `files` room to the server. It is switched on only in copies that people run themselves.',
+        'Give it the same five actions as Google Drive, so the app can’t tell the difference.',
+        'Let people open Zuno at their server’s own address. That avoids the blocks browsers put between websites.',
+        'Make a first-start page: create the first account, choose a folder.',
+        'Let people sign in there with a name and password, so nobody has to register anything with Google. Only a fingerprint of the password is kept.',
+        '0.5: sharing works without a second key, because server and storage are in the same place.',
+      ],
+      wrong: [
+        ['Its address isn’t encrypted (no HTTPS)', 'Browsers then switch off some parts, such as opening without internet. The instructions include setting this up.'],
+        ['That computer is switched off', 'Everyone keeps writing on their own device and catches up later.'],
+        ['Its disk breaks', 'That is why it comes with a backup guide. See “Running it for real”.'],
+      ],
+      done: 'Someone who has never run a server gets it going with one page of instructions.',
+      ask: ['How does the app reach your server?', 'You open Zuno at your server’s address. Connecting the public Zuno site to it can come later.'],
+      words: ['server', 'port', 'self-hosting'],
+    },
+    {
+      id: 'search', at: '0.2', name: 'Search', ref: '§6', icon: 'search', zone: 'me',
+      what: 'Finds any document in seconds. What you look for never leaves your device.',
+      lanes: ['st', 'me'],
+      flow: [
+        ['st', 'me', 'New and changed documents'],
+        ['me', 'me', 'Adds their words to a list, like a book’s index'],
+        ['me', 'me', 'You search: looks in the list, not in every document'],
+      ],
+      keep: { me: 'The index. It can always be rebuilt.', st: 'Nothing extra.' },
+      build: [
+        'Replace today’s search with an index that is kept on the device.',
+        'Update it one document at a time, in the background.',
+        'Combine filters: folder, tag, dates, type and properties. Author from 0.5.',
+        'Test with Urdu and Arabic, and with languages that don’t put spaces between words.',
+        '0.8: also look through files that Zuno didn’t make, if you pick them.',
+      ],
+      wrong: [
+        ['A new phone hasn’t fetched everything', 'It finds titles first, and says how many documents are still to come.'],
+        ['A document has a password', 'Its text is left out of the index.'],
+      ],
+      done: 'Any document among several thousand is found within seconds.',
+      today: 'Search with filters, also for facts of your own, works by looking through every document.',
+      ask: ['Should people be able to save a search?', 'Yes. It is only a name and its filters, kept in the workspace file.'],
+      words: ['index'],
+    },
+    {
+      id: 'backlinks', at: '0.2', name: 'Links and backlinks', ref: '§5.5', icon: 'link-2', zone: 'me',
+      what: 'Link to a document, and that document shows who points at it.',
+      lanes: ['d1', 'd2'],
+      flow: [
+        ['d1', 'd2', 'You add a link'],
+        ['d2', 'd2', 'Notes who points here'],
+        ['d2', 'd1', '“Linked from”: one click goes back'],
+      ],
+      keep: { me: 'A small list of which document points where.', st: 'The links, inside the documents.' },
+      build: [
+        'Links point at a document’s id, so renaming never breaks one. This works today.',
+        'Make a list of who points where, and refresh it when a document changes.',
+        'Show it below the document.',
+        '0.5: in shared documents, leave out anything the reader may not open.',
+      ],
+      wrong: [
+        ['A link would reveal a private title', 'Other people only see backlinks from documents they may open.'],
+        ['The document was deleted', 'The link stays, says “In the Recycle Bin” and offers to restore it.'],
+      ],
+      done: 'Rename a document, and every link and backlink still works.',
+      today: 'Links work on one device, and so does the list of documents that link here.',
+      words: ['id'],
+    },
+    {
+      id: 'templates', at: '0.2', name: 'Templates', ref: '§17.2', icon: 'layout-template',
+      what: 'A document marked as a pattern. Using it makes a fresh copy.',
+      lanes: ['me', 'st'],
+      flow: [
+        ['me', 'st', '“Save as template”'],
+        ['me', 'me', '“New from template”: copies it'],
+        ['me', 'st', 'Saves the copy as a new document'],
+      ],
+      keep: { me: 'A copy.', st: 'Templates are ordinary documents with a mark.', sv: 'Nothing, unless a team shares them (0.6).' },
+      build: [
+        'Add a “template” mark, so nothing new has to sync.',
+        'Copy the text with new ids, without comments or history.',
+        'Rename, duplicate, delete and group them.',
+        '0.6: a shared folder of templates becomes a team’s set.',
+      ],
+      wrong: [['You change a template', 'Documents already made from it stay as they are.']],
+      done: 'Changing a document made from a template never changes the template.',
+      today: 'Three built-in templates, and templates of your own, work on one device.',
+      words: ['id'],
+    },
+
+    // ---------- 0.3 Rich content ----------
+    {
+      id: 'pictures', at: '0.3', name: 'Pictures, sound and video', ref: '§8.5', icon: 'image',
+      what: 'Each file is stored once, however often you use it.',
+      lanes: ['me', 'st', 'ph'],
+      flow: [
+        ['me', 'me', 'Takes the picture’s fingerprint'],
+        ['me', 'st', 'Do you already have this one?'],
+        ['me', 'st', 'If not: sends it, piece by piece'],
+        ['st', 'me', 'Complete'],
+        ['st', 'ph', 'Fetched when the document is opened'],
+      ],
+      keep: { me: 'Small previews, and pictures you used lately.', st: 'Every original, once.' },
+      build: [
+        'Name each file by its fingerprint. The same file gets the same name, so it is stored once.',
+        'Send big files in pieces. A lost connection then goes on instead of starting again.',
+        'Make small previews on the device. Fetch the full size only when it is needed.',
+        'Play sound and video while they load.',
+        'Say the size limit before sending, not after.',
+      ],
+      wrong: [
+        ['The picture hasn’t arrived yet', 'Your other device shows its shape, its caption and “still coming”.'],
+        ['You remove it from one document', 'Others keep it, and it stays in the library.'],
+        ['Storage is full', 'The picture stays on your device, marked as waiting.'],
+      ],
+      done: 'A document with pictures survives reload, sync, offline editing and going back to an old version.',
+      today: 'Pictures, sound and video work on one device.',
+      ask: ['Does copying a document copy its files?', 'No, both documents use the same one. Replacing it in one leaves the other as it is.', '2026-12-26'],
+      words: ['hash'],
+    },
+    {
+      id: 'library', at: '0.3', name: 'Asset library', ref: '§11', icon: 'images',
+      what: 'All your pictures and files in one place, and where each is used.',
+      lanes: ['me', 'st'],
+      flow: [
+        ['me', 'me', 'Lists every file, and where it is used'],
+        ['me', 'st', 'You open one: asks for the original'],
+        ['st', 'me', 'The original, unchanged'],
+        ['me', 'me', 'Use it again: adds only its fingerprint'],
+      ],
+      keep: { me: 'The list and the previews.', st: 'The originals, and a list with names, sizes and dates.' },
+      build: [
+        'Keep the list in the workspace file: name, type, size, date, fingerprint.',
+        'Find out where each file is used by looking through the documents.',
+        'Browse, search, filter and preview.',
+        'Deleting a file shows where it is still used, and goes through the Recycle Bin.',
+      ],
+      wrong: [
+        ['The list and the files don’t agree', 'Zuno compares them and repairs the list. It never deletes a file to make them match.'],
+        ['You share a document', 'Others get the pictures in that document, not your library.'],
+      ],
+      done: 'Removing a picture from a document leaves it in the library.',
+      today: 'Works on one device.',
+      words: ['hash'],
+    },
+
+    // ---------- 0.4 Pages ----------
+    {
+      id: 'files', at: '0.4', name: 'Opening and exporting files', ref: '§10', icon: 'file-up', zone: 'me',
+      what: 'Word, PDF, Markdown and others are converted on your device. Nothing is sent away to be converted.',
+      lanes: ['fi', 'me', ['d1', 'Zuno document']],
+      flow: [
+        ['fi', 'me', 'You drop in a Word file'],
+        ['me', 'me', 'Reads it, without freezing the page'],
+        ['me', 'd1', 'Builds headings, tables and pictures'],
+        ['me', 'me', 'Says what it couldn’t bring along'],
+        ['d1', 'fi', 'Export: makes a new file'],
+      ],
+      keep: { me: 'All the work happens here.', st: 'The original file, in the library.' },
+      build: [
+        '0.4: Word in and out, and PDF through the browser’s print window.',
+        'Do the work in the background, so the page stays quick.',
+        'Keep the original in the library, in case the conversion isn’t perfect.',
+        '0.7: TEX and BIB. 0.8: the rest, with a public list that says edit, convert or preview.',
+      ],
+      wrong: [
+        ['The file is broken or huge', 'It stops safely and says why. Your workspace isn’t touched.'],
+        ['No browser can convert the format', 'You can attach and preview it. Sending private files to a converter on Zuno’s server would break our own rule.'],
+        ['A file is made to do harm', 'Limits on size and depth, and nothing inside it is ever run.'],
+      ],
+      done: 'A set of real Word files goes in and comes out with its structure intact.',
+      today: 'Works on one device. Word files, web pages, Markdown and plain text go in. All of them come out again, and PDF too.',
+      words: ['parser'],
+    },
+
+    // ---------- 0.5 Collaborate ----------
+    {
+      id: 'share', at: '0.5', name: 'Share with a person', ref: '§13.1 to §13.3', icon: 'user-plus',
+      what: 'You choose a person and what they may do. All your other documents stay out of reach.',
+      lanes: ['me', 'st', 'sv', 'ot'],
+      flow: [
+        ['me', 'st', 'Moves this document to the shared shelf'],
+        ['me', 'sv', 'Guest list: Meera may edit “k3x9”'],
+        ['sv', 'ot', 'Bell: a document was shared with you'],
+        ['ot', 'sv', 'Open k3x9, please'],
+        ['sv', 'sv', 'On the guest list? Yes'],
+        ['sv', 'st', 'Fetches it, with the key to the shared shelf'],
+        ['sv', 'ot', 'Passes the document on'],
+      ],
+      keep: { me: 'Your own copy.', st: 'The document, now on the shared shelf.', sv: 'Its id, its owner and Meera’s role. No title and no text. Also a locked key to your shared shelf.' },
+      build: [
+        'Prototype 4 first: a key that opens the shared shelf and nothing else.',
+        'Ask for that second connection the first time somebody shares.',
+        'Make two tables: shares and members.',
+        'Write one function, `may(person, action, document)`. Every request has to ask it.',
+        'Invite by email address, and accept with an account. Zuno sends no email at first, so you pass the invitation on yourself.',
+        'Give the same answer whether or not that address has an account, so nobody can fish for names.',
+        'Build “Shared with me”. Titles are fetched when you look, never stored.',
+        'Write tests that try to get in without permission, at every address the server has.',
+      ],
+      wrong: [
+        ['You are offline', 'It still works. That is what the key is for.'],
+        ['You keep documents only on this device', 'Zuno asks you to connect storage first. Other people need somewhere to fetch it from.'],
+        ['Someone guesses an address', 'The guest list says no. The answer is “not found”, so they can’t even tell that it exists.'],
+        ['Your storage can’t be reached', 'Zuno says so. Whoever has the document open keeps writing, and saving waits.'],
+        ['Someone breaks into Zuno’s server', 'Shared documents are in danger. Private ones aren’t: no key for them is there.'],
+      ],
+      done: 'An independent check finds no way to open a document without permission.',
+      today: 'The Share window shows how it will look.',
+      ask: ['How does the server reach shared documents, but never private ones?', 'Two separate connections, one for each shelf. Prototype 4 tests it first.'],
+      words: ['authorization', 'role'],
+    },
+    {
+      id: 'share-folder', at: '0.5', name: 'Share a folder', ref: '§13.1', icon: 'folder-plus',
+      what: 'Everyone on a folder’s guest list gets what is inside, now and later.',
+      lanes: ['me', 'st', 'sv', 'ot'],
+      flow: [
+        ['me', 'sv', 'Meera may edit folder “f7”'],
+        ['me', 'st', 'Moves what is inside to the shared shelf'],
+        ['me', 'sv', 'These ids are inside f7'],
+        ['me', 'me', 'Later you drag one more in: “Meera will see this. OK?”'],
+        ['me', 'sv', 'This one is inside f7 too'],
+        ['ot', 'sv', 'Open it, please'],
+        ['sv', 'sv', 'Not on its own list. On its folder’s list? Yes'],
+      ],
+      keep: { me: 'Folder names, as always.', st: 'The documents, on the shared shelf.', sv: 'Which ids are inside which shared folder. No names.' },
+      build: [
+        'Make a table that says which ids are inside which shared folder.',
+        'Teach `may()` to look at the document first, then at each folder above it.',
+        'An Editor of a folder can edit everything inside it, subfolders too. This is decided.',
+        'Ask before a private document goes into a shared folder.',
+        'Moving a document out takes the folder’s people away from it.',
+      ],
+      wrong: [
+        ['Someone is a viewer here and an editor there', 'The stronger role counts.'],
+        ['An editor adds a document to your folder', 'It is saved in your storage, so the folder has no holes when they leave.'],
+        ['A folder holds 2,000 documents', 'They move in batches with visible progress, and it can go on after a break.'],
+      ],
+      done: 'A document added to a shared folder next month is open to the same people, without sharing it again.',
+      ask: ['Who owns a document that an editor adds to your folder?', 'You, the folder’s owner.'],
+      words: ['inheritance'],
+    },
+    {
+      id: 'link', at: '0.5', name: 'Share by link, and guests', ref: '§3.3, §13.2', icon: 'globe',
+      what: 'Anyone with the link can read, without an account. They can comment only if you turn that on.',
+      lanes: ['me', 'st', 'sv', ['ot', 'A guest']],
+      flow: [
+        ['me', 'sv', 'Make a link for k3x9'],
+        ['sv', 'me', 'Here it is. I keep only its fingerprint'],
+        ['ot', 'sv', 'Someone opens the link'],
+        ['sv', 'sv', 'Same fingerprint? Still switched on?'],
+        ['sv', 'st', 'Fetches k3x9'],
+        ['sv', 'ot', 'Read only'],
+      ],
+      keep: { me: 'The link, so you can copy it again.', st: 'The document, on the shared shelf.', sv: 'The link’s fingerprint, what it allows and when it ends.' },
+      build: [
+        'Put a long random secret in the link, after the #. Browsers leave that part out when they ask for a page, so it stays out of logs.',
+        'Offer read, or read and comment. Add an end date and an off switch.',
+        'Give a guest a short pass for this one document.',
+        'Keep guest comments off until the owner turns them on. Names are typed, and shown as “Guest”.',
+        'Let the owner remove guest comments, and limit how many can arrive in a minute.',
+        'Ask search engines not to list shared pages.',
+      ],
+      wrong: [
+        ['The link travels further than you wanted', 'Switch it off or make a new one. The old one stops at once.'],
+        ['Spam', 'Comments are limited, off by default and easy to remove.'],
+        ['Someone shares something harmful', 'Visitors can report a link, and whoever runs the server can switch it off. The file stays with its owner.'],
+        ['A guest wants to edit', 'They are asked to make an account. Guests never edit. This is decided.'],
+      ],
+      done: 'A stranger with the link can read, and can do nothing else unless you allowed it.',
+      words: ['hash', 'rate limit'],
+    },
+    {
+      id: 'live', at: '0.5', name: 'Edit together live', ref: '§13.4', icon: 'pencil',
+      what: 'Everyone types in the same document, and sees the others within a second.',
+      lanes: ['me', 'st', 'sv', 'ot'],
+      flow: [
+        ['me', 'sv', 'Opens a line that stays open'],
+        ['ot', 'sv', 'Meera too. The guest list is checked'],
+        ['sv', 'st', 'First one in: fetches the document'],
+        ['me', 'sv', 'You type “Hello”'],
+        ['sv', 'ot', '“Hello”'],
+        ['sv', 'st', 'Seconds later: saves'],
+        ['sv', 'me', 'Everyone sees “Saved”'],
+        ['sv', 'sv', 'Last one out: saves, then forgets everything'],
+      ],
+      keep: { me: 'A full copy of your own.', st: 'The document.', sv: 'The open document, in memory only, for as long as someone has it open.' },
+      build: [
+        'Make a room for each open document: who is in it, and its text.',
+        'Check the guest list at the door, and again whenever it changes.',
+        'Give people who may only read a line that only listens.',
+        'Save to the owner’s storage a few seconds after the last change, and at least every 30 seconds.',
+        'Never write text to disk, logs or error reports. A test checks this.',
+        'Move a document into its room without a gap when it becomes shared.',
+        'Set limits: people in a room, size of a change, changes per second.',
+      ],
+      wrong: [
+        ['The server restarts', 'Every browser still has the text. They connect again and send what is missing.'],
+        ['The owner’s storage is down', 'Typing goes on. Zuno shows “Waiting for storage” instead of “Saved”.'],
+        ['Meera is on a train', 'Those changes wait on Meera’s device and are joined later, as with your own two devices.'],
+      ],
+      done: 'Several people edit at once, one of them offline, and nobody’s work is lost.',
+      ask: ['What does “never stored” mean exactly?', 'Memory only: never on disk, in logs or in backups.'],
+      words: ['WebSocket', 'memory'],
+    },
+    {
+      id: 'presence', at: '0.5', name: 'Names and cursors', ref: '§13.4', icon: 'eye',
+      what: 'You see who is here, and where they are typing.',
+      lanes: ['me', 'sv', 'ot'],
+      flow: [
+        ['me', 'sv', 'My cursor is here'],
+        ['sv', 'ot', 'Your cursor, with your name and colour'],
+        ['ot', 'sv', 'Closes the document'],
+        ['sv', 'me', 'Meera’s cursor disappears'],
+      ],
+      keep: { sv: 'Nothing. It passes cursors on and forgets them.' },
+      build: [
+        'Show everyone who is here, with picture and name.',
+        'Send cursor positions over the same open line, at most ten times a second.',
+        'Show the name next to each cursor, so colour is never the only clue.',
+        'Drop anyone who has been silent for 30 seconds.',
+        'Show people without an account as “Guest”.',
+      ],
+      wrong: [
+        ['The connection drops', 'The cursor goes after 30 seconds, instead of staying forever.'],
+        ['Fifty people are here', 'The nearest cursors are shown, and a number for the rest.'],
+      ],
+      done: 'A cursor appears within a second, and disappears when its owner leaves.',
+      words: ['WebSocket'],
+    },
+    {
+      id: 'comments', at: '0.5', name: 'Comments', ref: '§13.5', icon: 'message-square',
+      what: 'Notes beside the text, with replies. People who may only comment can’t touch the text.',
+      lanes: ['me', 'st', 'sv', 'ot'],
+      flow: [
+        ['ot', 'sv', 'About these words: “Who has the key?”'],
+        ['sv', 'sv', 'May Meera comment? Is it only a comment? Yes'],
+        ['sv', 'me', 'Shows it beside the text'],
+        ['sv', 'st', 'Saves it with the document'],
+        ['me', 'sv', 'You reply, or mark it as done'],
+      ],
+      keep: { me: 'A copy.', st: 'Comments, with the document.', sv: 'Nothing, once it has been saved.' },
+      build: [
+        'Today a comment is a mark inside the text. Change that: a comment remembers its place, and the text stays as it is.',
+        'Send comments as a kind of message of their own. The server writes them in, so commenters never send changes to the text.',
+        'Reply, mark as done, open again, and delete your own. Owners can delete any.',
+        'Write @name to mention someone, which rings their bell.',
+      ],
+      wrong: [
+        ['The words are deleted', 'The comment stays and quotes the old words.'],
+        ['A changed copy of the app sends an edit as a “comment”', 'The server takes only a comment’s text, so there is nothing to slip in.'],
+        ['One marks it as done while another replies', 'The reply opens it again.'],
+      ],
+      done: 'Someone who may only comment can’t change a single letter, even with a changed copy of the app.',
+      today: 'Comments and replies work for one person.',
+      words: ['validation'],
+    },
+    {
+      id: 'bell', at: '0.5', name: 'Notifications', ref: '§13.7', icon: 'inbox',
+      what: 'A bell for invitations, changed access and mentions. Nothing for ordinary edits.',
+      lanes: ['me', 'sv', 'ot'],
+      flow: [
+        ['me', 'sv', 'Mentions Meera in a comment'],
+        ['sv', 'sv', 'Notes who, what kind and which id'],
+        ['sv', 'ot', 'The bell rings, or waits until Meera opens Zuno'],
+        ['ot', 'sv', 'Read'],
+      ],
+      keep: { sv: 'Kind, people, document id and time. No title and no text. Removed after 90 days.' },
+      build: [
+        'Make a table for notices.',
+        'Start with three kinds: invited, access changed, mentioned.',
+        'Send them over the open line, or hand them over at the next start.',
+        'Group repeats: “Meera mentioned you 3 times”.',
+      ],
+      wrong: [
+        ['Meera loses access before reading it', 'The notice disappears too.'],
+        ['Someone mentions 200 people', 'Only people on the guest list can be mentioned, and only so many in a minute.'],
+      ],
+      done: 'An invitation shows up within a second if Zuno is open, and at the next start if it isn’t.',
+      words: ['event'],
+    },
+    {
+      id: 'revoke', at: '0.5', name: 'Taking access away', ref: '§25 D', icon: 'x',
+      what: 'You cross someone off the guest list, and the door closes at once.',
+      lanes: ['me', 'sv', 'ot'],
+      flow: [
+        ['me', 'sv', 'Take Meera off k3x9'],
+        ['sv', 'sv', 'Crossed off the guest list'],
+        ['sv', 'ot', 'Closes Meera’s line at once'],
+        ['ot', 'sv', 'Later: changes made offline'],
+        ['sv', 'ot', 'Not accepted. They stay in a copy of your own'],
+      ],
+      keep: { me: 'Nothing new.', st: 'The document, unchanged.', sv: 'The guest list without Meera, and a line in the visitor book.' },
+      build: [
+        'Tell open rooms about every change to the guest list, at once.',
+        'Remove the copy on Meera’s device the next time it connects, unless it holds unsent changes.',
+        'Offer unsent changes as a document of Meera’s own.',
+        'Say it honestly: what someone has read or copied can’t be taken back.',
+      ],
+      wrong: [
+        ['That device never connects again', 'The old copy stays there. No app can prevent that.'],
+        ['Meera still gets in through a folder or a link', 'Zuno shows every way in before you remove someone.'],
+      ],
+      done: 'Someone who is removed while typing can’t send one more letter.',
+      ask: ['What happens to changes someone made offline, before knowing they were removed?', 'They aren’t added. That person keeps them as a copy.'],
+      words: ['revoke'],
+    },
+    {
+      id: 'review', at: '0.5', name: 'Choosing between two versions', ref: '§14.2', icon: 'copy',
+      what: 'When two people’s changes can’t be joined safely, both stay until someone chooses.',
+      lanes: ['me', 'sv', 'ot'],
+      flow: [
+        ['ot', 'ot', 'Offline: rewrites a paragraph'],
+        ['me', 'sv', 'Meanwhile you delete it'],
+        ['ot', 'sv', 'Back online: here is my version'],
+        ['sv', 'sv', 'Can’t be joined safely. Keeps both'],
+        ['sv', 'me', 'Two versions, side by side'],
+        ['me', 'sv', 'Keeps one, the other, or a mix'],
+      ],
+      keep: { me: 'Both versions, until someone chooses.', st: 'Both. After the choice, the other one stays in the history.' },
+      build: [
+        'Reuse the screen from “Two devices, one document”, with names added.',
+        'Show the difference word by word, with signs as well as colour.',
+        'Let people talk about it in a comment before choosing.',
+        'Note who chose, in the version history.',
+      ],
+      wrong: [
+        ['Nobody chooses', 'Both stay. Nothing is thrown away because time has passed.'],
+        ['Two people choose at once', 'The first choice counts. The second person sees it and can change it.'],
+      ],
+      done: 'No test ends with somebody’s words gone and nobody told.',
+      words: ['conflict', 'diff'],
+    },
+    {
+      id: 'handover', at: '0.5', name: 'Handing a document over', ref: '§25 D', icon: 'folder-input',
+      what: 'Someone else becomes the owner, and the document moves into their storage.',
+      lanes: ['me', 'st', 'sv', 'ot', ['s2', 'Meera’s storage']],
+      flow: [
+        ['me', 'sv', 'Meera should own k3x9'],
+        ['sv', 'ot', 'Do you accept? It will live in your storage'],
+        ['st', 'sv', 'Document, pictures and history'],
+        ['sv', 's2', 'The same, piece by piece'],
+        ['s2', 'sv', 'Every fingerprint matches'],
+        ['sv', 'sv', 'Meera is the owner now. Same guest list'],
+        ['me', 'st', 'Your old copy goes to the Recycle Bin'],
+      ],
+      keep: { me: 'A copy, if you stay on the guest list.', st: 'Nothing, after 30 days in the bin.', sv: 'The new owner. The id stays the same, so links still work.' },
+      build: [
+        'Ask the new owner first, and check that there is room.',
+        'Copy, compare, then switch. Never move.',
+        'Keep the same id, guest list and comments.',
+        'Make the old owner an editor.',
+      ],
+      wrong: [
+        ['It stops halfway', 'Nothing has changed yet. It goes on from the last piece.'],
+        ['The new storage fills up', 'It stops, and you stay the owner.'],
+      ],
+      done: 'Every link still works, and at no moment does the document have no owner.',
+      ask: ['Can a document be handed over?', 'Yes, if the new owner accepts.'],
+      words: ['transaction'],
+    },
+
+    // ---------- 0.6 Control ----------
+    {
+      id: 'suggestions', at: '0.6', name: 'Suggestions', ref: '§13.6', icon: 'square-pen',
+      what: 'Someone proposes a change. The text stays as it is until you accept.',
+      lanes: ['me', 'st', 'sv', 'ot'],
+      flow: [
+        ['ot', 'sv', 'Suggests: “big” becomes “large”'],
+        ['sv', 'me', 'Shown on top of the text, not in it'],
+        ['me', 'sv', '“Accept”'],
+        ['sv', 'sv', 'May you accept? Yes. Now the word changes'],
+        ['sv', 'st', 'Saves it, with both names'],
+      ],
+      keep: { me: 'A copy.', st: 'Suggestions, beside the text.' },
+      build: [
+        'Make a suggestion a small record: where, what goes, what comes, by whom.',
+        'Draw it over the text. The text itself isn’t touched.',
+        'Accept, reject, change it first, or accept all.',
+        'Look at Yjs 14 again before building: it brings suggestions of its own.',
+        'Leave suggestions out of exports, unless asked.',
+      ],
+      wrong: [
+        ['The words underneath change', 'The suggestion is marked “look again” instead of landing in the wrong place.'],
+        ['Two suggestions overlap', 'Accepting one shows the other again, on the new text.'],
+      ],
+      done: 'Rejecting every suggestion leaves the document exactly as it was.',
+      ask: ['May people who can only comment also suggest?', 'Yes. Nothing changes without an editor’s OK.'],
+      words: ['diff'],
+    },
+    {
+      id: 'locks', at: '0.6', name: 'Locks', ref: '§16.1', icon: 'lock',
+      what: 'Freeze a document, a section or one block, so nobody changes it by accident.',
+      lanes: ['me', 'sv', 'ot'],
+      flow: [
+        ['me', 'sv', 'Lock this section'],
+        ['sv', 'ot', 'A small lock appears'],
+        ['ot', 'sv', 'A change inside the locked part'],
+        ['sv', 'sv', 'Which blocks does it touch? A locked one'],
+        ['sv', 'ot', 'Not accepted. Your words are kept aside'],
+      ],
+      keep: { me: 'A copy.', st: 'Which blocks are locked, and by whom.' },
+      build: [
+        'Let a lock name block ids: the whole document, a heading and what is under it, or one block.',
+        'Try each change on a spare copy in the room, and see which blocks come out different.',
+        'Owners can lock and unlock. Editors can if the owner allows it.',
+        'Show “locked” and “read only” differently. They are two separate things.',
+        'Say plainly that whoever can open the file in the owner’s storage can get round a lock.',
+      ],
+      wrong: [
+        ['Meera changed it offline, before it was locked', 'That version is kept beside the locked one, like any clash.'],
+        ['The person who locked it has left', 'The owner can always unlock.'],
+      ],
+      done: 'Locks hold during live editing, and after offline changes arrive.',
+      words: ['validation'],
+    },
+    {
+      id: 'passwords', at: '0.6', name: 'Document passwords', ref: '§16.2', icon: 'key',
+      what: 'The document is scrambled with a password. Without it nobody can read it, not even Zuno.',
+      lanes: ['me', 'st', 'sv', 'ot'],
+      flow: [
+        ['me', 'me', 'The password becomes a key that scrambles the text'],
+        ['me', 'st', 'Saves only scrambled text'],
+        ['ot', 'sv', 'Opens it'],
+        ['sv', 'ot', 'Scrambled text. The server can’t read it either'],
+        ['ot', 'ot', 'Types the password. Readable on this device only'],
+      ],
+      keep: { me: 'The key, while the document is open.', st: 'Scrambled text, pictures, comments and history.', sv: 'Scrambled pieces, for a moment. Never the password.' },
+      build: [
+        'Turn the password into a key with a slow, well-tested recipe that browsers already have.',
+        'Scramble text, pictures, comments and history. The title stays readable, so you can find it.',
+        'Say it before the password is set: a forgotten one can’t be reset.',
+        'Changing the password scrambles everything again.',
+        'Let someone independent check this part before release.',
+      ],
+      wrong: [
+        ['The password is forgotten', 'Nobody can open the document any more. That is the price of real protection.'],
+        ['One block should be locked', 'The server can’t check what it can’t read. In these documents only the whole document can be locked.'],
+      ],
+      done: 'A copy of the file taken straight from Drive shows nothing readable except its title.',
+      ask: ['Is “forgotten means lost” acceptable?', 'Yes, with a clear warning. Anything softer means that Zuno could read it too.'],
+      words: ['encryption'],
+    },
+    {
+      id: 'limits', at: '0.6', name: 'Copying, printing, downloading', ref: '§16.3', icon: 'printer',
+      what: 'You can switch these off for other people. It slows copying down; it can’t stop it.',
+      lanes: ['me', 'sv', 'ot'],
+      flow: [
+        ['me', 'sv', 'No downloads, printing or copying'],
+        ['ot', 'sv', 'Download, please'],
+        ['sv', 'ot', 'No. The button is hidden too'],
+        ['ot', 'ot', 'A photo of the screen still works'],
+      ],
+      keep: { sv: 'Three switches for each shared document.' },
+      build: [
+        'Add three switches per document, for everyone except the owner.',
+        'Refuse downloads on the server. Hide the buttons and block copying in the app.',
+        'Put this next to the switches: “This discourages copying. It can’t prevent it.”',
+      ],
+      wrong: [['Someone uses a changed copy of the app', 'They can copy whatever they can see. That is why Zuno calls it a deterrent.']],
+      done: 'Nowhere does Zuno promise more than this can do.',
+      words: ['deterrent'],
+    },
+    {
+      id: 'visits', at: '0.6', name: 'Access history', ref: '§16.4', icon: 'scroll-text',
+      what: 'The owner can see who opened, changed or downloaded a document, and when.',
+      lanes: ['me', 'sv', 'ot'],
+      flow: [
+        ['ot', 'sv', 'Opens k3x9'],
+        ['sv', 'sv', 'Visitor book: Meera, opened, 14:02'],
+        ['me', 'sv', 'Who has been here?'],
+        ['sv', 'me', 'The list. Only the owner gets it'],
+      ],
+      keep: { sv: 'Who, what, which id and when. Never what was written.' },
+      build: [
+        '0.5: start writing it down, so the history isn’t empty when 0.6 shows it.',
+        'Make a table that can only be added to.',
+        'Write one line per visit, not one per key press.',
+        'Show: opened, edited, downloaded, printed (if the browser tells us), shared, access changed.',
+        'Say on the screen that opening the file directly in Drive isn’t recorded.',
+      ],
+      wrong: [
+        ['A guest came by', 'Shown as “Guest”. A typed name proves nothing.'],
+        ['The list grows forever', 'Lines older than a year are removed.'],
+      ],
+      done: 'Every opening through Zuno has exactly one line in the book.',
+      ask: ['How long is it kept?', 'One year. It says who was where and when, so it shouldn’t live forever.'],
+      words: ['audit log'],
+    },
+
+    // ---------- 0.8 Files and storage ----------
+    {
+      id: 'more-storage', at: '0.8', name: 'More storage services', ref: '§3.4', icon: 'hard-drive', zone: 'st',
+      what: 'OneDrive, Dropbox and others. The app always asks for the same five things.',
+      lanes: ['me', 'g1', 'g2', 'g3'],
+      flow: [
+        ['me', 'g1', '“Write”, said Google’s way'],
+        ['me', 'g2', '“Write”, said Microsoft’s way'],
+        ['me', 'g3', '“Write”, said Dropbox’s way'],
+      ],
+      keep: { me: 'One small translator for each service.', st: 'The same Zuno folder, wherever it is.', sv: 'Which service you connected.' },
+      build: [
+        'Write one translator per service for the same five actions.',
+        'Run one set of tests on all of them: two devices, slow line, full storage, file removed behind Zuno’s back.',
+        'Find out how each one tells apps about changes.',
+        'Repeat prototype 4 for each. OneDrive and Dropbox give every app a folder of its own, which fits the two shelves.',
+        'Apply for Dropbox’s approval early. It is needed soon after 50 users.',
+      ],
+      wrong: [['A service changes its rules or closes', 'Only its translator changes, and you can move to another storage.']],
+      done: 'Every service passes the same tests.',
+      ask: ['Which services come next?', 'Ask the first testers what they use. My guess: OneDrive, then Dropbox.'],
+      words: ['adapter'],
+    },
+    {
+      id: 'moving', at: '0.8', name: 'Moving to another storage', ref: 'Roadmap 0.8', icon: 'corner-down-left',
+      what: 'Your whole workspace moves, and the old copy stays until you say so.',
+      lanes: [['st', 'Old storage'], 'me', 's2'],
+      flow: [
+        ['st', 'me', 'Everything, piece by piece'],
+        ['me', 's2', 'The same pieces'],
+        ['s2', 'me', 'Every fingerprint matches'],
+        ['me', 'me', 'Switches over'],
+        ['me', 'st', 'Old copy: stays until you remove it'],
+      ],
+      keep: { me: 'How far it got.', st: 'Old and new, both complete, until you clean up.', sv: 'The new connection.' },
+      build: [
+        'Copy, compare, then switch. The same recipe as handing a document over.',
+        'Remember how far it got, so it can go on after a break.',
+        'Send whatever you wrote in the meantime in a last round.',
+        'Keep ids and sharing. The server only learns about the new connection.',
+      ],
+      wrong: [
+        ['It stops halfway', 'The old storage is still the real one. It goes on from the last piece.'],
+        ['The new storage is too small', 'Zuno compares the sizes before it starts.'],
+      ],
+      done: 'A whole workspace moves, and nothing is missing.',
+      words: ['migration'],
+    },
+    {
+      id: 'photo-details', at: '0.8', name: 'Picture details', ref: '§11.3, §11.4', icon: 'info', zone: 'st',
+      what: 'Camera, date and place, and your own notes. The picture file itself is never changed.',
+      lanes: ['me', 'st', 'sv', 'ot'],
+      flow: [
+        ['me', 'me', 'Reads camera, date and place from the file'],
+        ['me', 'st', 'Your notes go on a separate card'],
+        ['me', 'st', 'When shared: a copy without the place'],
+        ['st', 'sv', 'Only that copy'],
+        ['sv', 'ot', 'Only that copy'],
+      ],
+      keep: { me: 'What it read from the file.', st: 'The original, your card, and the copy for sharing.' },
+      build: [
+        'Already in 0.5: leave the place out of shared pictures, unless you choose to show it.',
+        'Read the three common kinds of details: EXIF, IPTC and XMP.',
+        'Show two lists: “From the file” and “Added by you”.',
+        'Write “Not available” when something is missing. Never guess.',
+      ],
+      wrong: [
+        ['A photo would tell strangers where you live', 'The shared copy has no place in it.'],
+        ['The details are damaged', 'Zuno shows what can be read, and says that the rest can’t.'],
+      ],
+      done: 'The original file is the same before and after, to the last byte.',
+      words: ['metadata'],
+    },
+    {
+      id: 'more-sign-ins', at: '0.8', name: 'More ways to sign in', ref: '§3.2', icon: 'user-round',
+      what: 'Add a second way in to the same account, such as Microsoft.',
+      lanes: ['me', 'sv', ['go', 'Microsoft']],
+      flow: [
+        ['me', 'sv', 'I’m signed in. Add Microsoft too'],
+        ['sv', 'go', 'The same trip as with Google'],
+        ['go', 'sv', 'This is Microsoft person 88'],
+        ['sv', 'sv', 'One Zuno account, two doors'],
+      ],
+      keep: { sv: 'Which sign-ins belong to which person.' },
+      build: [
+        'Add a second row for the same person in the sign-ins table.',
+        'Link only while the person is signed in. Never join two accounts because the email address matches.',
+        'Don’t let anyone remove their last way in.',
+      ],
+      wrong: [['Someone makes a Microsoft account with your email address', 'It opens nothing. Only ways in that you linked yourself count.']],
+      done: 'Both ways lead to the same workspace.',
+      words: ['OAuth'],
+    },
+
+    // ---------- 1.0 Stable ----------
+    {
+      id: 'safety', at: '1.0', name: 'Trying to break in', ref: '§23.3', icon: 'circle-check',
+      what: 'A robot tries every door it shouldn’t get through, before every release.',
+      lanes: ['ro', 'sv'],
+      flow: [
+        ['ro', 'sv', 'As a stranger: open k3x9'],
+        ['sv', 'ro', 'Not found'],
+        ['ro', 'sv', 'As a viewer: change a word'],
+        ['sv', 'ro', 'Not allowed'],
+        ['ro', 'sv', 'As an editor: change a word'],
+        ['sv', 'ro', 'Done'],
+      ],
+      keep: { sv: 'Nothing. The tests use made-up people.' },
+      build: [
+        'From 0.1 on: test every address the server has, with each role and with nonsense.',
+        'Add a test that fails if someone adds an address without a permission check.',
+        'Limit tries per minute for sign-in, links and comments.',
+        'Never write keys, links or document text to logs.',
+        '0.5: ask someone independent to look at it. 1.0: a full security check, with everything it finds fixed.',
+      ],
+      wrong: [['A new feature forgets the check', 'The test fails before it can be released.']],
+      done: 'An independent check finds no way in.',
+      words: ['authorization', 'rate limit'],
+    },
+    {
+      id: 'running', at: '1.0', name: 'Running it for real', ref: '§22, §23.2', icon: 'settings',
+      what: 'The server at a real address: a safe connection, a nightly backup and easy updates.',
+      lanes: [['me', 'Browsers'], 'dr', 'sv', 'db', 'bk'],
+      flow: [
+        ['me', 'dr', 'Arrives over an encrypted line'],
+        ['dr', 'sv', 'Passes it on'],
+        ['sv', 'db', 'Accounts and guest lists'],
+        ['db', 'bk', 'A copy every night, kept somewhere else'],
+        ['bk', 'db', 'Practice: put last night’s copy back'],
+      ],
+      keep: { me: 'Your documents, as always.', st: 'All documents, as always.', sv: 'One database file, and a few secrets in its settings.' },
+      build: [
+        'Pack the server as one container, so it runs the same everywhere.',
+        'Keep secrets in a settings file that never goes into Git. Add an example file without real values.',
+        'Set up the encrypted line, a health check, and updates that can be undone.',
+        'Back up every night, and practise restoring.',
+        'Write a self-hosting guide that a beginner can follow.',
+      ],
+      wrong: [
+        ['The database is lost', 'Every document is still in its owner’s storage. Last night’s copy brings accounts and guest lists back.'],
+        ['An update goes wrong', 'Go back to the copy made just before it.'],
+        ['The secret that locks the keys leaks', 'Make a new one. Everyone connects their storage again, once.'],
+      ],
+      done: 'Someone else gets it running with the guide alone, and a restored backup works.',
+      words: ['container', 'HTTPS', 'self-hosting'],
+    },
+
+    // ---------- After 1.0 ----------
+    {
+      id: 'ai', at: '1.1', name: 'Writing help (AI)', ref: '§12', icon: 'highlighter', zone: 'me',
+      what: 'Optional help with grammar, tone and translation. It only ever makes suggestions.',
+      lanes: ['me', 'ai'],
+      flow: [
+        ['me', 'me', 'You select text and press “Fix grammar”'],
+        ['me', 'ai', 'Only that text, straight from your device'],
+        ['ai', 'me', 'A new wording'],
+        ['me', 'me', 'Shown as a suggestion. You decide'],
+      ],
+      keep: { me: 'Your key to the AI service.', st: 'Nothing, until you accept.' },
+      build: [
+        'Keep it off until you turn it on. Off means no button and no request.',
+        'Use your own key, or a model that runs on your computer.',
+        'Send text straight from the browser. Private documents may not pass through Zuno’s server, so it can’t go that way.',
+        'Show what will be sent before the first time.',
+        'Bring every answer in as a suggestion, using the feature from 0.6.',
+      ],
+      wrong: [
+        ['The service doesn’t accept requests from browsers', 'Then it can’t be used for private documents. This has to be checked for each service.'],
+        ['A document contains hidden orders for the AI', 'The AI can only propose words. It can’t share, delete or open anything.'],
+        ['The answer is wrong', 'Nothing has changed until you accept it.'],
+      ],
+      done: 'With AI off, no test can find a request to an AI service.',
+      ask: ['Who pays for the AI?', 'Each person uses their own key, so it costs Zuno nothing to run.'],
+      words: ['API', 'model'],
+    },
+    {
+      id: 'api', at: '1.2', name: 'For other programs', ref: '§22', icon: 'code-xml',
+      what: 'Developers can build on Zuno, with only the permissions you give.',
+      lanes: ['me', 'st', 'sv', 'pr'],
+      flow: [
+        ['me', 'sv', 'Makes a key for “Backup tool”: read only'],
+        ['pr', 'sv', 'What may I see?'],
+        ['sv', 'pr', 'These ids'],
+        ['pr', 'st', 'Reads the files, with permission from you'],
+      ],
+      keep: { me: 'The key, shown to you once.', st: 'Files in a form that is written down for everyone.', sv: 'The key’s fingerprint, and what it may do.' },
+      build: [
+        'Publish how Zuno’s files are built, so any program can read them.',
+        'Open the server’s own lists: accounts, sharing, notices. It can’t offer documents that it doesn’t have.',
+        'One key per program, with limits and an off switch.',
+        'Run extensions in a closed box in the browser. Each permission is asked for.',
+      ],
+      wrong: [
+        ['A program misbehaves', 'Switch off its key. Nothing else is affected.'],
+        ['A new version of Zuno breaks old programs', 'The old way keeps working for an announced time.'],
+      ],
+      done: 'A small example program, written only from the documentation, works.',
+      ask: ['What comes first?', 'The written-down file format, then the API, then extensions.'],
+      words: ['API'],
+    },
+    {
+      id: 'sheets', at: '1.3', name: 'Together with Zuno Sheets', ref: '§21', icon: 'table', zone: 'st',
+      what: 'A table from Zuno Sheets inside a document, and one library for both.',
+      lanes: [['me', 'Zuno Docs'], 'st', 'sh'],
+      flow: [
+        ['sh', 'st', 'Saves a table'],
+        ['me', 'st', 'Shows that table in a document'],
+        ['sh', 'st', 'The numbers change'],
+        ['st', 'me', 'The document shows the new ones'],
+      ],
+      keep: { me: 'The last numbers, for when you are offline.', st: 'Documents, tables and one shared library.', sv: 'One account for both.' },
+      build: [
+        'Use the same account, storage connection and library.',
+        'Agree on one way to point at a table, as with a link to a document.',
+        'Keep the last numbers in the document, so it still opens offline.',
+      ],
+      wrong: [['Someone may see the document but not the table', 'They see the last numbers with their date, if you allow it.']],
+      done: 'A picture added in one app can be used in the other, without a second copy.',
+      words: ['id'],
+    },
+  ],
+
+  // Parts of Zuno that need no backend at all. They only fill the map.
+  noBackend: [
+    ['0.1', 'Writing and blocks'], ['0.1', 'The / menu'], ['0.1', 'Markdown shortcuts'], ['0.1', 'Light and dark'], ['0.1', 'Right-to-left text'],
+    ['0.2', 'Command palette'], ['0.2', 'Recents'], ['0.2', 'Text size and contrast'],
+    ['0.3', 'Tables'], ['0.3', 'Code blocks'], ['0.3', 'Equations'], ['0.3', 'Diagrams'], ['0.3', 'Markdown source'],
+    ['0.4', 'Pages and page breaks'], ['0.4', 'Headers and footers'], ['0.4', 'Fonts and spacing'], ['0.4', 'Outline'],
+    ['0.7', 'Footnotes'], ['0.7', 'Citations'], ['0.7', 'Cross-references'], ['0.7', 'Charts'],
+    ['1.0', 'Your own toolbars and shortcuts'],
+  ],
+
+  // Folders of code on the server, and the release that adds each.
+  rooms: [
+    ['0.1', 'web', 'Front door', 'Takes every request and runs it past the five checks.', 'globe'],
+    ['0.1', 'people', 'Reception', 'Sign-in, accounts and signed-in devices.', 'user-round'],
+    ['0.1', 'keys', 'Key cabinet', 'Swaps and renews storage keys. Keeps one only for people who share.', 'key'],
+    ['0.1', 'db', 'Notebook', 'The database. No other room opens the file.', 'table'],
+    ['0.2', 'files', 'Bookshelf', 'Stores documents, but only on a server that you run yourself.', 'hard-drive'],
+    ['0.5', 'sharing', 'Guest list', 'Answers one question: may this person do this, here?', 'user-plus'],
+    ['0.5', 'live', 'Live rooms', 'One room for each open document. Memory only.', 'pencil'],
+    ['0.5', 'shelf', 'Runner', 'Fetches shared documents from their owner’s shelf and brings them back.', 'folder-open'],
+    ['0.5', 'notices', 'Bell', 'Invitations, changed access and mentions.', 'inbox'],
+    ['0.5', 'visits', 'Visitor book', 'Who opened what, and when.', 'scroll-text'],
+    ['1.2', 'api', 'Counter for programs', 'Lets other programs in, each with a key of its own.', 'code-xml'],
+  ],
+
+  checks: [
+    ['Who are you?', 'Looks at the pass'],
+    ['Does it make sense?', 'Right form, right size'],
+    ['May you do this, here?', 'Asks the guest list'],
+    ['Do it', 'The only door that changes anything'],
+    ['Write it down', 'Visitor book and bell'],
+  ],
+  // [who asks, the door that stops it (0 = none), what the server answers]
+  requests: [
+    ['Meera, an editor, changes a word', 0, 'Done and saved.'],
+    ['Someone shows an old pass', 1, 'Please sign in again.'],
+    ['A broken or giant message', 2, 'I don’t understand this.'],
+    ['A stranger tries an address', 3, 'Not found.'],
+    ['A commenter changes a word', 3, 'Not allowed.'],
+  ],
+
+  // What the database holds: [owner of the lists, its own facts, lists that belong to it]
+  tables: [
+    ['A person', 'Zuno id, name, email, picture', [
+      ['Ways to sign in', 'which service, and the id there'],
+      ['Signed-in devices', 'which device, last used'],
+      ['Storage connection', 'which service; a locked key only for people who share'],
+      ['Notices', 'what kind, from whom, which id, read or not'],
+      ['Program keys', 'a fingerprint and what it may do, from 1.2'],
+    ]],
+    ['A shared document or folder', 'id, owner', [
+      ['Members', 'who, and their role'],
+      ['Links', 'fingerprint, what it allows, end date'],
+      ['What is inside', 'ids only, for shared folders'],
+      ['Switches', 'guest comments, copying, printing, downloading'],
+      ['Visitor book', 'who, what, when'],
+    ]],
+  ],
+  never: ['Text', 'Titles', 'Comments', 'Pictures', 'Folder names', 'Tags', 'What you search for', 'Passwords', 'Keys to private documents'],
+
+  // Three ways two devices can clash. Lines start from the same document.
+  clashes: [
+    {
+      name: 'Different places',
+      laptop: [['new', 'Reading room at night'], ['', 'Opens on 3 March.'], ['', 'Meera has the key.']],
+      phone: [['', 'Night reading room'], ['', 'Opens on 3 March.'], ['', 'Meera has the key.'], ['new', 'Bring a lamp.']],
+      result: [['new', 'Reading room at night'], ['', 'Opens on 3 March.'], ['', 'Meera has the key.'], ['new', 'Bring a lamp.']],
+      say: 'Joined. You don’t have to do anything.', mood: 'good',
+    },
+    {
+      name: 'The same sentence',
+      laptop: [['', 'Night reading room'], ['new', 'Opens on 3 March at eight.'], ['', 'Meera has the key.']],
+      phone: [['', 'Night reading room'], ['new', 'Opens on 3 March for a week.'], ['', 'Meera has the key.']],
+      result: [['', 'Night reading room'], ['look', 'Opens on 3 March at eight for a week.'], ['', 'Meera has the key.']],
+      say: 'Joined, and marked: please check how this line reads.', mood: 'look',
+    },
+    {
+      name: 'One deletes, one changes',
+      laptop: [['', 'Night reading room'], ['', 'Opens on 3 March.'], ['gone', 'Meera has the key.']],
+      phone: [['', 'Night reading room'], ['', 'Opens on 3 March.'], ['new', 'Meera and Tomas have a key.']],
+      result: [['', 'Night reading room'], ['', 'Opens on 3 March.'], ['look', 'Laptop: deleted. Phone: “Meera and Tomas have a key.”']],
+      say: 'Not safe to join. Both are kept until you choose.', mood: 'look',
+    },
+  ],
+
+  // Each role can do everything the one before it can.
+  roles: [
+    ['Guest', 'No account', ['Read, with a link', 'Comment, only if the owner turns it on'], 'Decided: guests never edit'],
+    ['Viewer', 'Has an account', ['See who else is here']],
+    ['Commenter', '', ['Comment and reply', 'Suggest changes']],
+    ['Editor', '', ['Change the text', 'Accept or reject suggestions', 'Choose between two versions']],
+    ['Owner', 'It lives in their storage', ['Share, and take access away', 'Lock, set a password, limit copying', 'See the access history', 'Delete, or hand over']],
+  ],
+
+  // Works, waits or stops: [what you want to do, no internet, Zuno's server down, your storage down, Zuno closes for good]
+  breaks: {
+    heads: ['No internet', 'Zuno’s server is down', 'Your storage is down', 'Zuno closes for good'],
+    rows: [
+      ['Write in your documents', 'works', 'works', 'works', 'works'],
+      ['Search', 'works', 'works', 'works', 'works'],
+      ['Sync your own devices', 'waits', 'waits', 'waits', 'stops'],
+      ['Edit together live', 'waits', 'waits', 'works', 'stops'],
+      ['Open a shared document for the first time', 'waits', 'waits', 'waits', 'stops'],
+      ['Sign in on a new device', 'waits', 'waits', 'works', 'stops'],
+    ],
+    notes: [
+      '“Waits” means that nothing is lost. Changes stay on your device and go out later.',
+      'If Zuno’s server is down, your own devices keep syncing until their one-hour key runs out.',
+      'If Zuno closes for good, your files are still in your storage. The code is open, so you or someone else can run the server and carry on.',
+    ],
+  },
+
+  // The order we build in. Each lesson ends with something you can see working.
+  lessons: [
+    ['Warm up', 'Practice. We throw this code away.', [
+      ['Save points', 'Put the project under Git.', 'You break something on purpose and get it back.', ['Git', 'commit']],
+      ['Hello, server', 'A tiny program that answers your browser.', 'You open an address, and your own program replies.', ['server', 'request', 'port']],
+      ['A notebook', 'A database with one list.', 'You add a name and restart the program. The name is still there.', ['database', 'query']],
+    ]],
+    ['Prove the risky parts', 'Prototypes 1 and 4 from the roadmap.', [
+      ['Two devices', 'Two copies of one document, joined through ordinary storage.', 'You type in both with the internet off. Turn it on, and both texts are there.', ['CRDT', 'sync']],
+      ['Two shelves', 'A key that opens shared documents only.', 'The same key opens one file and is refused at the other.', ['token', 'scope']],
+    ]],
+    ['0.1 Write', 'Here the real server starts.', [
+      ['Sign in', 'Reception, and the first three tables.', 'You sign in on two browsers and sign one out from the other.', ['OAuth', 'session']],
+      ['Your storage', 'The key cabinet and the first translator.', 'A Zuno folder appears in your Drive.', ['API', 'encryption']],
+      ['Save and sync', 'Documents, folders and tags on all your devices.', 'You type on the laptop and read it on the phone.', ['queue', 'conflict']],
+      ['Safety net', 'Recycle Bin, old versions, opening offline.', 'You delete, go offline, restore, and nothing is missing.', ['snapshot', 'service worker']],
+    ]],
+    ['0.2 to 0.4', 'Mostly work on the device.', [
+      ['More than one home', 'Several accounts, and your own server.', 'Zuno runs on your own computer, with your documents on its disk.', ['self-hosting']],
+      ['Finding things', 'Search, backlinks and templates.', 'Five thousand test documents, and the right one in a second.', ['index']],
+      ['Pictures and files', 'Uploads, the library, Word and PDF.', 'You pull the plug during an upload, and it carries on.', ['hash', 'parser']],
+    ]],
+    ['0.5 Collaborate', 'The biggest step. It gets the most tests.', [
+      ['The guest list', 'People, folders, links and guests.', 'You try to break in as a stranger, and fail everywhere.', ['authorization', 'role']],
+      ['A live room', 'Typing together, with cursors.', 'Two windows, one document, and you see both cursors move.', ['WebSocket', 'memory']],
+      ['Around the room', 'Comments, bell, visitor book, choosing versions, handing over.', 'A guest leaves a comment, and your bell rings.', ['event', 'validation']],
+    ]],
+    ['0.6 Control', '', [
+      ['Suggest, lock, protect', 'Suggestions, locks, passwords, limits, access history.', 'You open a protected file straight from Drive and see only scrambled text.', ['encryption', 'audit log']],
+    ]],
+    ['0.8 and 1.0', '', [
+      ['More places', 'OneDrive, Dropbox, moving, more sign-ins.', 'You move a whole workspace, and nothing is missing.', ['adapter', 'migration']],
+      ['For real', 'A real address, backups, a security check.', 'You delete the database and bring it back from last night’s copy.', ['container', 'HTTPS']],
+    ]],
+    ['After 1.0', '', [
+      ['Beyond', 'AI, other programs, Zuno Sheets.', 'A tiny program of your own talks to Zuno.', ['API', 'model']],
+    ]],
+  ],
+
+  // Decisions that don't belong to a single feature. Feature decisions (`ask`) are added to the same board.
+  decisions: [
+    ['0.1', 'What may the server keep?', 'Only the lists shown under “The server”. Nothing else without asking you.'],
+    ['0.1', 'Should a stored document open in other apps, such as Word?', 'No. Zuno’s own format keeps everything, and export makes Word, PDF or Markdown files.'],
+    ['0.1', 'What has to keep working if Zuno’s server goes away?', 'Everything you write on your own, as in “What still works when something breaks”.'],
+    ['0.1', 'What if a file is changed or removed outside Zuno?', 'Compare fingerprints, never overwrite, and ask before letting anything go.'],
+    ['0.1', 'When does Zuno say “Saved”?', 'Only after your storage has confirmed it.'],
+    ['0.1', 'Which tools do we build the server with?', 'The ones listed under “Suggested tools”.'],
+    ['0.5', 'Which rules must be impossible to get round?', 'Opening, commenting and editing: the server enforces them. Copying and printing: only discouraged.'],
+    ['0.5', 'Whose storage holds a team’s documents?', 'One that belongs to the team, not to an employee who may leave.'],
+    ['0.5', 'How does one workspace hold several people?', 'Start with shared folders, which need nothing new. A workspace that belongs to a team can come later.'],
+    ['0.8', 'Does sharing in Zuno also share the file in Drive or OneDrive?', 'No. Guest lists stay in Zuno, and nobody is added to the file itself.'],
+  ],
+
+  tools: [
+    ['Language', 'TypeScript', 'The same as the app, so you learn one language and both sides can share rules.', 'Apache-2.0'],
+    ['Runs the server', 'Node.js 24', 'Already on your computer. The tests use it too.', 'MIT'],
+    ['Answers requests', 'Hono 5', 'Small, and not tied to one cloud company.', 'MIT'],
+    ['Checks what comes in', 'Zod 4', 'Door two: right form, right size.', 'MIT'],
+    ['Sign-in', 'Better Auth 1.7', 'Has several accounts built in. It has belonged to the company Vercel since July 2026 and stays open source.', 'MIT'],
+    ['Database', 'SQLite', 'One file and no extra program to run, which suits self-hosting.', 'Public domain'],
+    ['Joins changes', 'Yjs 13', 'The most used. Only if it passes prototype 1.', 'MIT'],
+    ['Live rooms', 'Hocuspocus 4', 'Made for Yjs. Can turn people away or make them read-only.', 'MIT'],
+    ['Search', 'MiniSearch 7', 'Runs on the device.', 'MIT'],
+  ],
+
+  // What I read, and what it changed: [fact, what follows from it, source, link]
+  facts: [
+    ['Google’s smallest Drive permission covers only files that you open with an app or share with it.', 'Zuno can’t see the rest of your Drive.', 'Google: Drive permissions', 'https://developers.google.com/workspace/drive/api/guides/api-specific-auth'],
+    ['OneDrive can limit an app to a single folder.', 'The two shelves should work there too.', 'Microsoft: app folder', 'https://learn.microsoft.com/en-us/graph/onedrive-sharepoint-appfolder'],
+    ['Dropbox can do the same, and wants to approve an app soon after its first 50 users.', 'Apply early.', 'Dropbox: developer guide', 'https://www.dropbox.com/developers/reference/developer-guide'],
+    ['A Google account made for a program can’t own any files.', 'Zuno gets no Google account of its own. It uses a second connection from each person who shares.', 'Google: Drive errors', 'https://developers.google.com/workspace/drive/api/guides/handle-errors'],
+    ['Google ends a renewal key after six months without use, or after 7 days while an app is in “testing”.', 'Connecting again has to be one easy click.', 'Google: OAuth', 'https://developers.google.com/identity/protocols/oauth2'],
+    ['All users of one app share 1,000,000 “units” a minute. A save costs 50, a check for news 100.', 'Save in batches. By my arithmetic, about 2,000 people can write in the same minute if each saves every 10 seconds and checks every 30.', 'Google: Drive quotas', 'https://developers.google.com/workspace/drive/api/guides/quotas'],
+    ['From 1 April 2027 Google charges apps that sign up for more than its standard limits. Staying within them costs nothing.', 'No cost while Zuno is small. People who host Zuno themselves get limits of their own.', 'Google: pricing', 'https://developers.google.com/workspace/guides/quota-pricing'],
+    ['A server that only swaps keys for the browser is a known, documented pattern.', 'We don’t have to invent our own.', 'RFC 10017, section 6.2', 'https://www.rfc-editor.org/rfc/rfc10017.html'],
+    ['The top risk in the OWASP list for APIs: forgetting to check permission for each single item.', 'One function that every request has to ask, and a robot that tests it.', 'OWASP: API security', 'https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/'],
+    ['Hocuspocus can refuse a connection, or make it read-only.', 'Viewers get a line that only listens.', 'Hocuspocus: authentication', 'https://tiptap.dev/docs/hocuspocus/guides/authentication'],
+    ['In Yjs, splitting a paragraph deletes its second half and puts in a copy. Words that someone else adds there at that moment can end up in the wrong place.', 'Prototype 1 comes before the real server.', 'Yjs: known problems', 'https://github.com/yjs/y-prosemirror/blob/master/CAVEATS.md'],
+    ['Vercel bought Better Auth in July 2026 and says that it stays open source under MIT.', 'Still usable. Worth watching.', 'Vercel: announcement', 'https://vercel.com/blog/vercel-acquires-better-auth'],
+  ],
+  unsure: [
+    'Whether Google treats two registrations of Zuno as two separate apps. The two shelves depend on it. Prototype 4 will show.',
+    'Whether joining changes keeps every word in our cases. Prototype 1 will show.',
+    'How quick live rooms are and what they cost. Nothing has been built or measured yet.',
+    'Which AI services accept requests straight from a browser.',
+  ],
+
+  words: {
+    API: 'a list of things that one program lets other programs ask for',
+    adapter: 'a small translator, so two parts that speak differently can work together',
+    'audit log': 'a list of who did what and when, which can only be added to',
+    authorization: 'checking what someone may do, once you know who they are',
+    cache: 'a copy kept close by, to be quicker or to work offline',
+    commit: 'one save point in Git, with a note about what changed',
+    conflict: 'two changes that can’t simply be joined',
+    container: 'a program packed with everything it needs, so it runs the same everywhere',
+    cookie: 'a small note from a server, which the browser keeps and shows each time',
+    CRDT: 'a way of storing changes so that copies changed apart can always be joined',
+    database: 'lists kept in order on disk, so programs can look things up quickly',
+    deterrent: 'something that discourages, but doesn’t prevent',
+    diff: 'the difference between two versions',
+    encryption: 'scrambling something so that only the right key makes it readable',
+    event: 'a short message that something happened',
+    Git: 'a tool that remembers every saved state of a project',
+    hash: 'a file’s fingerprint: the same file always gives the same short code',
+    HTTPS: 'an encrypted line between a browser and a server',
+    id: 'a code that stays the same even when the name changes',
+    index: 'a list of words and where they appear, as at the back of a book',
+    inheritance: 'what is allowed for a folder is also allowed for what is inside',
+    memory: 'what a program knows while it runs. Switch it off, and it is gone; what is on disk stays',
+    metadata: 'facts about a document or picture, such as its title, date or place',
+    migration: 'moving stored data to a new place or shape, without losing any',
+    model: 'the program behind an AI service',
+    OAuth: 'signing in or giving permission through another service, without sharing your password',
+    parser: 'the part that reads a file and works out what is in it',
+    port: 'the numbered door on a computer where a program listens',
+    query: 'a question to a database',
+    queue: 'things waiting to be done, in order',
+    'rate limit': 'at most so many tries a minute',
+    request: 'one question from a browser to a server',
+    revoke: 'to take a permission back',
+    role: 'a name for a set of permissions, such as Viewer or Editor',
+    scope: 'how much access an app asks for',
+    'self-hosting': 'running the program on your own computer instead of using someone else’s',
+    server: 'a program that waits for questions and answers them',
+    'service worker': 'a small helper in the browser that can answer when there is no network',
+    session: 'the time in which the server remembers that it is you',
+    snapshot: 'a complete copy from one moment',
+    'soft delete': 'marking something as deleted instead of erasing it',
+    sync: 'making several copies the same again',
+    token: 'a key that a program carries, and that usually runs out',
+    transaction: 'several changes that happen together or not at all',
+    validation: 'checking that what comes in is what it claims to be',
+    WebSocket: 'a line between browser and server that stays open, so both can speak at any time',
+  },
+};
+</script>
+<script>
+{
+  // Lucide icons, copied from src/ui/icons.ts, plus lock and key.
+  const icons = {
+    check: 'M20 6 9 17l-5-5',
+    'chevron-left': 'M15 18l-6-6 6-6',
+    'chevron-right': 'M9 18l6-6-6-6',
+    'chevrons-up-down': 'M7 15l5 5 5-5M7 9l5-5 5 5',
+    'circle-check': 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M16 9l-5.5 5.5L8 12',
+    clock: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 6v6l4 2',
+    'code-xml': 'M18 16l4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16',
+    copy: 'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2',
+    'corner-down-left': 'M20 4v7a4 4 0 0 1-4 4H4M9 10l-5 5 5 5',
+    download: 'M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5',
+    eye: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+    'file-up': 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M12 12v6M15 15l-3-3-3 3',
+    files: 'M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706zM5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1',
+    folder: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+    'folder-input': 'M2 13h8M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1M7 16l3-3-3-3',
+    'folder-open': 'M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2',
+    'folder-plus': 'M12 10v6M9 13h6M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+    globe: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20',
+    'hard-drive': 'M10 16h.01M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM21.946 12.013H2.054M6 16h.01',
+    highlighter: 'M9 11l-6 6v3h9l3-3M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4',
+    history: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2',
+    image: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
+    images: 'M22 11l-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2M12 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M10 2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z',
+    inbox: 'M22 12L16 12L14 15L10 15L8 12L2 12M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11',
+    info: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 16v-4M12 8h.01',
+    key: 'M2 21l9.6-9.6M7.500 15.500l2.300 2.300a1 1 0 0 1 0 1.400l-2.100 2.100a1 1 0 0 1-1.400 0L4 19M10 7.500a5.500 5.500 0 1 0 11 0a5.500 5.500 0 1 0-11 0',
+    'layout-template': 'M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM4 14h7a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-7a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM17 14h3a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1z',
+    'link-2': 'M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12L16 12',
+    lock: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4',
+    'message-square': 'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z',
+    pencil: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4',
+    plus: 'M5 12h14M12 5v14',
+    printer: 'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M7 14h10a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1z',
+    'scroll-text': 'M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3',
+    search: 'M21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0',
+    settings: 'M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+    'square-pen': 'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z',
+    table: 'M12 3v18M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM3 9h18M3 15h18',
+    'trash-2': 'M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+    'triangle-alert': 'M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01',
+    'user-plus': 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M19 8L19 14M22 11L16 11',
+    'user-round': 'M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M20 21a8 8 0 0 0-16 0',
+    x: 'M18 6 6 18M6 6l12 12',
+  };
+  document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(icons).map(([k, d]) => `<symbol id="ic-${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join('')}</svg>`);
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
+  const pic = (name) => `<svg class="pic" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const list = (all, one) => all.map(one).join('');
+  const ver = (r) => `<span class="ver">${r}</span>`;
+  const { places, features, releases } = plan;
+  const byId = Object.fromEntries(features.map((f) => [f.id, f]));
+
+  /** A row of buttons, one pressed. Calls `show` with the chosen number, also at the start. */
+  const choose = (box, names, show) => {
+    box.innerHTML = list(names, (n) => `<button type="button">${esc(n)}</button>`);
+    const press = (k) => { [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === k)); show(k); };
+    box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) press([...box.children].indexOf(b)); });
+    press(0);
+  };
+
+  // ---------- the idea ----------
+  const scenes = [
+    { name: 'Writing alone', say: 'Your device saves straight to your storage. The server only signs you in and renews your key. It never sees a word.', a: ['on', 'Private documents'], b: ['on', 'Who you are'], c: ['off', 'Closed'], d: ['off', 'Closed'] },
+    { name: 'No internet', say: 'You keep writing. Changes wait on your device, and go out by themselves when the internet is back.', a: ['cut', 'Waits'], b: ['cut', 'Waits'], c: ['off', 'Closed'], d: ['off', 'Closed'] },
+    { name: 'Sharing a document', say: 'Only the shared document passes through the server’s memory, on its way to the people you invited. It is never kept there.', a: ['on', 'Private documents'], b: ['on', 'Guest list'], c: ['on', 'Shared documents only'], d: ['on', 'Within a second'] },
+  ];
+  choose($('scenes'), scenes.map((s) => s.name), (k) => {
+    const s = scenes[k];
+    $('scene-say').textContent = s.say;
+    const way = (id, dir, pass = '') => `<div class="way ${dir} ${s[id][0]} ${pass}" style="grid-area:${id}">${dir === 'down' ? '<div><i></i></div>' : ''}<span>${s[id][1]}</span>${dir === 'down' ? '' : '<div><i></i></div>'}</div>`;
+    $('three').innerHTML = `
+      <div class="place blue graph" style="grid-area:me">${pic('laptop')}<div class="meta"><b>Your device</b><small>Writing, searching, joining changes</small></div></div>
+      ${way('a', 'across')}
+      <div class="place orange graph" style="grid-area:st"><div class="shelves"><div class="shelf"><b>Private</b><i class="blue"></i><i class="green"></i><i class="yellow"></i><i class="violet"></i></div><div class="shelf"><b>Shared</b><i class="pink"></i></div></div><div class="meta"><b>Your storage</b><small>All documents, pictures and old versions</small></div></div>
+      ${way('b', 'down', 'pass')}${way('c', 'down')}
+      <div class="place wide violet graph" style="grid-area:sv">${pic('desk')}<div class="meta"><b>Zuno’s server</b><small>Knows who you are and who is on each guest list. Keeps no documents.</small></div></div>
+      ${way('d', 'down')}
+      <div class="place wide thin pink graph ${s.d[0] === 'off' ? 'closed' : ''}" style="grid-area:ot">${pic('person')}<div class="meta"><b>Other people</b><small>${s.d[0] === 'off' ? 'Can’t get in' : 'See only what you share with them'}</small></div></div>`;
+  });
+
+  // ---------- what runs where ----------
+  const zone = (f) => {
+    const lanes = f.lanes.map((l) => (Array.isArray(l) ? l[0] : l));
+    return f.zone ?? (lanes.includes('sv') ? 'sv' : lanes.includes('st') ? 'st' : 'me');
+  };
+  const zones = [
+    ['me', 'happen on your device', 'laptop'],
+    ['st', 'need your storage too', 'shelf'],
+    ['sv', 'need Zuno’s server', 'desk'],
+  ].map(([id, say, p]) => ({ id, say, p, hue: places[id].hue, on: features.filter((f) => zone(f) === id), off: id === 'me' ? plan.noBackend : [] }));
+  const count = (z) => z.on.length + z.off.length;
+  const total = zones.reduce((n, z) => n + count(z), 0);
+  $('map-title').textContent = `${total - count(zones[2])} of ${total} parts of Zuno never need the server`;
+  $('fields').innerHTML = list(zones, (z) => `<div class="field graph ${z.hue}"><header>${pic(z.p)}<div><span class="num">${count(z)}</span><p>${z.say}</p></div></header>
+    <div class="chips">${list(z.on, (f) => `<a class="chip" href="#${f.id}">${ver(f.at)}${esc(f.name)}</a>`)}${list(z.off, ([r, n]) => `<span class="chip plain">${esc(n)}</span>`)}</div></div>`);
+
+  // ---------- the server ----------
+  const floors = [...new Set(plan.rooms.map((r) => r[0]))];
+  const floorSay = { '0.1': 'Built first', '0.2': 'Only on your own server', '0.5': 'When sharing starts', '1.2': 'After 1.0' };
+  $('house').innerHTML = list(floors, (at) => `<div class="floor"><p><b>${at}</b>${floorSay[at]}</p><ul class="rooms">${list(plan.rooms.filter((r) => r[0] === at), ([, dir, name, does, ic]) =>
+    `<li class="room"><span class="tile">${icon(ic)}</span><b>${esc(name)}</b><small>${esc(does)}</small><code>server/${dir}</code></li>`)}</ul></div>`) + '<div class="roof" aria-hidden="true">Zuno’s server</div>';
+
+  choose($('requests'), plan.requests.map((r) => r[0]), (k) => {
+    const [, stop, says] = plan.requests[k];
+    $('doors').innerHTML = list(plan.checks, ([q, how], i) => {
+      const state = !stop || i + 1 < stop ? 'passed' : i + 1 === stop ? 'stopped' : 'later';
+      return `<li class="${state}"><span class="door">${state === 'later' ? '' : icon(state === 'passed' ? 'check' : 'x')}</span>${esc(q)}<small>${esc(how)}</small><span class="said">${{ passed: 'passed', stopped: 'stopped here', later: 'not reached' }[state]}</span></li>`;
+    });
+    $('answer').innerHTML = `${icon(stop ? 'x' : 'check')}<span>The server answers: “${esc(says)}”</span>`;
+  });
+  $('tables').innerHTML = list(plan.tables, ([name, own, lists]) => `<div><h4>${esc(name)}</h4><small>${esc(own)}</small><ul>${list(lists, ([n, what]) => `<li><b>${esc(n)}</b><span>${esc(what)}</span></li>`)}</ul></div>`);
+  $('never').innerHTML = list(plan.never, (n) => `<li>${icon('x')}${esc(n)}</li>`);
+
+  // ---------- two devices, one document ----------
+  const signs = { '': ['', ''], new: ['+', 'New: '], gone: ['−', 'Deleted: '], look: ['?', 'Please check: '] };
+  choose($('clash-pick'), plan.clashes.map((c) => c.name), (k) => {
+    const c = plan.clashes[k];
+    const copy = (title, p, hue, lines) => `<div class="sheet ${hue}"><h4>${pic(p)}${title}</h4><ul>${list(lines, ([mark, text]) => `<li class="${mark}"><b aria-hidden="true">${signs[mark][0]}</b><span class="said">${signs[mark][1]}</span>${esc(text)}</li>`)}</ul></div>`;
+    $('clash').innerHTML = copy('Laptop, offline', 'laptop', 'blue', c.laptop) + copy('Phone, offline', 'phone', 'blue', c.phone) + copy('Back online', 'sheet', c.mood === 'good' ? 'green' : 'yellow', c.result) + `<p class="verdict">${esc(c.say)}</p>`;
+  });
+
+  // ---------- every feature ----------
+  const grouped = Object.keys(releases).map((at) => [at, features.filter((f) => f.at === at)]).filter(([, fs]) => fs.length);
+  $('toc').innerHTML = list(grouped, ([at, fs]) => `<h4>${at} ${releases[at]}</h4>${list(fs, (f) => `<a href="#${f.id}">${icon(f.icon)}${esc(f.name)}</a>`)}`);
+  $('jump').innerHTML = list(grouped, ([at, fs]) => `<optgroup label="${at} ${releases[at]}">${list(fs, (f) => `<option value="${f.id}">${esc(f.name)}</option>`)}</optgroup>`);
+
+  /** The picture of one feature: places side by side, and numbered arrows between them. */
+  const flow = (f) => {
+    const lanes = f.lanes.map((l) => (Array.isArray(l) ? { ...places[l[0]], name: l[1], id: l[0] } : { ...places[l], id: l }));
+    const at = (id) => lanes.findIndex((l) => l.id === id);
+    const n = lanes.length;
+    const steps = list(f.flow, ([from, to, say], i) => {
+      const [x, y] = [at(from), at(to)];
+      const [lo, hi] = [Math.min(x, y), Math.max(x, y)];
+      const middle = lo + hi - (n - 1);
+      const side = middle < 0 ? 'start' : middle > 0 ? 'end' : 'mid';
+      const who = `<span class="said">${lanes[x].name}${x === y ? '' : ` to ${lanes[y].name}`}:</span>`;
+      return x === y
+        ? `<li class="self ${side} ${lanes[x].hue}" style="--lo:${lo};--hi:${hi}"><div class="say"><b>${i + 1}</b><span>${who}${esc(say)}</span></div></li>`
+        : `<li class="${y > x ? 'right' : 'left'} ${side} ${lanes[x].hue}" style="--lo:${lo};--hi:${hi}"><div class="say">${who}${esc(say)}</div><div class="arrow"><b>${i + 1}</b><i></i></div></li>`;
+    });
+    return `<ul class="lanes" style="--n:${n}">${list(lanes, (l) => `<li class="${l.hue}">${pic(l.pic)}${esc(l.name)}</li>`)}</ul>
+      <div class="flow" style="--n:${n}">${list(lanes, (l, i) => `<i class="${l.hue}" style="--i:${i}"></i>`)}<ol>${steps}</ol></div>`;
+  };
+
+  let timer;
+  const stopPlaying = () => {
+    clearTimeout(timer);
+    timer = 0;
+    const box = $('feature').querySelector('.flow');
+    box.classList.remove('playing');
+    box.querySelector('.now')?.classList.remove('now');
+    $('play').textContent = 'Play the steps';
+    $('play').setAttribute('aria-pressed', false);
+  };
+  const play = () => {
+    if (timer) return stopPlaying();
+    const box = $('feature').querySelector('.flow');
+    const steps = [...box.querySelectorAll('li')];
+    box.classList.add('playing');
+    $('play').textContent = 'Stop';
+    $('play').setAttribute('aria-pressed', true);
+    const next = (i) => {
+      steps[i - 1]?.classList.remove('now');
+      if (i === steps.length) return stopPlaying();
+      steps[i].classList.add('now');
+      timer = setTimeout(next, 1300 + steps[i].textContent.length * 22, i + 1);
+    };
+    next(0);
+  };
+
+  let shown;
+  const open = (f, jump) => {
+    clearTimeout(timer);
+    timer = 0;
+    shown = f;
+    const i = features.indexOf(f);
+    const [before, after] = [features[i - 1], features[i + 1]];
+    const server = f.lanes.find((l) => l[0] === 'sv')?.[1].toLowerCase() ?? places.sv.name; // "your server", when you run it yourself
+    const kept = [['me', 'Stays on your device'], ['st', 'Stays in your storage'], ['sv', `Stays on ${server}`]];
+    $('feature').innerHTML = `
+      <div class="f-head"><span class="tile ${places[zone(f)].hue}">${icon(f.icon)}</span><h3>${esc(f.name)}</h3><small>${ver(f.at)} ${releases[f.at]}. ${f.ref.startsWith('§') ? 'PRD ' : ''}${f.ref}</small></div>
+      <p class="f-what">${esc(f.what)}</p>
+      ${f.today ? `<p class="f-now">${icon('check')}<span>Today: ${esc(f.today)}</span></p>` : ''}
+      <figure class="stage graph" role="group" aria-label="${esc(f.name)}, step by step"><div class="pick"><button type="button" id="play" aria-pressed="false">Play the steps</button></div>${flow(f)}</figure>
+      <ul class="keep">${list(kept, ([k, title]) => `<li class="${places[k].hue} ${/^Nothing/.test(f.keep[k] ?? 'Nothing') ? 'none' : ''}">${pic(places[k].pic)}<b>${title}</b><span>${esc(f.keep[k] ?? 'Nothing.')}</span></li>`)}</ul>
+      <div class="cols">
+        <div><h4>We build it in this order</h4><ol class="build">${list(f.build, (b) => `<li><span>${esc(b)}</span></li>`)}</ol></div>
+        <div><h4>What can go wrong, and what Zuno does</h4><dl class="wrong">${list(f.wrong, ([a, b]) => `<div><dt>${icon('triangle-alert')}${esc(a)}</dt><dd>${esc(b)}</dd></div>`)}</dl></div>
+      </div>
+      <div class="ends">
+        ${f.ask ? `<div class="ask"><h4>${f.ask[2] ? `Decided ${f.ask[2]}` : 'You decide'}</h4><p>${esc(f.ask[0])}</p><p><b>${f.ask[2] ? 'Your answer' : 'My suggestion'}:</b> ${esc(f.ask[1])}</p></div>` : ''}
+        <div><h4>Finished when</h4><p>${esc(f.done)}</p></div>
+        <div><h4>New words</h4><dl>${list(f.words, (w) => `<div><dt>${esc(w)}:</dt> <dd>${esc(plan.words[w])}</dd></div>`)}</dl></div>
+      </div>
+      <div class="turn">${before ? `<a href="#${before.id}">${icon('chevron-left')}${esc(before.name)}</a>` : ''}${after ? `<a href="#${after.id}">${esc(after.name)}${icon('chevron-right')}</a>` : ''}</div>`;
+    $('play').addEventListener('click', play);
+    $('jump').value = f.id;
+    $('toc').querySelectorAll('a').forEach((a) => (a.hash === `#${f.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const now = $('toc').querySelector('[aria-current]');
+    if (now.offsetParent) $('toc').scrollTop = now.offsetTop - $('toc').clientHeight / 2;
+    if (jump) {
+      const atOnce = document.readyState === 'loading' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('feature').scrollIntoView({ behavior: atOnce ? 'auto' : 'smooth' });
+      $('feature').focus({ preventScroll: true });
+    }
+  };
+  // A feature's address is its name after the #, so it can be bookmarked.
+  const follow = () => { const f = byId[location.hash.slice(1)]; if (f && f !== shown) open(f, true); };
+  addEventListener('hashchange', follow);
+  document.addEventListener('click', (e) => {
+    const f = byId[e.target.closest('a[href^="#"]')?.hash.slice(1)];
+    if (f && location.hash === `#${f.id}`) open(f, true);
+  });
+  $('jump').addEventListener('change', (e) => { location.hash = e.target.value; });
+  open(features[0]);
+  follow();
+  // The fonts arrive a moment later and change the height of everything above.
+  document.fonts.ready.then(() => { if (byId[location.hash.slice(1)]) $('feature').scrollIntoView(); });
+
+  // ---------- roles, and what still works ----------
+  $('stairs').innerHTML = list(plan.roles, ([name, who, can, decided], i) => `<li style="--s:${i}"><h3>${esc(name)}</h3>${who ? `<small>${esc(who)}</small>` : ''}<ul>${list(can, (c) => `<li>${icon('plus')}${esc(c)}</li>`)}</ul>${decided ? `<p class="small">${esc(decided)}</p>` : ''}</li>`);
+  const states = { works: ['green', 'check', 'Works'], waits: ['yellow', 'clock', 'Waits'], stops: ['stops', 'x', 'Stops'] };
+  $('breaks-table').innerHTML = `<thead><tr><th><span class="said">What you want to do</span></th>${list(plan.breaks.heads, (h) => `<th scope="col">${esc(h)}</th>`)}</tr></thead><tbody>${list(plan.breaks.rows, ([what, ...cells]) => `<tr><th scope="row">${esc(what)}</th>${list(cells, (c) => `<td class="${states[c][0]}">${icon(states[c][1])}${states[c][2]}</td>`)}</tr>`)}</tbody>`;
+  $('breaks-notes').innerHTML = list(plan.breaks.notes, (n) => `<li>${icon('info')}<span>${esc(n)}</span></li>`);
+
+  // ---------- the lessons ----------
+  $('how').innerHTML = list([['image', 'I draw how it works', 'blue'], ['pencil', 'You try a small piece', 'pink'], ['files', 'We build the rest together', 'orange'], ['triangle-alert', 'We break it on purpose', 'yellow'], ['message-square', 'You tell it back to me', 'violet']], ([ic, say, hue]) => `<li><span class="tile ${hue}">${icon(ic)}</span>${say}</li>`);
+  let lesson = 0;
+  $('trip').innerHTML = list(plan.lessons, ([stage, say, lessons]) => `<li><div><b>${esc(stage)}</b>${say ? `<span>${esc(say)}</span>` : ''}</div><ol class="lessons">${list(lessons, ([name, what, win, words]) => `<li><h4><b>${++lesson}</b>${esc(name)}</h4><p>${esc(what)}</p><p class="win">${icon('eye')}<span>${esc(win)}</span></p><p class="small">New words: ${esc(words.join(', '))}</p></li>`)}</ol></li>`);
+
+  // ---------- decisions, tools and facts ----------
+  const when = { bin: '0.5' }; // The bin comes in 0.1, but this question only matters once documents are shared.
+  const asks = [...plan.decisions.map(([at, q, a]) => ({ at, q, a })), ...features.filter((f) => f.ask).map((f) => ({ at: when[f.id] ?? f.at, q: f.ask[0], a: f.ask[2] ? `Decided ${f.ask[2]}. ${f.ask[1]}` : f.ask[1], f }))];
+  $('board').innerHTML = list(Object.keys(releases).filter((at) => asks.some((d) => d.at === at)), (at) => `<li><h3>Before ${at}</h3><ul>${list(asks.filter((d) => d.at === at), (d) => `<li><b>${esc(d.q)}</b><span>${esc(d.a)}${d.f ? ` <a href="#${d.f.id}">${esc(d.f.name)}</a>` : ''}</span></li>`)}</ul></li>`);
+  $('kit').innerHTML = list(plan.tools, ([job, name, why, licence]) => `<li><small>${esc(job)}</small><b>${esc(name)}</b><p>${esc(why)}</p><p class="small" style="margin-top:6px">License: ${esc(licence)}</p></li>`);
+  $('fact-list').innerHTML = list(plan.facts, ([fact, so, source, url]) => `<li><p>${esc(fact)}</p><p><b>So:</b> ${esc(so)}</p><p><a href="${url}">${esc(source)}</a></p></li>`);
+  $('unsure').innerHTML = list(plan.unsure, (u) => `<li>${icon('info')}<span>${esc(u)}</span></li>`);
+  $('glossary').innerHTML = list(Object.entries(plan.words).sort(([a], [b]) => a.localeCompare(b)), ([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`);
+}
+</script>
+</body>
+</html>
