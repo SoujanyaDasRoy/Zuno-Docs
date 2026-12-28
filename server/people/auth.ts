@@ -37,14 +37,11 @@ export function createAuth(
         }
       : undefined;
 
-  const microsoftConfig =
-    env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET
+  const discordConfig =
+    env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET
       ? {
-          clientId: env.MICROSOFT_CLIENT_ID,
-          clientSecret: env.MICROSOFT_CLIENT_SECRET,
-          // Ask for identity only — skip the renewal token (offline_access) and User.Read.
-          disableDefaultScope: true,
-          scope: ['openid', 'profile', 'email'],
+          clientId: env.DISCORD_CLIENT_ID,
+          clientSecret: env.DISCORD_CLIENT_SECRET,
         }
       : undefined;
 
@@ -68,8 +65,8 @@ export function createAuth(
 
     socialProviders: {
       google: googleConfig,
-      microsoft: microsoftConfig,
       github: githubConfig,
+      discord: discordConfig,
     },
 
     user: {

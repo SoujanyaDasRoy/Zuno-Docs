@@ -18,10 +18,10 @@ const TEST_ENV = {
   FRONTEND_URL: 'http://localhost:5280',
   GOOGLE_CLIENT_ID: 'test-google-id',
   GOOGLE_CLIENT_SECRET: 'test-google-secret',
-  MICROSOFT_CLIENT_ID: 'test-ms-id',
-  MICROSOFT_CLIENT_SECRET: 'test-ms-secret',
   GITHUB_CLIENT_ID: 'test-gh-id',
   GITHUB_CLIENT_SECRET: 'test-gh-secret',
+  DISCORD_CLIENT_ID: 'test-discord-id',
+  DISCORD_CLIENT_SECRET: 'test-discord-secret',
 };
 
 function signCookieValue(value: string, secret: string): string {
@@ -55,9 +55,10 @@ test('createAuth locks down scopes, telemetry, cookie cache, and account linking
   assert.equal(auth.options.account?.accountLinking?.disableImplicitLinking, true);
   assert.equal(auth.options.user?.deleteUser?.enabled, true);
 
+  assert.deepEqual(Object.keys(auth.options.socialProviders ?? {}), ['google', 'github', 'discord']);
   assert.equal(auth.options.socialProviders?.google?.includeGrantedScopes, false);
-  assert.equal(auth.options.socialProviders?.microsoft?.disableDefaultScope, true);
-  assert.deepEqual(auth.options.socialProviders?.microsoft?.scope, ['openid', 'profile', 'email']);
+  assert.equal(auth.options.socialProviders?.github?.clientId, 'test-gh-id');
+  assert.equal(auth.options.socialProviders?.discord?.clientId, 'test-discord-id');
   assert.equal(auth.options.advanced?.defaultCookieAttributes?.httpOnly, true);
   assert.equal(auth.options.advanced?.defaultCookieAttributes?.sameSite, 'lax');
 });
