@@ -4,10 +4,10 @@
   <p><strong>Block-based Canvas &amp; print-ready Pages over one document — owned by you, from browser to enterprise buckets.</strong></p>
 
   <p>
-    <a href="https://www.gnu.org/licenses/agpl-3.0.html"><img src="https://img.shields.io/badge/License-AGPL--3.0-c6fe1e?style=for-the-badge&labelColor=00160d" alt="License: AGPL-3.0" /></a>
-    <img src="https://img.shields.io/badge/Storage-Local--First%20%C2%B7%20BYO%20Cloud-00824b?style=for-the-badge&labelColor=00160d" alt="Local-First and BYO Cloud" />
-    <img src="https://img.shields.io/badge/Modes-Canvas%20%2B%20Pages-1259e6?style=for-the-badge&labelColor=00160d" alt="Canvas and Pages" />
-    <img src="https://img.shields.io/badge/RTL-Arabic%20%C2%B7%20Urdu%20%C2%B7%20Hebrew-5f3ddb?style=for-the-badge&labelColor=00160d" alt="RTL Support" />
+    <a href="https://www.gnu.org/licenses/agpl-3.0.html"><img src="https://img.shields.io/badge/License-AGPL--3.0-c6fe1e?style=flat&labelColor=00160d" alt="License: AGPL-3.0" /></a>&nbsp;
+    <img src="https://img.shields.io/badge/Local--First-BYO_Cloud-00824b?style=flat&labelColor=00160d" alt="Local-First BYO Cloud" />&nbsp;
+    <img src="https://img.shields.io/badge/Modes-Canvas_%2B_Pages-1259e6?style=flat&labelColor=00160d" alt="Canvas and Pages" />&nbsp;
+    <img src="https://img.shields.io/badge/Scripts-RTL_Ready-5f3ddb?style=flat&labelColor=00160d" alt="RTL Ready" />
   </p>
 
   <p>
@@ -111,13 +111,13 @@ flowchart LR
 
 | Storage Option | Best For | Availability |
 |---|---|---|
-| <img src="https://cdn.simpleicons.org/googlechrome" width="16" height="16" alt="Browser" /> **Browser Storage** (`IndexedDB`) | Zero-setup writing on one device + ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat-square) |
-| <img src="https://cdn.simpleicons.org/files" width="16" height="16" alt="Local Folder" /> **Local / OS-Mounted NAS Folder** (`Chrome`/`Edge`) | Surviving browser-data clears + local/mapped drives | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat-square) |
-| <img src="https://cdn.simpleicons.org/cloudflare" width="16" height="16" alt="Cloudflare R2" /> <img src="https://cdn.simpleicons.org/googlecloud" width="16" height="16" alt="GCS" /> <img src="https://cdn.simpleicons.org/minio" width="16" height="16" alt="MinIO" /> <img src="https://cdn.simpleicons.org/backblaze" width="16" height="16" alt="Backblaze B2" /> **S3-Compatible** (`AWS S3`, `R2`, `GCS`, `MinIO`, `B2`) | Enterprises &amp; `$0` R2/B2 cross-platform sync | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat-square) |
-| <img src="https://cdn.simpleicons.org/dropbox" width="16" height="16" alt="Dropbox" /> **Dropbox** (`app_folder`) | Everyday consumer sync (first 50 public users need no domain) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat-square) |
-| <img src="https://cdn.simpleicons.org/docker" width="16" height="16" alt="Docker" /> **Self-Hosted Docker** (`server/files`) | Full control on your own VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat-square) |
-| <img src="https://cdn.simpleicons.org/nextcloud" width="16" height="16" alt="Nextcloud" /> <img src="https://cdn.simpleicons.org/truenas" width="16" height="16" alt="NAS" /> **Nextcloud / WebDAV** | Universities, sovereign teams &amp; NAS WebDAV (with CORS) | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat-square) |
-| <img src="https://cdn.simpleicons.org/googledrive" width="16" height="16" alt="Google Drive" /> **Google Drive** (`drive.file`) | Everyday consumers once public domain is funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat-square) |
+| <img src="https://cdn.simpleicons.org/googlechrome" width="16" height="16" alt="Browser" /> **Browser Storage** (`IndexedDB`) | Zero-setup writing on one device + ZIP backups | ![Live today](https://img.shields.io/badge/Live_today-00824b?style=flat) |
+| <img src="https://cdn.simpleicons.org/files" width="16" height="16" alt="Local Folder" /> **Local / OS-Mounted NAS Folder** (`Chrome`/`Edge`) | Surviving browser-data clears + local/mapped drives | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://cdn.simpleicons.org/cloudflare" width="16" height="16" alt="Cloudflare R2" /> <img src="https://cdn.simpleicons.org/googlecloud" width="16" height="16" alt="GCS" /> <img src="https://cdn.simpleicons.org/minio" width="16" height="16" alt="MinIO" /> <img src="https://cdn.simpleicons.org/backblaze" width="16" height="16" alt="Backblaze B2" /> **S3-Compatible** (`AWS S3`, `R2`, `GCS`, `MinIO`, `B2`) | Enterprises &amp; `$0` R2/B2 cross-platform sync | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://cdn.simpleicons.org/dropbox" width="16" height="16" alt="Dropbox" /> **Dropbox** (`app_folder`) | Everyday consumer sync (first 50 public users need no domain) | ![Next v0.1](https://img.shields.io/badge/Next-v0.1-1259e6?style=flat) |
+| <img src="https://cdn.simpleicons.org/docker" width="16" height="16" alt="Docker" /> **Self-Hosted Docker** (`server/files`) | Full control on your own VPS, server, or NAS | ![Planned v0.2](https://img.shields.io/badge/Planned-v0.2-5f3ddb?style=flat) |
+| <img src="https://cdn.simpleicons.org/nextcloud" width="16" height="16" alt="Nextcloud" /> <img src="https://cdn.simpleicons.org/truenas" width="16" height="16" alt="NAS" /> **Nextcloud / WebDAV** | Universities, sovereign teams &amp; NAS WebDAV (with CORS) | ![Planned v0.8](https://img.shields.io/badge/Planned-v0.8-5f3ddb?style=flat) |
+| <img src="https://cdn.simpleicons.org/googledrive" width="16" height="16" alt="Google Drive" /> **Google Drive** (`drive.file`) | Everyday consumers once public domain is funded *(≤100 testers meanwhile)* | ![Community Goal](https://img.shields.io/badge/Community_Goal-8a6500?style=flat) |
 
 ---
 
