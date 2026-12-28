@@ -316,7 +316,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 | Which tools do we build the server with? | The ones listed in [section 9](#9-suggested-tools). | **Partly decided 2026-12-28 (`DEC-20261228-01`, `DEC-20261228-02`, `DEC-20261228-03`):** core backend in **TypeScript + Node.js 24 + Hono 5** (foundation set up in `server/`); server database in **PostgreSQL + Prisma** *(supersedes the SQLite suggestion)*; optional future AI service (`1.1`) in **Python + FastAPI**. `Zod` is added with the first validated route; auth and CRDT remain open. |
 | [Sign in](#sign-in): Which sign-in comes first? | Google. It stays a separate question from storage, as the PRD asks. |  |
 | [Connect your storage](#connect-your-storage): Which storage comes first? | Google Drive. I expect most people to have it already, and this permission needs only Google's lightest review. |  |
-| [Two devices, one document](#two-devices-one-document): Which tool joins the changes? | Yjs, if it passes prototype 1. Otherwise Automerge. | **Updated 2026-12-28 (`Proposed`):** evaluating **Automerge 3.6 + Repo 3.0 + Subduction 3.0** first via **POC 0–4** ([stack.md](stack.md)). Do not combine Yjs and Automerge. No Yjs code exists in the repo. |
+| [Two devices, one document](#two-devices-one-document): Which tool joins the changes? | Yjs, if it passes prototype 1. Otherwise Automerge. | **Updated 2026-12-28 (`Proposed`, POC 0–4 passed):** **Automerge 3.6 + Repo 3.0 + Subduction 3.0** passed POC 1b (adapter fixes), POC 2 (rejected `@manuscripts/track-changes-plugin`), POC 3 (conflict review), and POC 4 (two-transport design: live Subduction WS relay + async immutable SHA-256 cloud change-envelope mailbox; **RxDB Drive/OneDrive rejected** for multi-account sync). Still gated by POC 6 (`fast-check` fault tests), browser IndexedDB check, and real cloud OAuth. Do not combine Yjs and Automerge. |
 | [Folders, tags and titles](#folders-tags-and-titles): Where do folder names and titles live? | In your storage. The server can't leak names that it doesn't have. |  |
 | [Version history](#version-history): How many old versions stay? | All of them for two days, then one a day for a month, then one a week. | **As suggested.** Decided 2026-12-26. A version with a name always stays. |
 | [Open without internet](#open-without-internet): How long may you work without signing in again? | No limit for documents that are already on your device. |  |
@@ -387,8 +387,9 @@ Suggestions only. All of them are free, and none of them blocks a paid edition l
 | Checks what comes in | **Zod 4** | Door two: right form, right size. | MIT |
 | Sign-in | **Better Auth 1.7** | Has several accounts built in. It has belonged to the company Vercel since July 2026 and stays open source. | MIT |
 | Database | **PostgreSQL + Prisma** *(Decided `DEC-20261228-03`, supersedes SQLite)* | Multi-user/multi-server ready, typed queries, managed migrations; self-hostable via Docker Compose. | PostgreSQL License, Apache-2.0 |
-| Joins changes | **Automerge 3.6 + Repo 3.0 + Subduction 3.0** *(Proposed, POC 0–4)* | Single CRDT engine candidate; earlier Yjs suggestion superseded pending POCs (no Yjs code existed). | MIT |
-| Live rooms / guest relay | **Subduction WebSocket relay** *(Decided `DEC-20261228-04`)* | Transient RAM-only relay on Zuno's Hono server for guests without cloud accounts (replaces Hocuspocus candidate). | MIT |
+| Joins changes | **Automerge 3.6 + Repo 3.0 + Subduction 3.0** *(Proposed, POC 0–4 passed; gated by POC 6)* | Single CRDT engine candidate with minimal Zuno adapter fixes (POC 1b). Earlier Yjs and RxDB Drive/OneDrive candidates are superseded/rejected. | MIT |
+| Live rooms / guest relay | **Subduction WebSocket relay** *(Decided `DEC-20261228-04`)* | Transport 1 of 2: transient RAM-only relay on Zuno's Hono server for live peers and guests without cloud accounts (replaces Hocuspocus candidate). | MIT |
+| Async offline cloud sync | **Immutable change-envelope mailbox** *(Proposed, POC 4 passed)* | Transport 2 of 2: content-addressed SHA-256 Automerge change files (`schemaVersion: 1`) in user-owned Drive/OneDrive/Dropbox folders; multi-account safe. RxDB Drive/OneDrive rejected. | Ours (on Automerge) |
 | Search | **MiniSearch 7** | Runs on the device. | MIT |
 
 ## 10. What I checked
@@ -658,7 +659,7 @@ sequenceDiagram
 
 **We build it in this order:**
 
-1. Prototype 1: run the same clashes through Yjs and Automerge. Split, join, move and delete blocks, also inside a table.
+1. POC 1b / 3 / 4 (done on isolated branches): verified Automerge 3.6 adapter fixes (`doc.tables[id]` + `tableRef`, `isAmgBlock: true`), causal conflict review, and immutable cloud change-envelope mailbox. Still validate with POC 6 (`fast-check` fault tests), browser IndexedDB, and real cloud OAuth.
 2. Give every block an id that never changes.
 3. After each join, check: did both sides change one block, and did one of them split, move or delete it?
 4. If so, keep both versions and tell you.
@@ -1764,7 +1765,7 @@ sequenceDiagram
 1. Make a suggestion a small record: where, what goes, what comes, by whom.
 2. Draw it over the text. The text itself isn't touched.
 3. Accept, reject, change it first, or accept all.
-4. Look at Yjs 14 again before building: it brings suggestions of its own.
+4. Build Zuno's minimal suggestion/review bridge on `prosemirror-changeset` + Automerge hex `author` IDs (`@manuscripts/track-changes-plugin` was rejected in POC 2; Yjs 14 is superseded if Automerge passes POC 6).
 5. Leave suggestions out of exports, unless asked.
 
 | What can go wrong | What Zuno does |
