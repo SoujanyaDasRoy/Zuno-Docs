@@ -708,7 +708,7 @@ const plan = {
       ],
       keep: { me: 'Its own copy, with everything joined.', st: 'Both devices’ files, side by side.' },
       build: [
-        'POC 1b / 3 / 4 (done on isolated branches): verified Automerge 3.6 adapter fixes (doc.tables[id] + tableRef, isAmgBlock: true), causal conflict review, and immutable cloud change-envelope mailbox. Still validate with POC 6 (fast-check), browser IndexedDB, and real cloud OAuth.',
+        'POC 1b / 3 / 4 / 6 (done on isolated branches): verified Automerge 3.6 adapter fixes, causal conflict review, immutable cloud change-envelope mailbox, and fast-check fault tests (5 production rules in architecture.md). Still untested: browser IndexedDB, Playwright UI, and real cloud OAuth.',
         'Give every block an id that never changes.',
         'After each join, check: did both sides change one block, and did one of them split, move or delete it?',
         'If so, keep both versions and tell you.',
@@ -720,7 +720,7 @@ const plan = {
         ['A phone was offline for months', 'Its changes should still fit, because the joined copy remembers where every old piece was. Prototype 1 has to show it.'],
       ],
       done: 'In every test, each typed word ends up in the right place, or you are shown both versions.',
-      ask: ['Which tool joins the changes?', 'Updated 2026-12-28 (Proposed, POC 0–4 passed): Automerge 3.6 + Repo 3.0 + Subduction 3.0 with two-transport sync (Subduction WS relay + immutable SHA-256 cloud change-envelope mailbox). RxDB Drive/OneDrive rejected for multi-account sync; gated by POC 6.'],
+      ask: ['Which tool joins the changes?', 'Updated 2026-12-28 (Proposed, POC 0–4 + 6 passed in Node): Automerge 3.6 + Repo 3.0 + Subduction 3.0 with two-transport sync (Subduction WS relay + immutable SHA-256 cloud change-envelope mailbox). RxDB Drive/OneDrive rejected; browser IndexedDB, Playwright UI, and real cloud OAuth remain untested.'],
       words: ['CRDT', 'conflict'],
     },
     {
@@ -1853,7 +1853,7 @@ const plan = {
     ['Checks what comes in', 'Zod 4', 'Door two: right form, right size.', 'MIT'],
     ['Sign-in', 'Better Auth 1.7', 'Has several accounts built in. It has belonged to the company Vercel since July 2026 and stays open source.', 'MIT'],
     ['Database', 'PostgreSQL + Prisma', 'Decided DEC-20261228-03 (supersedes SQLite): multi-server ready, typed queries, managed migrations; self-hostable via Docker Compose.', 'PostgreSQL License, Apache-2.0'],
-    ['Joins changes', 'Automerge 3.6 + Repo 3 + Subduction', 'Proposed (POC 0–4 passed; gated by POC 6). Single CRDT candidate with minimal adapter fixes (POC 1b); supersedes Yjs and rejects RxDB Drive/OneDrive.', 'MIT'],
+    ['Joins changes', 'Automerge 3.6 + Repo 3 + Subduction', 'Proposed (POC 0–4 + 6 passed in Node). Single CRDT candidate with minimal adapter fixes (POC 1b) and 5 fast-check production rules (POC 6); supersedes Yjs and rejects RxDB Drive/OneDrive.', 'MIT'],
     ['Live rooms / guest relay', 'Subduction WebSocket relay', 'Decided DEC-20261228-04 (Transport 1 of 2): transient RAM-only relay on Zuno’s Hono server for live peers and guests without cloud accounts (replaces Hocuspocus candidate).', 'MIT'],
     ['Async offline cloud sync', 'Immutable change-envelope mailbox', 'Proposed (POC 4 passed; Transport 2 of 2): SHA-256-verified Automerge change files (schemaVersion: 1) in user-owned Drive/OneDrive/Dropbox folders; multi-account safe. RxDB Drive/OneDrive rejected.', 'Ours (on Automerge)'],
     ['Search', 'MiniSearch 7', 'Runs on the device.', 'MIT'],
