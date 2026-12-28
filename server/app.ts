@@ -1,11 +1,13 @@
 import { Hono } from 'hono';
 import { addNote, listNotes, type NoteRecord } from './db.ts';
+import { getAuth } from './people/auth.ts';
 
 const MAX_NOTE_LENGTH = 500;
 
 export type AppDeps = {
   listNotes: () => Promise<NoteRecord[]>;
   addNote: (text: string) => Promise<NoteRecord>;
+  handleAuth?: (request: Request) => Promise<Response>;
 };
 
 const defaultDeps: AppDeps = { listNotes, addNote };
@@ -21,6 +23,15 @@ export function createApp(deps: AppDeps = defaultDeps) {
 
   app.get('/api/health', (context) => {
     return context.json({ ok: true, service: 'zuno-server' });
+  });
+
+  // Forward sign-in, session, and account routes to Better Auth on demand.
+  app.all('/api/auth/*', (context) => {
+    if (deps.handleAuth) {
+      return deps.handleAuth(context.req.raw);
+    }
+
+    return getAuth().handler(context.req.raw);
   });
 
   // Temporary smoke-test routes to verify PostgreSQL persistence across server restarts.

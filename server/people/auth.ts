@@ -3,6 +3,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { getDb } from '../db.ts';
 
 const DAY_SECONDS = 60 * 60 * 24;
+const MAX_SESSION_LIFETIME_MS = 90 * DAY_SECONDS * 1000;
 
 /**
  * Configures Better Auth inside Zuno's own Hono + PostgreSQL server.
@@ -82,6 +83,31 @@ export function createAuth(
       freshAge: DAY_SECONDS,
       // Read PostgreSQL on every request so signing out a lost device stops it right away.
       cookieCache: { enabled: false },
+    },
+
+    databaseHooks: {
+      session: {
+        update: {
+          before: async (sessionUpdate, context) => {
+            const currentSession = context?.context.session?.session;
+            if (!currentSession) return;
+
+            const hardStopMs = new Date(currentSession.createdAt).getTime() + MAX_SESSION_LIFETIME_MS;
+            if (Date.now() >= hardStopMs) {
+              // Past 90 days total lifetime — stop extending so the user must sign in again.
+              return false;
+            }
+
+            if (sessionUpdate.expiresAt && sessionUpdate.expiresAt.getTime() > hardStopMs) {
+              return {
+                data: {
+                  expiresAt: new Date(hardStopMs),
+                },
+              };
+            }
+          },
+        },
+      },
     },
 
     account: {
