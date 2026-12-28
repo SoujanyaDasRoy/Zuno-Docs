@@ -4,14 +4,16 @@ Open-source, web-based document editor and workspace: Notion-style blocks and wo
 
 **Standard:** *Every implementation should be as simple as reasonably possible, as structured as genuinely necessary, and as reliable as the existing application requires.*
 
+> **Start every task here:** Read this file completely before planning or editing on every user request. Never rely on memory of its rules. (If a tool auto-loads `CLAUDE.md`, still follow every section below; if not, open and read it first.)
+
 ---
 
 ## 1. Current State & Working Notes
 
 - **Stage:** Phase 0 — frontend baseline complete through Parts 1–3 (44/68 items in [docs/engineering/frontend.md](docs/engineering/frontend.md)); 24 items remain (Parts 4–6).
-- **Persistence today:** Frontend is browser-only (IndexedDB + `localStorage` for small UI preferences). Backend in `server/` has Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up with the starter `notes` smoke-test table (`GET`/`POST /api/notes` on port `5281`). No auth, sync, or live sharing yet.
-- **Repository:** Git is initialized on `main`, tracking `origin` (`SoujanyaDasRoy/Zuno-Docs`) with latest push `2053c27`. The folder sits under a `OneDrive` path, though the owner confirmed OneDrive is not syncing; do not enable sync for this folder without moving the repo first.
-- **Next step:** After merging `docs/offline-first-architecture`, run **POC 0 (`poc/dependency-audit`)** and **POC 1 (`poc/automerge-editor`)** on an isolated branch to test `@automerge/prosemirror@0.3.0` + Automerge 3.6 / Repo 3 / Subduction against Zuno's real Tiptap 3 schema before adopting Automerge or writing real `0.1` tables (`User`, `Session`). Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
+- **Persistence today:** Frontend is browser-only (IndexedDB + `localStorage` for small UI preferences). Backend in `server/` has Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up with the starter `notes` smoke-test table (`GET`/`POST /api/notes` on port `5281`).
+- **Repository:** Git `main` tracks `origin` (`SoujanyaDasRoy/Zuno-Docs`) at `5cb0e75`. Offline-first POCs 0–4 + 6 passed on isolated local `poc/*` branches (never merged to `main`; browser IndexedDB, Playwright UI, and real cloud OAuth remain untested). The folder sits under a `OneDrive` path, though the owner confirmed OneDrive is not syncing; do not enable sync for this folder without moving the repo first.
+- **Current focus:** Building `0.1` Sign-In & Sessions on `feat/auth-sessions` (Google, Microsoft, and GitHub internally via Better Auth in Zuno's own server + PostgreSQL; tiny reviewable slices). Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
 
 ### Documentation map (read before acting)
 
@@ -46,7 +48,7 @@ Open-source, web-based document editor and workspace: Notion-style blocks and wo
 2. **Minimum necessary code.** Prefer fewer lines of straightforward code over verbose boilerplate, redundant variables, trivial wrappers, or repetitive transforms. Reuse native platform/language features and existing helpers. *Minimum necessary code* never means cryptic code.
 3. **Minimum necessary logic.** Solve simple problems simply. Avoid unnecessary branches, redundant validation, intermediate passes, speculative generalization, or defensive guards for impossible states. Every branch and step must earn its place.
 4. **Meaningful architecture.** Do not measure quality by file count, patterns, or abstraction layers. Avoid premature abstractions, empty service layers, excessive component splitting, or generic frameworks for single use cases. Follow the repo's existing modular layout.
-5. **Readability and maintainability.** Prefer explicit logic over clever tricks. Keep functions focused and nesting shallow. Use accurate TypeScript types. Comment *why* (constraints, invariants, non-obvious browser quirks), never *what* the code already says. Keep docs aligned with reality.
+5. **Readability, formatting, and comments.** Use the simplest JS/TS syntax that gets the job done — do not introduce advanced language features or shorthand tricks until genuinely essential for a feature. Prefer plain `if` blocks over conditional object spreads (`...(cond && { ... })`), nullish-assignment shorthands (`??=`), nested ternaries, or cramped one-liners. Keep indentation consistent and add blank lines between logical sections so code looks neat and airy, not clustered. Keep functions focused and nesting shallow. Use accurate TypeScript types. Write concise, helpful comments explaining *why* (purpose, security constraints, non-obvious quirks) — neither cryptic nor long essays. Keep docs aligned with reality.
 
 ---
 
@@ -62,7 +64,7 @@ Scale effort to the task — keep trivial fixes lightweight, and apply every ste
 4. **Plan** the simplest safe change with a concrete pass/fail check (for bugs, reproduce with a failing test first when practical).
 5. **Implement** only changes traceable to the request. Leave unrelated code alone; report older dead code instead of silently deleting it.
 6. **Verify** new and affected existing behavior: type-check, relevant tests, `npm test`, builds when relevant, and visual checks across light/dark themes and phone widths for UI work.
-7. **Review** your diff against §8 below and strip out unnecessary complexity before finishing.
+7. **Simplify & Review:** Once tests pass, check whether the code, logic, syntax, or wording can be made simpler and faster for a human to read (drop unnecessary type gymnastics, single-use aliases/helpers, and redundant options) without losing safety or behavior. If you simplify anything, re-run the tests. Check your diff against §8 and §9 before finishing.
 8. **Report** plainly what changed, what was verified, and what remains unverified.
 
 ---
@@ -198,9 +200,8 @@ Only conventions grounded in this repository are listed below. Backend/server/AP
 
 Before reporting a change complete:
 
-- Is the change unnecessarily complex, or could straightforward code achieve the same result?
-- Is every new file, abstraction, function, branch, and variable genuinely justified?
-- Can a human follow the execution flow without jumping through unnecessary layers?
+- Is there a simpler way to write the same code, logic, or syntax (e.g. fewer helpers, no type gymnastics or single-use aliases) without compromising safety or behavior?
+- Can a human understand it fast, top to bottom, without jumping across unnecessary layers?
 - Are there redundant validations, transformations, or duplicate logic?
 - Did we preserve existing behavior, contracts, and unrelated code?
 - Did we fix root causes rather than adding a workaround?
@@ -209,3 +210,27 @@ Before reporting a change complete:
 - Do affected docs (`docs/engineering/frontend.md`, `docs/product/prd.md`, `docs/product/roadmap.md`, `docs/engineering/backend.md`) still match the code?
 
 Remove unnecessary complexity before finishing.
+
+---
+
+## 9. Common AI-Agent Mistakes & Mandatory Self-Audit
+
+AI agents routinely make predictable mistakes. Check every meaningful change against this list **before** responding:
+
+1. **Silent scope creep:** modifying unrelated files, refactoring neighboring code, adding unapproved packages/features, or editing `main` directly instead of a feature branch.
+2. **Unverified assumptions & silent defaults:** guessing library options/versions/behavior instead of inspecting installed packages, leaving vendor telemetry enabled, assuming a library hashes tokens or enforces timeouts, or inventing requirements.
+3. **Oversized unreviewable diffs:** dumping hundreds of lines across many files at once. For real code on `main`/`server/`, keep each slice small (~1–2 files, ~30–80 lines) so the owner can actually review it.
+4. **False confidence:** treating `tsc`, a passing build, or happy-path tests as proof that security, concurrency, or data preservation works. Never hide errors or weaken a test/guard just to make it green.
+5. **Security & data-loss shortcuts:** missing ownership checks (`userId === currentUser.id`), non-atomic read-then-write counters/limits, trusting client-supplied IDs/URLs/headers, swallowing errors (`catch {}`), hardcoding secrets, or logging tokens.
+6. **Symptom patches:** adding workarounds instead of fixing the root cause, or deleting existing workarounds without understanding why they existed.
+7. **Doc & state drift:** leaving `CLAUDE.md`, `docs/engineering/stack.md`, `backend.md`, or `backend.html` contradicting the actual code.
+
+### Mandatory end-of-response Self-Audit (every meaningful change)
+
+End every response that modifies code, config, dependencies, or docs with a short, plain-English **Self-Audit** covering:
+
+- **What could go wrong / risks:** real failure modes, edge cases, or security tradeoffs not yet closed.
+- **Assumptions & changes made without asking:** call out every silent choice (or write `None`).
+- **Consequences if wrong:** what would break, security/data impact, and how to undo it.
+- **Verified vs. unverified:** exact commands/tests run (and which test fails if a key safety rule breaks) vs. what was not tested yet.
+- **Lines to eyeball:** the 1–2 highest-risk lines or settings the owner should inspect personally.
