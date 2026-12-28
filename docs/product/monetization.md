@@ -8,7 +8,7 @@ This is research, not legal or financial advice. Sections 2 to 4 are facts, with
 
 **Sell an Enterprise edition to organizations. Keep everything in the PRD free for everyone.**
 
-- **Free, open source:** the whole product in [PRD.md](PRD.md), for people and teams of any size, including on their own server.
+- **Free, open source:** the whole product in [prd.md](prd.md), for people and teams of any size, including on their own server.
 - **Paid, yearly, per user:** tools an IT department needs to run Zuno across a company, plus guaranteed support.
 - **License:** AGPL-3.0 for the free product, a contributor agreement for outside code, and a separate commercial license for the Enterprise parts.
 - **Timing:** build none of it until 1.0 is out and real organizations are asking. Only the license, the contributor agreement and a few design choices matter now.

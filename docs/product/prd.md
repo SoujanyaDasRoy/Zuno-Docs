@@ -1142,7 +1142,7 @@ The following decisions remain open:
 - Self-hosting model.
 - Community governance.
 
-**Decided 2026-12-24** (reasoning in [MONETIZATION.md](MONETIZATION.md)):
+**Decided 2026-12-24** (reasoning in [monetization.md](monetization.md)):
 
 - The product is licensed under AGPL-3.0.
 - Outside contributors sign a contributor license agreement before their code is accepted. It lets Zuno also license their code commercially, and promises to keep releasing contributions as open source.
@@ -1200,7 +1200,7 @@ The product should be modular and maintainable.
 
 The architecture should allow new capabilities to be added without making the editor unnecessarily complex.
 
-**Decided 2026-12-25:** Zuno is one app, split into modules with rules about what each may use (see [ARCHITECTURE.md](ARCHITECTURE.md), section 11).
+**Decided 2026-12-25:** Zuno is one app, split into modules with rules about what each may use (see [architecture.md](../engineering/architecture.md), section 11).
 
 ## 24. UX Principles
 

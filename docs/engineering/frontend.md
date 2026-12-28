@@ -12,7 +12,7 @@ How to read it:
 - **Stuck:** it works, but then you can't go on, go back or change it.
 - **Missing:** it doesn't exist at all.
 - "My suggestion" and "I" mean Claude, who wrote this list. You decide.
-- `§` numbers point to [PRD.md](PRD.md).
+- `§` numbers point to [prd.md](../product/prd.md).
 
 How I found them: I pressed every button on every screen, at computer and phone size (about 635 clicks), read the code, and compared both with the PRD.
 
@@ -28,7 +28,7 @@ How I found them: I pressed every button on every screen, at computer and phone 
 
 ## The dead ones, in a picture
 
-![Pieces of the screens with a ring and a number on every control that does nothing](docs/dead-buttons.png)
+![Pieces of the screens with a ring and a number on every control that does nothing](../assets/dead-buttons.png)
 
 The picture was made before part 1. Numbers 1 to 5, 14 to 23 and 36 to 38 work now.
 
@@ -139,7 +139,7 @@ Good to know:
 | 34 | **Show as Markdown** | **Works.** | Read, copy, download and change it (§7.1). |
 | 35 | **Table of contents** | **Works.** | Make one from the headings, with page numbers (§9). |
 
-Equations and coloured code each use a ready-made tool, called a *library*: [STACK.md](STACK.md#11-what-the-front-end-uses-today) says which.
+Equations and coloured code each use a ready-made tool, called a *library*: [stack.md](stack.md#11-what-the-front-end-uses-today) says which.
 
 ### Part 3: Files, old versions and templates
 
@@ -172,7 +172,7 @@ Good to know:
 
 - All old versions stay for two days, then one a day for a month, then one a week. A version with a name always stays.
 - Copying a document doesn't copy its files. Both use the same one, and replacing it in one leaves the other as it is.
-- [Mammoth](https://github.com/mwilliamson/mammoth.js) opens Word files and [docx](https://github.com/dolanmiu/docx) saves them. [STACK.md](STACK.md#11-what-the-front-end-uses-today) has their licences.
+- [Mammoth](https://github.com/mwilliamson/mammoth.js) opens Word files and [docx](https://github.com/dolanmiu/docx) saves them. [stack.md](stack.md#11-what-the-front-end-uses-today) has their licences.
 
 | # | What | Today | What it needs to do |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Good to know:
 
 **Without the backend:** 45, 46, 49 and 51 work for real on this device. Signing in and cloud storage are complete screens that [wait for the backend](#until-the-backend-exists).
 
-**Decide first:** which sign-in and which storage come first, and when Zuno says "Saved". My suggestions are in [BACKEND.md](BACKEND.md#8-what-you-decide-and-when).
+**Decide first:** which sign-in and which storage come first, and when Zuno says "Saved". My suggestions are in [backend.md](backend.md#8-what-you-decide-and-when).
 
 | # | What | Today | What it needs to do |
 |---|---|---|---|
@@ -239,7 +239,7 @@ Good to know:
 
 ## What can wait
 
-Nothing on the screen leads to these, so nothing is dead without them. My suggestion is to leave them in their own release in the [roadmap](ROADMAP.md): diagrams and charts, footnotes and citations, new sections with their own page setup, camera details of pictures, AI help, and extensions.
+Nothing on the screen leads to these, so nothing is dead without them. My suggestion is to leave them in their own release in the [roadmap](../product/roadmap.md): diagrams and charts, footnotes and citations, new sections with their own page setup, camera details of pictures, AI help, and extensions.
 
 ## Until the backend exists
 

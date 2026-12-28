@@ -10,13 +10,13 @@
 
 **Decided 2026-12-25:** Zuno is one app, split into modules with rules about what each may use. The server that comes later is one program too. You asked me to choose; section 11 has the reasons.
 
-Everything else is open. [BACKEND.md](BACKEND.md) shows in pictures how all of it could work, feature by feature, and suggests an answer to each question in section 9. None of those answers is decided.
+Everything else is open. [backend.md](backend.md) shows in pictures how all of it could work, feature by feature, and suggests an answer to each question in section 9. None of those answers is decided.
 
-*Architecture* means the main parts of Zuno, what each one is responsible for, and how they work together. It says nothing about which programming tools to use; that question is on hold, apart from the front end ([STACK.md](STACK.md)).
+*Architecture* means the main parts of Zuno, what each one is responsible for, and how they work together. It says nothing about which programming tools to use; that question is on hold, apart from the front end ([stack.md](stack.md)).
 
 How to read this:
 
-- Statements with a link come from that source. "Decided" means you decided it, in [PRD.md](PRD.md).
+- Statements with a link come from that source. "Decided" means you decided it, in [prd.md](../product/prd.md).
 - **My reading** marks my own reasoning, which you can disagree with.
 - Section 9 lists the questions for you, in the order I suggest taking them.
 
@@ -154,7 +154,7 @@ Whichever is chosen, history has to be settled too. Keeping every change forever
 | Option | How it feels | Cost |
 |---|---|---|
 | **Keep both, user chooses** | Joplin [moves your version to a conflict folder](https://joplinapp.org/help/apps/conflict) when both sides changed | Simple and safe, but frequent interruptions |
-| **Merge automatically** with a data format designed for it | Usually invisible | More complex. Splitting and moving blocks at the same time can still merge badly ([STACK.md](STACK.md), section 3) |
+| **Merge automatically** with a data format designed for it | Usually invisible | More complex. Splitting and moving blocks at the same time can still merge badly ([stack.md](stack.md), section 3) |
 | **A server decides the order** | Smooth while online | Needs a server that reads content, so only C or D. Long offline work still needs one of the others |
 
 PRD §14.2 asks for the second, falling back to the first. **My reading:** that combination is right, and what's left open is how Zuno detects an unsafe merge.
@@ -198,7 +198,7 @@ Google's limited access covers [the files a person made with Zuno or picked for 
 | **Keep that key, and reach private documents another way (chosen)** | Yes | Only shared documents should be exposed. Needs a second storage connection, or scrambled private documents. Neither has been tested |
 | **Keep no key** | No. The owner must have Zuno open | Only documents open at that moment |
 
-[STACK.md](STACK.md), section 4, suggested keeping the key only in the user's browser. That fits the last option but not the first two, so for shared documents the suggestion no longer applies.
+[stack.md](stack.md), section 4, suggested keeping the key only in the user's browser. That fits the last option but not the first two, so for shared documents the suggestion no longer applies.
 
 **Two ways to protect private documents.** Neither is chosen, and both need testing:
 
@@ -207,7 +207,7 @@ Google's limited access covers [the files a person made with Zuno or picked for 
 | **Two connections** | Shared and private documents use separate permissions from the storage service. Zuno's server gets only the shared one | Owners may have to approve access twice. Sharing a document may mean moving it. I haven't confirmed that each storage service keeps the two apart |
 | **Scrambled private documents** | Private documents are encrypted on the device, so the key finds only unreadable files | Works with any storage service. Someone who loses their encryption key loses those documents, and the key must reach each of their devices safely |
 
-**My suggestion, added 2026-12-25:** two connections. Zuno would register twice with each storage service: as "Zuno" for private documents and as "Zuno Sharing" for shared ones. [Google](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), [Microsoft](https://learn.microsoft.com/en-us/graph/onedrive-sharepoint-appfolder) and [Dropbox](https://www.dropbox.com/developers/reference/developer-guide) can each limit an app to its own files. The server would keep only the "Zuno Sharing" key, which then shouldn't open private documents. The cost: people approve a second time when they first share something, and sharing a document moves it. I found no official statement that Google treats two registrations as two separate apps, so prototype 4 in the [roadmap](ROADMAP.md) has to show it.
+**My suggestion, added 2026-12-25:** two connections. Zuno would register twice with each storage service: as "Zuno" for private documents and as "Zuno Sharing" for shared ones. [Google](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), [Microsoft](https://learn.microsoft.com/en-us/graph/onedrive-sharepoint-appfolder) and [Dropbox](https://www.dropbox.com/developers/reference/developer-guide) can each limit an app to its own files. The server would keep only the "Zuno Sharing" key, which then shouldn't open private documents. The cost: people approve a second time when they first share something, and sharing a document moves it. I found no official statement that Google treats two registrations as two separate apps, so prototype 4 in the [roadmap](../product/roadmap.md) has to show it.
 
 ### Never stored
 
@@ -222,7 +222,7 @@ With either option, the app must say "saved" only after a change reaches the own
 
 ### Guests
 
-A guest is someone who opens a shared document without a Zuno account. The PRD says accounts exist to [discourage spam and establish ownership](PRD.md) (§3.1), and that access history should name the user (§16.4). Zuno can't reliably name a guest.
+A guest is someone who opens a shared document without a Zuno account. The PRD says accounts exist to [discourage spam and establish ownership](../product/prd.md) (§3.1), and that access history should name the user (§16.4). Zuno can't reliably name a guest.
 
 | Option | Good | Bad |
 |---|---|---|
@@ -270,11 +270,11 @@ A guest is someone who opens a shared document without a Zuno account. The PRD s
 2. A screen uses only `library` and `ui`, never another screen.
 3. Only `app` uses the screens.
 
-[A test](src/modules.test.ts) checks these rules whenever `npm test` runs, so the parts can't grow together by accident.
+[A test](../../src/modules.test.ts) checks these rules whenever `npm test` runs, so the parts can't grow together by accident.
 
 **What this gives us:**
 
-- **Storage can change without rebuilding the screens.** Only [disk.ts](src/library/disk.ts) reads and writes saved documents. Google Drive or a person's own server would be added next to it, and the screens would need little more than new wording where they now say "in this browser".
+- **Storage can change without rebuilding the screens.** Only [disk.ts](../../src/library/disk.ts) reads and writes saved documents. Google Drive or a person's own server would be added next to it, and the screens would need little more than new wording where they now say "in this browser".
 - **The editor stays apart**, as PRD §23.5 asks. New screens don't make it more complex.
 - **Nothing is final.** If one part ever needs to be released or hosted on its own, it already sits in its own folder.
 

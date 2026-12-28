@@ -1,8 +1,8 @@
 # Zuno Docs Roadmap
 
-**Status:** approved 2026-12-23. **Current stage:** Phase 0, finishing the front end first ([what works so far](#started-early-the-front-end), [what is left](FRONTEND.md)).
+**Status:** approved 2026-12-23. **Current stage:** Phase 0, finishing the front end first ([what works so far](#started-early-the-front-end), [what is left](../engineering/frontend.md)).
 
-This splits [PRD.md](PRD.md) into releases. The PRD says *what* Zuno is; this file says *when* each part arrives. `§` numbers refer to PRD sections.
+This splits [prd.md](prd.md) into releases. The PRD says *what* Zuno is; this file says *when* each part arrives. `§` numbers refer to PRD sections.
 
 ## Release order
 
@@ -49,11 +49,11 @@ No dates: they depend on who is building and for how many hours a week.
 
 ## Phase 0: Decide and prove
 
-[BACKEND.md](BACKEND.md) breaks every backend feature down in pictures and suggests an answer to most of the questions below. Nothing in it is decided yet.
+[backend.md](../engineering/backend.md) breaks every backend feature down in pictures and suggests an answer to most of the questions below. Nothing in it is decided yet.
 
 **Decide first**
-- Architecture: how the main parts work together, above all how shared documents reach other people. Options and open questions are in [ARCHITECTURE.md](ARCHITECTURE.md).
-- The rest of the tech stack. It can't depend on services that only one cloud vendor offers, because self-hosting is supported. On hold until the architecture is settled; [STACK.md](STACK.md) holds the research so far.
+- Architecture: how the main parts work together, above all how shared documents reach other people. Options and open questions are in [architecture.md](../engineering/architecture.md).
+- The rest of the tech stack. It can't depend on services that only one cloud vendor offers, because self-hosting is supported. On hold until the architecture is settled; [stack.md](../engineering/stack.md) holds the research so far.
 - "AGPL version 3 only" or "or later" (§25 G), before the repository goes public.
 - How one workspace holds several people (§25 D). Sharing, company sign-on and any per-user pricing depend on it.
 - First cloud storage service to support (§25 B).
@@ -77,10 +77,10 @@ No dates: they depend on who is building and for how many hours a week.
 
 **Decided 2026-12-25**
 - How the app looks in light and dark, including dark document pages in the dark theme (§20).
-- The front end is built with TypeScript and React, and things move with Framer Motion ([STACK.md](STACK.md)).
-- Zuno is one app, split into modules ([ARCHITECTURE.md](ARCHITECTURE.md), section 11).
+- The front end is built with TypeScript and React, and things move with Framer Motion ([stack.md](../engineering/stack.md)).
+- Zuno is one app, split into modules ([architecture.md](../engineering/architecture.md), section 11).
 - The front end is built now, before the rest of Phase 0 is finished.
-- The front end gets finished first, with no dead button, page or setting. The backend comes after it ([FRONTEND.md](FRONTEND.md)).
+- The front end gets finished first, with no dead button, page or setting. The backend comes after it ([frontend.md](../engineering/frontend.md)).
 
 **Prototype, then throw away**
 1. Two devices edit one document offline, then sync through ordinary cloud storage with no Zuno server holding the file, and no text is lost. This is the riskiest part of the plan.
@@ -102,7 +102,7 @@ Built 2026-12-25 at your request. It follows the approved screens, which belong 
 | **0.4** | Switching between Canvas and Pages, paper size and margins, headers, footers and page numbers, page breaks, text and tables that continue on the next page, text beside a picture, fonts, sizes, colours and line spacing, outline, table of contents, printing and PDF, Word files and web pages in and out | New sections with their own page setup |
 | **0.5** | Comments with replies, for one person | Everything else. The Share window only shows how it will look |
 
-Buttons for missing features are already in place where the approved design has them, and say that the feature isn't built yet. [FRONTEND.md](FRONTEND.md) lists every one, and the order in which they get finished. That takes screens from releases 0.1 to 0.6 forward, but a release only counts as finished when its backend works too.
+Buttons for missing features are already in place where the approved design has them, and say that the feature isn't built yet. [frontend.md](../engineering/frontend.md) lists every one, and the order in which they get finished. That takes screens from releases 0.1 to 0.6 forward, but a release only counts as finished when its backend works too.
 
 **Temporary choices.** The app needed an answer to these questions, but none of them is decided. Phase 0 can change each one.
 
@@ -110,7 +110,7 @@ Buttons for missing features are already in place where the approved design has 
 - **Two tabs changing one document:** joined when different parts changed. Otherwise both versions are kept as separate documents.
 - **Pictures on other websites:** stay there. If that site removes one, it disappears from the document.
 
-**What this means for the prototypes:** 1 and 4 are untouched and still come first for anything about storage or sharing. The app now answers 2, with a table that spans two pages. For 3, a 100-page document types smoothly on a computer; a real phone still has to be tried ([STACK.md](STACK.md), section 11).
+**What this means for the prototypes:** 1 and 4 are untouched and still come first for anything about storage or sharing. The app now answers 2, with a table that spans two pages. For 3, a 100-page document types smoothly on a computer; a real phone still has to be tried ([stack.md](../engineering/stack.md), section 11).
 
 ## 0.1: Write
 
@@ -242,6 +242,6 @@ No major new features. This release earns trust.
 - **1.1 AI assistant (§12):** writing actions on selected text, assistant panel, translation. Off means fully off. Every edit arrives as a suggestion.
 - **1.2 Extensions and API (§22):** public API, extension system, third-party integrations. Decide the extension design and API scope first (§25 G).
 - **1.3 Zuno ecosystem (§21):** embed and link Zuno Sheets content, share assets between products. Depends on Zuno Sheets existing.
-- **Enterprise edition (proposed, no version yet):** paid tools for organizations, described in [MONETIZATION.md](MONETIZATION.md). Start only after its demand test passes.
+- **Enterprise edition (proposed, no version yet):** paid tools for organizations, described in [monetization.md](monetization.md). Start only after its demand test passes.
 
 **Unscheduled:** tree-based organization, until its meaning is settled (§5.4); document summarization (§12.5); activity digests and email notifications (§13.7).

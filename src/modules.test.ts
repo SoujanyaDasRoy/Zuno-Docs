@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-/** What each module may use. This rule keeps one app from becoming one tangle. ARCHITECTURE.md explains it. */
+/** What each module may use. This rule keeps one app from becoming one tangle. docs/engineering/architecture.md explains it. */
 const screens = ['home', 'editor', 'assets', 'search', 'share', 'settings'];
 const may: Record<string, string[]> = {
   ui: [],

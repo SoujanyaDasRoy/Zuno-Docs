@@ -70,7 +70,7 @@ On top of that, most modern tools keep users' documents on the vendor's servers 
 
 Zuno Docs is built on a simple principle: **advanced capabilities should stay out of the way until you need them.**
 
-The project follows seven non-negotiable rules defined in [`PRD.md`](PRD.md):
+The project follows seven non-negotiable rules defined in [`docs/product/prd.md`](docs/product/prd.md):
 
 - **Data preservation first.** Never silently overwrite or discard user content. Local edits save immediately, restoring an old version keeps the current one, deleted items stay recoverable in the Recycle Bin for 30 days, and unresolvable conflicts preserve both copies.
 - **User-owned storage.** Zuno is designed never to store copies of user documents, assets, or version history on a central server. Files live on the user's device, in cloud storage they connect, or on their own server.
@@ -88,7 +88,7 @@ Long-term, Zuno Docs aims to pair this browser workspace with a minimal, self-ho
 
 ## Features
 
-The features below are **implemented and working today** in the browser baseline (44 of 68 items tracked in [`FRONTEND.md`](FRONTEND.md)).
+The features below are **implemented and working today** in the browser baseline (44 of 68 items tracked in [`docs/engineering/frontend.md`](docs/engineering/frontend.md)).
 
 ### Canvas and Pages
 
@@ -127,7 +127,7 @@ The features below are **implemented and working today** in the browser baseline
 
 ### Not Implemented Yet (Visible Placeholders)
 
-To stay transparent about what is live versus pending backend work (Parts 4–6 in [`FRONTEND.md`](FRONTEND.md)):
+To stay transparent about what is live versus pending backend work (Parts 4–6 in [`docs/engineering/frontend.md`](docs/engineering/frontend.md)):
 
 - **Inbox** button displays a placeholder notice.
 - **Share** dialog renders its layout with controls disabled until accounts and a server exist.
@@ -142,7 +142,7 @@ To stay transparent about what is live versus pending backend work (Parts 4–6 
 
 No up-to-date screenshots of the current UI are committed to the repository yet.
 
-<!-- Replace these placeholders with actual captures from the running app (Canvas light, Pages dark, Asset library, mobile view) once saved under e.g. docs/screenshots/. Do not link docs/dead-buttons.png here — it predates Parts 1–3. -->
+<!-- Replace these placeholders with actual captures from the running app (Canvas light, Pages dark, Asset library, mobile view) once saved under e.g. docs/screenshots/. Do not link docs/assets/dead-buttons.png here — it predates Parts 1–3. -->
 
 | Desktop — Canvas & Pages | Mobile & Assets |
 |---|---|
@@ -177,7 +177,7 @@ flowchart LR
 
 **Key boundary for backend integration:** [`src/library/disk.ts`](src/library/disk.ts) is the only file that touches IndexedDB, and [`src/library/library.ts`](src/library/library.ts) is the single coordinator for workspace mutations and cross-tab conflict detection. Future storage adapters and sync layers plug in behind `src/library` without rewriting screen components.
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the broader storage/sharing trade-offs and [`BACKEND.md`](BACKEND.md) (or the visual walkthrough in [`docs/backend-plan.html`](docs/backend-plan.html)) for the proposed backend design.
+See [`docs/engineering/architecture.md`](docs/engineering/architecture.md) for the broader storage/sharing trade-offs and [`docs/engineering/backend.md`](docs/engineering/backend.md) (or the visual walkthrough in [`docs/assets/backend.html`](docs/assets/backend.html)) for the proposed backend design.
 
 ---
 
@@ -203,7 +203,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the broader storage/sharing trade-o
 
 ### Backend / Database / Infrastructure
 
-**Not built or finalized yet.** Options under evaluation are documented in [`STACK.md`](STACK.md) and [`BACKEND.md`](BACKEND.md).
+**Not built or finalized yet.** Options under evaluation are documented in [`docs/engineering/stack.md`](docs/engineering/stack.md) and [`docs/engineering/backend.md`](docs/engineering/backend.md).
 
 ---
 
@@ -231,7 +231,8 @@ No `.env` file or API keys are required. The current application runs completely
 | Command | Description |
 |---|---|
 | `npm run dev` | Start the Vite dev server at `http://localhost:5280` |
-| `npm test` | Run TypeScript type checking (`tsc`) and all unit tests (`node --test "src/**/*.test.ts"`) |
+| `npm run dev:server` | Start the backend server foundation (`server/`) at `http://localhost:5281` |
+| `npm test` | Run TypeScript type checking (`tsc`) and all unit tests (`src/**/*.test.ts`, `server/**/*.test.ts`) |
 | `npm run build` | Type-check and create a production build in `dist/` |
 | `npm run preview` | Preview the `dist/` production build locally at `http://localhost:5280` |
 
@@ -262,11 +263,11 @@ node --test src/library/library.test.ts
 
 ## Roadmap
 
-No dates are assigned; releases follow the sequence in [`ROADMAP.md`](ROADMAP.md). Because the frontend was started ahead of the backend, several UI screens from releases 0.1–0.5 already work locally, **but a release counts as complete only once its backend works too.**
+No dates are assigned; releases follow the sequence in [`docs/product/roadmap.md`](docs/product/roadmap.md). Because the frontend was started ahead of the backend, several UI screens from releases 0.1–0.5 already work locally, **but a release counts as complete only once its backend works too.**
 
 | Phase / Version | Scope | Current status |
 |---|---|---|
-| **Phase 0** | Architecture decisions, prototypes, and frontend baseline | **In progress** — 44/68 frontend items done; 24 remaining; backend not started |
+| **Phase 0** | Architecture decisions, prototypes, and frontend baseline | **In progress** — 44/68 frontend items done; 24 remaining; minimal Hono server foundation in `server/` |
 | **0.1 Write** | Auth, user-chosen storage, offline sync, Canvas editor, folders, RTL, Recycle Bin | Frontend largely working; auth, storage choice, sync, and offline startup pending |
 | **0.2 Organize & find** | Self-hosted storage, multiple accounts, tags, search, backlinks, versions, templates, accessibility | Local UI working; multi-account and own-server storage pending |
 | **0.3 Rich content** | Media, asset library, tables, code highlighting, LaTeX equations, diagrams, Markdown view | Mostly working locally; diagrams pending |
@@ -298,11 +299,11 @@ This baseline represents the frontend client. It was initially built with AI ass
 
 ## Contributing
 
-Zuno Docs is early-stage, and contributions are not yet open for direct merge until the repository adds a `LICENSE` file and contributor license agreement (CLA) as noted in [`ROADMAP.md`](ROADMAP.md). Issues, feedback, and design discussions are welcome once the repository is public.
+Zuno Docs is early-stage, and contributions are not yet open for direct merge until the repository adds a `LICENSE` file and contributor license agreement (CLA) as noted in [`docs/product/roadmap.md`](docs/product/roadmap.md). Issues, feedback, and design discussions are welcome once the repository is public.
 
 When working on the repository locally:
 
-1. Read [`PRD.md`](PRD.md) (requirements and open decisions) and [`FRONTEND.md`](FRONTEND.md) (UI checklist) before changing features.
+1. Read [`docs/product/prd.md`](docs/product/prd.md) (requirements and open decisions) and [`docs/engineering/frontend.md`](docs/engineering/frontend.md) (UI checklist) before changing features.
 2. Respect the module boundaries enforced by [`src/modules.test.ts`](src/modules.test.ts).
 3. Run `npm test` before finishing any change; for UI changes, verify both light and dark themes and a phone-width viewport.
 4. Check dependency licenses before adding any package — avoid GPL, AGPL, or proprietary dependencies without discussion.
@@ -311,14 +312,14 @@ When working on the repository locally:
 
 | Document | Purpose |
 |---|---|
-| [`PRD.md`](PRD.md) | Product requirements and open decisions (source of truth) |
-| [`FRONTEND.md`](FRONTEND.md) | Checklist of completed and remaining frontend items (44/68 done) |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Storage, sync, sharing models, and module boundaries |
-| [`BACKEND.md`](BACKEND.md) | Proposed backend design and step-by-step implementation lessons |
-| [`docs/backend-plan.html`](docs/backend-plan.html) | Interactive visual walkthrough of `BACKEND.md` |
-| [`ROADMAP.md`](ROADMAP.md) | Release milestones and Phase 0 decisions |
-| [`STACK.md`](STACK.md) | Dependency evaluation, license audit, and current frontend stack |
-| [`MONETIZATION.md`](MONETIZATION.md) | Early proposal only (no paid features or limits exist) |
+| [`docs/product/prd.md`](docs/product/prd.md) | Product requirements and open decisions (source of truth) |
+| [`docs/engineering/frontend.md`](docs/engineering/frontend.md) | Checklist of completed and remaining frontend items (44/68 done) |
+| [`docs/engineering/architecture.md`](docs/engineering/architecture.md) | Storage, sync, sharing models, and module boundaries |
+| [`docs/engineering/backend.md`](docs/engineering/backend.md) | Proposed backend design and step-by-step implementation lessons |
+| [`docs/assets/backend.html`](docs/assets/backend.html) | Interactive visual walkthrough of `docs/engineering/backend.md` |
+| [`docs/product/roadmap.md`](docs/product/roadmap.md) | Release milestones and Phase 0 decisions |
+| [`docs/engineering/stack.md`](docs/engineering/stack.md) | Dependency evaluation, license audit, and current frontend stack |
+| [`docs/product/monetization.md`](docs/product/monetization.md) | Early proposal only (no paid features or limits exist) |
 
 ---
 
@@ -327,6 +328,6 @@ When working on the repository locally:
 Zuno Docs is decided to be licensed under **AGPL-3.0** ([full text on gnu.org](https://www.gnu.org/licenses/agpl-3.0.html)). Two repository items remain pending before public release:
 
 - Adding a standalone `LICENSE` file to the repository root.
-- Recording whether the license is `"AGPL-3.0-only"` or `"AGPL-3.0-or-later"` (`PRD.md` §25 G).
+- Recording whether the license is `"AGPL-3.0-only"` or `"AGPL-3.0-or-later"` (`docs/product/prd.md` §25 G).
 
-All bundled runtime libraries use permissive open-source licenses (`MIT`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `OFL-1.1`). See [`STACK.md`](STACK.md) for the full dependency license audit.
+All bundled runtime libraries use permissive open-source licenses (`MIT`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `OFL-1.1`). See [`docs/engineering/stack.md`](docs/engineering/stack.md) for the full dependency license audit.

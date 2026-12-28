@@ -5,7 +5,7 @@ paths:
 
 # The front end
 
-`src/modules.test.ts` fails if a module uses one it may not. ARCHITECTURE.md, section 11, has the reasons.
+`src/modules.test.ts` fails if a module uses one it may not. docs/engineering/architecture.md, section 11, has the reasons.
 
 | Folder in `src` | What it holds | May use |
 |---|---|---|

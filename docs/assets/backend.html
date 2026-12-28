@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..700&family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
 <!--
   The backend plan for Zuno Docs, as pictures you can play. Open this file in a browser.
-  The plan itself is kept in BACKEND.md. Change it there first, then here, in `const plan` further down.
+  The plan itself is kept in backend.md. Change it there first, then here, in `const plan` further down.
   Colours and shapes follow src/ui/ui.css.
 -->
 <style>
@@ -541,16 +541,16 @@ footer.end { padding-block: 26px 44px; border-top: 1px solid var(--line); }
   </div>
 </div></section>
 
-<footer class="end"><div class="in"><p class="small">Written 25 December 2026 for Zuno Docs. The plan itself is kept in BACKEND.md, in the project folder. People and documents in the pictures are made up. Icons: Lucide, ISC License, © Lucide Icons and Contributors.</p></div></footer>
+<footer class="end"><div class="in"><p class="small">Written 25 December 2026 for Zuno Docs. The plan itself is kept in backend.md, in the project folder. People and documents in the pictures are made up. Icons: Lucide, ISC License, © Lucide Icons and Contributors.</p></div></footer>
 
 <script>
 /*
  * The backend plan for Zuno Docs, as plain data. The script after it draws the page. Written 2026-12-25.
  *
- * Status: a proposal. PRD.md says what is decided. If this differs from BACKEND.md, BACKEND.md counts. An `ask` is a question for the owner, followed by the suggested answer. With a date after it, that is what the owner decided.
+ * Status: a proposal. prd.md says what is decided. If this differs from backend.md, backend.md counts. An `ask` is a question for the owner, followed by the suggested answer. With a date after it, that is what the owner decided.
  *
  * A feature:
- *   at      release that brings it (ROADMAP.md)        ref    where the PRD or roadmap asks for it
+ *   at      release that brings it (roadmap.md)        ref    where the PRD or roadmap asks for it
  *   lanes   places in its picture, left to right       flow   steps: [from, to, what is said]
  *   keep    what stays on the device (me), in the owner's storage (st) and on Zuno's server (sv)
  *   build   the order to build it in                   wrong  [what can go wrong, what Zuno does]
@@ -1839,7 +1839,7 @@ const plan = {
     ['0.1', 'What has to keep working if Zuno’s server goes away?', 'Everything you write on your own, as in “What still works when something breaks”.'],
     ['0.1', 'What if a file is changed or removed outside Zuno?', 'Compare fingerprints, never overwrite, and ask before letting anything go.'],
     ['0.1', 'When does Zuno say “Saved”?', 'Only after your storage has confirmed it.'],
-    ['0.1', 'Which tools do we build the server with?', 'The ones listed under “Suggested tools”.'],
+    ['0.1', 'Which tools do we build the server with?', 'Partly decided 2026-12-28 (DEC-20261228-01, DEC-20261228-02): core backend in TypeScript + Node.js 24 + Hono 5 (foundation set up in server/); optional future AI service (1.1) in Python + FastAPI. Zod, SQLite driver, auth (Lesson 6) and CRDT (Lesson 4) are added when their lessons start.'],
     ['0.5', 'Which rules must be impossible to get round?', 'Opening, commenting and editing: the server enforces them. Copying and printing: only discouraged.'],
     ['0.5', 'Whose storage holds a team’s documents?', 'One that belongs to the team, not to an employee who may leave.'],
     ['0.5', 'How does one workspace hold several people?', 'Start with shared folders, which need nothing new. A workspace that belongs to a team can come later.'],

@@ -2,9 +2,22 @@
 
 **Decided 2026-12-25:** the front end is built with TypeScript and React, and things move with Framer Motion.
 
+**Decided 2026-12-28 (`DEC-20261228-01`, `2026-12-28T11:18:50+05:30`):**
+- **Status:** Approved
+- **Context:** Choosing the backend language while keeping the owner's future AI-engineering goals and Zuno's self-hosting / offline-collaboration needs in mind.
+- **Decision:** Build the core backend (`0.1–1.0`) in **TypeScript**, and build the future optional AI service (`1.1`) separately in **Python with FastAPI** (off by default, not built yet).
+- **Reasoning:** One language across frontend and core backend simplifies type sharing, self-hosting, and future JS/TS collaboration tooling (Yjs/Automerge/Hocuspocus). Isolating AI into an optional Python/FastAPI service enforces Zuno's rule that everything works with AI turned off, while giving clean Python/AI experience later.
+- **Alternatives considered:** Building the entire backend in Python/FastAPI (stronger single-stack AI focus, but adds cross-runtime friction with JS/TS CRDT/live-room tools and frontend type sharing).
+- **Consequences:** Core server libraries (`Node.js 24`, `Hono`, `Zod`, `SQLite`) remain proposed pending explicit confirmation; auth (Lesson 6) and CRDT/live rooms (Lesson 4) remain open.
+
+**Updated 2026-12-28 (`DEC-20261228-02`, `2026-12-28T11:20:20+05:30`):**
+- **Status:** Approved (minimal backend foundation set up)
+- **Decision:** Set up the core server foundation with **Node.js 24**, **Hono 5** (MIT), and **@hono/node-server 2.2** (MIT) in `server/`. Do **not** install `Zod`, SQLite drivers, auth libraries, or CRDT libraries until the lesson/feature that actually uses them.
+- **Consequences:** `server/app.ts`, `server/index.ts`, `server/app.test.ts`, and `.env.example` exist (`GET /api/health` on port `5281`). `Zod` and `SQLite` (`node:sqlite` built-in vs `better-sqlite3`) are next; auth (Lesson 6) and CRDT/live rooms (Lesson 4) remain open.
+
 **In use, not decided:** the front end also needed an editor, a build tool and fonts. Section 11 lists what it uses today and how hard each part would be to change.
 
-**Status of everything else:** on hold since 2026-12-24. Nothing else here is confirmed or ruled out, including Google Drive as the first storage service. The architecture is discussed first. Researched 2026-12-24. [BACKEND.md](BACKEND.md) suggests tools for the server in its section 9, which are on hold too; section 12 here has what I found while making it.
+**Status of everything else:** on hold since 2026-12-24. Nothing else here is confirmed or ruled out, including Google Drive as the first storage service. The architecture is discussed first. Researched 2026-12-24. [backend.md](backend.md) suggests tools for the server in its section 9, which are on hold too; section 12 here has what I found while making it.
 
 A *tech stack* is the set of programming languages and ready-made libraries a product is built from. Facts below link to their source. Versions and licenses come from the npm registry (the public library catalog) on the same date. Lines starting with **My view** are judgment.
 
@@ -144,7 +157,7 @@ There is no good free solution to adopt. A [free Tiptap add-on](https://github.c
 
 ## 10. If you approve
 
-1. Record the stack in PRD.md, ROADMAP.md and CLAUDE.md.
+1. Record the stack in prd.md, roadmap.md and CLAUDE.md.
 2. Build prototype 1, the merging test, first. It can change the plan more than anything else.
 3. Then prototypes 2 (pages) and 3 (long documents).
 
@@ -160,7 +173,7 @@ Added 2026-12-25, when the front end was built.
 | Building and running | Vite | MIT | In use. Easy to change |
 | Fonts | Geist, Geist Mono, Funnel Display and Noto Nastaliq Urdu, included in the app | OFL-1.1 | Part of the approved design |
 | Fonts to choose for your text | [Source Serif 4](https://fontsource.org/fonts/source-serif-4/about), [Atkinson Hyperlegible Next](https://fontsource.org/fonts/atkinson-hyperlegible-next/about), [Caveat](https://fontsource.org/fonts/caveat/about), [Noto Naskh Arabic](https://fontsource.org/fonts/noto-naskh-arabic/about) and [Frank Ruhl Libre](https://fontsource.org/fonts/frank-ruhl-libre), included too | OFL-1.1 | Approved 2026-12-26 |
-| Icons | Lucide. The 126 icons Zuno uses are copied into [icons.ts](src/ui/icons.ts) | ISC, some MIT | Part of the approved design |
+| Icons | Lucide. The 126 icons Zuno uses are copied into [icons.ts](../../src/ui/icons.ts) | ISC, some MIT | Part of the approved design |
 | Menus, dialogs and buttons | Our own, on top of features browsers already have | Ours | In use. Section 1 suggested React Aria, which wasn't needed so far |
 | Equations | [Temml](https://github.com/ronkok/Temml). It turns LaTeX into MathML, a form the browser draws by itself. Section 1 suggested KaTeX, which would add its own maths fonts | MIT | Approved 2026-12-26 |
 | Colours in code | [lowlight](https://github.com/wooorm/lowlight), which uses [highlight.js](https://github.com/highlightjs/highlight.js/blob/main/LICENSE). Section 1 suggested CodeMirror, a whole editor of its own | MIT, BSD-3-Clause | Approved 2026-12-26 |

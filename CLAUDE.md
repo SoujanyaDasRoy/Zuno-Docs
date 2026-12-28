@@ -1,128 +1,204 @@
-# Zuno Docs
+# Zuno Docs — Engineering Handbook
 
-Open-source, web-based document editor and workspace: Notion-style blocks plus word-processor-grade pages over one document, with live collaboration, offline editing and an asset library. Not a clone of Notion or Google Docs.
+Open-source, web-based document editor and workspace: Notion-style blocks and word-processor pages over a single document, with offline editing, an independent asset library, and planned collaboration. Not a clone of Notion or Google Docs.
 
-**Where it stands:** Phase 0. The front end runs and keeps documents only in the browser, but parts of it are dead or missing ([FRONTEND.md](FRONTEND.md)). There is no server yet, so no sign-in, sync or sharing. The backend is planned but not approved.
+**Standard:** *Every implementation should be as simple as reasonably possible, as structured as genuinely necessary, and as reliable as the existing application requires.*
 
-**Next step:** finish the front end, one part at a time, in the order of [FRONTEND.md](FRONTEND.md). The backend comes after it (decided 2026-12-25): the owner looks over [BACKEND.md](BACKEND.md), then lesson 1, saving the project with Git. Until that lesson this folder isn't a Git repository. It syncs with OneDrive, which can get in Git's way, so settle that first.
+---
 
-## Notes, and when to read them
+## 1. Current State & Working Notes
 
-| Note | When to read it |
+- **Stage:** Phase 0 — frontend baseline complete through Parts 1–3 (44/68 items in [docs/engineering/frontend.md](docs/engineering/frontend.md)); 24 items remain (Parts 4–6).
+- **Persistence today:** Browser-only (IndexedDB + `localStorage` for small UI preferences). A minimal Hono server foundation exists in `server/` (`GET /api/health` on port `5281`), with no database, sign-in, sync, or live sharing yet.
+- **Repository:** Git is initialized on `main`, tracking `origin` (`SoujanyaDasRoy/Zuno-Docs`) with baseline commit `cd4d813`. The folder sits under a `OneDrive` path, though the owner confirmed OneDrive is not syncing; do not enable sync for this folder without moving the repo first.
+- **Next step:** Confirm the remaining pre-0.1 decisions ([docs/product/prd.md](docs/product/prd.md) §25, [docs/engineering/backend.md](docs/engineering/backend.md) §8) and continue [docs/engineering/backend.md](docs/engineering/backend.md) §7 with **Lesson 3 ("A notebook" — SQLite)**, choosing between built-in `node:sqlite` (experimental warning in Node 24) and `better-sqlite3`. Add the standalone AGPL-3.0 `LICENSE` file before accepting contributions.
+
+### Documentation map (read before acting)
+
+| File | When to read it |
 |---|---|
-| [PRD.md](PRD.md) | Before working on a feature: read its section (`§` numbers). It is the source of truth. If this file disagrees, the PRD wins; fix this file |
-| [ROADMAP.md](ROADMAP.md) | Before starting anything new: its release, what to decide first, and when it counts as done |
-| [FRONTEND.md](FRONTEND.md) | Before changing a screen: everything that is dead, stuck or missing, what it has to do instead, and the order. When a line is finished, change it to **Works** |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Before touching storage, sync, accounts or sharing. Only its "Decided" lines are decided |
-| [BACKEND.md](BACKEND.md) | Before building a backend feature. It is long: read sections 1 to 8, then search for the feature's name. A proposal |
-| [docs/backend-plan.html](docs/backend-plan.html) | To show the owner a feature as pictures they can play. BACKEND.md is the original: change it first, then the same words here |
-| [STACK.md](STACK.md) | Before adding or choosing a tool. Only TypeScript, React and Framer Motion are decided; nothing else is chosen or ruled out. Section 11 lists what the app uses today |
-| [MONETIZATION.md](MONETIZATION.md) | When a paid edition comes up. A proposal: don't build paid features, license checks or usage limits |
+| [docs/product/prd.md](docs/product/prd.md) | Before working on a feature (read its `§` section). **Source of truth** — if this file disagrees, `docs/product/prd.md` wins; fix this file. |
+| [docs/product/roadmap.md](docs/product/roadmap.md) | Before starting new scope: release order, "Decide first" items, and done criteria. |
+| [docs/engineering/frontend.md](docs/engineering/frontend.md) | Before changing a screen: completed vs. dead/stuck/missing items. Update finished rows to **Works**. |
+| [docs/engineering/architecture.md](docs/engineering/architecture.md) | Before touching storage, sync, accounts, sharing, or module boundaries. Only **Decided** lines are approved. |
+| [docs/engineering/backend.md](docs/engineering/backend.md) | Before backend work (read §1–§8, then search by feature name). Currently a **proposal**, not approved. |
+| [docs/assets/backend.html](docs/assets/backend.html) | Interactive visual walkthrough of `docs/engineering/backend.md`. When changing backend plan text, update `docs/engineering/backend.md` first, then mirror it here. |
+| [docs/engineering/stack.md](docs/engineering/stack.md) | Before adding or selecting libraries. Approved stack decisions are at the top; §11 lists what the app currently uses. |
+| [docs/product/monetization.md](docs/product/monetization.md) | Only when discussing a paid edition. Proposal only — do not build paid features, license checks, or usage limits. |
+| [.claude/rules/front-end.md](.claude/rules/front-end.md) | Before editing anything under `src/` (module-specific editor, CSS, and safety rules live there — do not duplicate them here). |
 
-- In the PRD, "must", "should" and "required" are requirements. "Potential", "could" and "to consider" are candidates: confirm them before building.
-- Build only what the current stage covers. If a request belongs to a later one, say so first.
-- Never settle an open question silently in code. Ask, then record the answer in the note that asked it. Open questions are in PRD §25, under "Decide first" in the roadmap, in ARCHITECTURE section 9 and in BACKEND section 8. Examples: storage providers, sign-in providers, when Zuno says "saved", permission levels, ownership transfer, custom fonts, AGPL "3 only" or "or later".
+### Working with the owner
 
-## Working with the owner
+- The owner is learning while building Zuno. Use plain words, define new technical terms the first time they appear, and use diagrams when clearer than prose.
+- Include a clear recommendation with every question. Ask the single most important question first.
+- Build the backend one lesson at a time in the order of [docs/engineering/backend.md](docs/engineering/backend.md) §7, waiting for the owner before advancing:
+  1. Show what it does and why (with a diagram), and agree on it.
+  2. Build the smallest piece with visible output.
+  3. Let the owner run it, change something, and break it on purpose.
+  4. Review the new concepts together, then update **Current State** above.
 
-- The owner is learning while Zuno gets built. Use plain words, explain a technical term the first time, and draw it when a picture says it better.
-- Give a recommendation with every question, and ask the most important one first.
-- **Build the backend together, one lesson at a time,** in the order of BACKEND section 7. Wait for the owner before starting the next one.
-  1. Show what it does and why, with a picture, and agree on it.
-  2. Build the smallest piece that does something they can see.
-  3. Let them run it, change something and break it on purpose.
-  4. Go over the new words together, then update "Next step" above.
+---
 
-## How to work
+## 2. Core Engineering Philosophy
 
-Adapted from [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (MIT). These favor caution over speed; use judgment on trivial tasks.
+1. **Human-first code.** Optimize for a developer reading, debugging, and modifying the code without AI assistance. Make control flow obvious, responsibilities clear, names meaningful, and related logic co-located. Avoid indirection that forces jumping across many files to trace a simple action.
+2. **Minimum necessary code.** Prefer fewer lines of straightforward code over verbose boilerplate, redundant variables, trivial wrappers, or repetitive transforms. Reuse native platform/language features and existing helpers. *Minimum necessary code* never means cryptic code.
+3. **Minimum necessary logic.** Solve simple problems simply. Avoid unnecessary branches, redundant validation, intermediate passes, speculative generalization, or defensive guards for impossible states. Every branch and step must earn its place.
+4. **Meaningful architecture.** Do not measure quality by file count, patterns, or abstraction layers. Avoid premature abstractions, empty service layers, excessive component splitting, or generic frameworks for single use cases. Follow the repo's existing modular layout.
+5. **Readability and maintainability.** Prefer explicit logic over clever tricks. Keep functions focused and nesting shallow. Use accurate TypeScript types. Comment *why* (constraints, invariants, non-obvious browser quirks), never *what* the code already says. Keep docs aligned with reality.
 
-- **Think before coding.** State your assumptions. If a request has several readings, show them instead of picking one silently. If something is unclear, stop, name it and ask. If a simpler way exists, say so.
-- **Simplicity first.** Write the least code that solves the problem: no unrequested features or options, and no abstractions for single-use code. If 200 lines could be 50, rewrite them.
-- **Handle what really happens here.** Lost connections, sync conflicts, crashes mid-save and damaged imports always need handling. Errors that can't happen don't.
-- **Surgical changes.** Every changed line traces to the request. Match the style around it. Remove what your own change left unused, and mention older dead code instead of deleting it.
-- **Work toward a check.** Turn the task into something that can pass or fail. For a bug, first write a test that shows it. For several steps, give a short plan with a check for each, and keep going until they pass.
+---
 
-## Rules that must never break
+## 3. Mandatory Development Workflow
 
-Breaking one of these is a bug, whatever is being built.
+Scale effort to the task — keep trivial fixes lightweight, and apply every step for meaningful changes:
 
-**Data preservation (§14, §15, §24)**
-- Never silently lose or overwrite user content. This outranks automatic conflict resolution.
-- Edits save locally first and sync after reconnecting, with sync status visible.
-- Merge automatically when safe. Otherwise keep both versions and let users compare, choose or combine them.
-- Restoring an old version keeps the current one and the rest of the history.
-- Deleted documents stay recoverable in the Recycle Bin for 30 days.
+**Understand → Inspect → Analyse → Plan → Implement → Verify → Review**
 
-**Storage (§3.4)**
-- Zuno never stores or hosts users' files, including assets and version history. They live on the user's device, in cloud storage the user connects, or on the user's own server.
-- Content of a shared document may pass through a Zuno server while people use it, but is never stored there. Unshared documents never pass through it.
-- Zuno's service may keep a storage key only for people who share, and that key must not reach their unshared documents.
-- If a feature seems to need a Zuno-hosted copy of document content, stop and ask.
-- Files can be changed, moved or deleted outside Zuno. Handle that without losing work.
-- People can host Zuno themselves, so don't depend on a service that only one cloud vendor offers.
+1. **Understand** the exact requirement; surface ambiguities and ask rather than guessing silently.
+2. **Inspect** the existing code, tests, and governing docs (`docs/product/prd.md`, `.claude/rules/front-end.md`, decision records).
+3. **Analyse** dependencies, callers, data flows, workarounds, and potential regressions across modules.
+4. **Plan** the simplest safe change with a concrete pass/fail check (for bugs, reproduce with a failing test first when practical).
+5. **Implement** only changes traceable to the request. Leave unrelated code alone; report older dead code instead of silently deleting it.
+6. **Verify** new and affected existing behavior: type-check, relevant tests, `npm test`, builds when relevant, and visual checks across light/dark themes and phone widths for UI work.
+7. **Review** your diff against §8 below and strip out unnecessary complexity before finishing.
+8. **Report** plainly what changed, what was verified, and what remains unverified.
 
-**Accounts, access and security (§3, §13, §16, §23.3)**
-- The server checks every request for who may do what. Hiding a button protects nothing.
-- Signing in with a provider is separate from granting access to that provider's storage.
-- Each workspace has its own account, with its own settings and storage connections. Several accounts can be signed in at once and switched between.
-- Guests (no account) can view shared documents, and comment only if the owner turns it on. They can never edit.
-- Editor access on a folder applies to the documents and subfolders inside it. Other inheritance is undecided.
-- Keep these apart: sharing permissions, read-only access, edit locks (document, section or block) and document passwords.
-- Download, print and copy restrictions are deterrents. Never present them as guaranteed protection.
-- The project's own keys and passwords go only in `.env`, which Git ignores: never in code, notes, tests, logs or anything the browser downloads.
+---
 
-**One document, two modes (§7)**
-- Canvas and Paginated show the same document. Switching never duplicates it or discards content.
-- Canvas is the default: an infinite, vertically flowing block document, *not* a free-position design canvas.
-- The document model is structured rich content. Markdown is an input method and an optional source view, not the storage format.
+## 4. Decision History & Context Preservation
 
-**Organization (§5) and languages (§19)**
-- A document has exactly one primary location. Tags, not multiple folders, organize across folders.
-- Internal links produce backlinks.
-- Right-to-left and mixed-direction text work everywhere text appears.
+Do not settle open product or architecture questions silently in code. Ask, wait for explicit approval, and record the outcome in the **existing document that owns that topic** — do not create a new decision directory or ad-hoc markdown files unless the owner requests one.
 
-**Assets (§11)**
-- Library assets exist independently of documents. Removing an image from a document doesn't delete the asset.
-- Never silently change embedded metadata. Keep original and user-added metadata distinguishable.
-- Show missing metadata as unavailable; never infer it. GPS and other sensitive fields respect access permissions.
+**Where decisions live today:**
+- Product, editor, storage, licensing, and open questions → [docs/product/prd.md](docs/product/prd.md) (§25 and the owning `§` section)
+- Release scope and phase gates → [docs/product/roadmap.md](docs/product/roadmap.md)
+- Architecture & sharing models → [docs/engineering/architecture.md](docs/engineering/architecture.md) (§9 and "Decided" lines)
+- Backend design choices → [docs/engineering/backend.md](docs/engineering/backend.md) (§8 "Your answer" column)
+- Stack approvals → [docs/engineering/stack.md](docs/engineering/stack.md)
 
-**AI (§12)**
-- Everything works with AI turned off.
-- AI edits appear as suggestions the user can accept, reject or edit first. They never overwrite text directly.
+**Record format for important decisions:**
+- Unique identifier (e.g. `DEC-YYYYMMDD-NN` or the owning section reference)
+- Exact timestamp with timezone (ISO-8601, e.g. `2026-12-28T10:53:55+05:30` — never fabricate historical timestamps; if an older record only has a date, keep that date as written)
+- Status (`Proposed` | `Approved` | `Superseded` | `Rejected`)
+- Context, Decision, Reasoning, Alternatives considered, Consequences
+- Reference to any superseded decision
 
-**License (§22)**
-- Zuno is AGPL-3.0. Don't merge outside code unless its author has signed the contributor license agreement.
-- Check a library's license before adding it. Ask before using GPL, AGPL or a non-open-source license; it could rule out a commercial edition later.
+**Precedence rules:**
+- The latest **explicitly approved** decision overrides older conflicting ones.
+- Never silently delete older decisions — mark them `Superseded` and preserve the historical reasoning.
+- Keep proposals clearly separated from approved decisions. Never treat AI suggestions (e.g. lines in `docs/engineering/backend.md`, `docs/engineering/stack.md`, or `docs/product/monetization.md`) as approved.
+- When an approved decision changes, update every affected doc so they do not contradict each other. Do not write decision records for routine implementation choices.
 
-## Quality bar (§18, §23, §24)
+---
 
-- **Simple first:** a new user can start writing without a tutorial. Advanced controls appear when needed; Canvas controls stay minimal.
-- **Fast:** startup, typing and navigation stay responsive with long documents, large workspaces and large assets.
-- **Accessible:** keyboard-only use, screen readers, adjustable text size, high contrast.
-- **Every screen size:** mobile and tablet layouts are designed for touch, not squeezed desktop ones.
-- **Both themes:** light and dark, in the look chosen in §20. Content comes before decoration.
-- **Modular:** new features don't make the editor's core more complex.
+## 5. Change Impact Analysis & Root-Cause Discipline
 
-## Out of scope
+Before modifying existing code:
+- Read the actual implementation and trace its callers, dependents, and data flow — never assume a change is isolated to one file.
+- Check for hidden assumptions and deliberate workarounds (e.g. why `disk.ts` splits IndexedDB into two databases, or why `newId` avoids `crypto.randomUUID`).
+- Preserve existing contracts, stored data shapes, and backward compatibility with documents saved by earlier versions unless a migration or breaking change is explicitly approved.
 
-- Spreadsheet formulas and calculations: they belong to the separate Zuno Sheets (§8.6, §21). Tables and charts in documents are in scope.
-- Task management beyond checklists (§8.3), document summarization (§12.5), and email notifications as an initial requirement (§13.7).
-- Full editing of every listed file format. Say for each one: native editing, import and conversion, or attachment and preview (§10).
+When fixing a bug:
+1. Reproduce or clearly understand the failure mode.
+2. Trace it to its root cause instead of patching symptoms.
+3. Inspect neighboring code for the same pattern.
+4. Understand why any existing workaround exists before replacing it.
+5. Apply the smallest safe fix, check side effects, and verify with a test or clear reproduction check.
 
-## Commands
+Never accumulate chains of temporary workarounds.
 
-Tested with Node.js 24.
+---
 
-- `npm install`: once, after a fresh copy.
-- `npm run dev`: run the app at http://localhost:5280. The port is fixed because the browser keeps documents per address.
-- `npm test`: check the types, then run every test. For one file: `node --test src/library/library.test.ts`.
-- `npm run build`: make the version to publish, in `dist/`.
+## 6. Non-Negotiable Product Invariants
 
-Before calling a change finished, run `npm test`. If it changes a screen, also look at that screen in both themes and at phone width.
+Breaking any of these is a bug, regardless of task:
 
-## Where the code is
+- **Data preservation ([docs/product/prd.md](docs/product/prd.md) §14, §15, §24):** Never silently lose or overwrite user content. Local edits save first and sync after reconnect with visible status. Merge automatically only when safe; otherwise preserve both versions. Restoring an old version keeps the current version and history. Deleted items remain recoverable in the Recycle Bin for 30 days.
+- **Storage ownership (§3.4):** Zuno never stores or hosts users' files, assets, or version history. Data lives on the device, in user-connected cloud storage, or on the user's server. Shared document content may pass through a Zuno server in use without being stored; unshared documents never pass through it. Any server-held storage key for sharing must not reach unshared documents. Stop and ask if a design seems to require a Zuno-hosted copy. Handle files modified, moved, or deleted outside Zuno without data loss. Do not depend on single-vendor cloud features (self-hosting is required).
+- **Accounts, access & security (§3, §13, §16, §23.3):** Separate sign-in identity from storage permissions. One account per workspace; multiple accounts may stay signed in and switch. Guests (no account) may view shared docs and comment only when enabled — never edit. Editor access on a folder applies to documents and subfolders inside it (other inheritance is undecided). Keep sharing permissions, read-only access, edit locks, and document passwords distinct. Frame download/print/copy limits honestly as deterrents.
+- **One document, two modes (§7):** Canvas (default vertical block flow — *not* a free-form design canvas) and Pages display the same structured rich-content document. Switching never duplicates or discards data. Markdown is an input method and optional source view, not the storage format.
+- **Organization (§5) & languages (§19):** One primary folder per document; tags organize across folders. Internal links produce backlinks. Right-to-left and mixed-direction text work everywhere text appears.
+- **Assets (§11):** Assets exist independently of documents; removing a media block never deletes the asset. Never silently alter embedded metadata. Show missing metadata as unavailable — never infer it. Sensitive metadata (e.g. GPS) respects access permissions.
+- **AI (§12):** Every workflow functions with AI disabled. Future AI edits arrive strictly as suggestions (accept/reject/edit), never direct overwrites.
+- **License & scope (§22):** AGPL-3.0; do not merge outside code without a signed contributor license agreement. Check every library license before adding it — ask before introducing GPL, AGPL, or non-open-source packages. In [docs/product/prd.md](docs/product/prd.md), "must/should/required" are requirements; "potential/could/to consider" need confirmation. Build only what the current stage covers.
 
-One app in `src`, split into modules. `.claude/rules/front-end.md` says what each module may use. It should load by itself when you open a file in `src`; if it didn't, read it before changing anything there.
+**Explicitly out of scope:** Spreadsheet formulas/calculations (separate Zuno Sheets product, §8.6, §21), task management beyond checklists (§8.3), document summarization (§12.5), email notifications as an initial requirement (§13.7), and native editing of every listed file format (§10 — state clearly whether each format is edited, imported/converted, or previewed/attached).
 
-Keep this file under 150 lines. A rule that matters for only one part of the code goes in `.claude/rules/`, with `paths` at the top.
+---
+
+## 7. Project-Specific Engineering Standards
+
+Only conventions grounded in this repository are listed below. Backend/server/API standards will be expanded as those layers are decided and built.
+
+### Frontend & Component Architecture
+- **Stack:** TypeScript 7 (`strict`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `allowImportingTsExtensions`, `noUnusedLocals`, `noUnusedParameters`), React 19, Vite 8, Motion, Tiptap 3 / ProseMirror, plain CSS.
+- **Module boundaries (enforced by [src/modules.test.ts](src/modules.test.ts)):**
+  - `src/library` and `src/ui` import no other module.
+  - Screen modules (`home`, `editor`, `assets`, `search`, `share`, `settings`) import only `library` and `ui`.
+  - `src/app` is the only module that wires screens together.
+- **UI primitives:** Custom browser-native components live in `src/ui`. Keep styling driven by theme tokens in `src/ui/ui.css`; do not hardcode colors. Fragment components only when separation improves clarity or reuse.
+- **Editor & layout rules:** Follow [.claude/rules/front-end.md](.claude/rules/front-end.md) for `editor/` constraints (fixed-size pagination measurement, `after()` insertion, `figure.ts` caption guard, `rem` vs `--px`, `void` before `scrollTo`/`scrollIntoView`, `soon()` placeholders).
+- **Quality bar:** Simple first (progressive disclosure), keyboard-only usable, screen-reader accessible, high contrast, adjustable text size, reduced-motion safe, touch-friendly phone/tablet layouts, and verified in both light and dark themes.
+
+### State Management
+- **No external state library.** Workspace state uses React's `useSyncExternalStore` in [src/library/library.ts](src/library/library.ts); small shared UI signals use [src/ui/shared.ts](src/ui/shared.ts).
+- **All workspace mutations** go through [src/library/library.ts](src/library/library.ts), never straight to IndexedDB or `localStorage`.
+- `localStorage` holds only small `zuno.*` preferences (e.g. `zuno.theme`, `zuno.size`, `zuno.strong`, `zuno.keys`, `zuno.tools`, `zuno.you`, `zuno.space`, `zuno.list`, `zuno.started`) — never documents or assets.
+- Cross-tab updates propagate via `BroadcastChannel('zuno')`; handle races through `rev` checks rather than assuming a single open tab.
+
+### Persistence & Database Design
+- **Today (client-side):** [src/library/disk.ts](src/library/disk.ts) is the sole IndexedDB gateway. Keep it isolated so future storage adapters plug in without rewriting screens.
+  - Deliberately uses two databases (`zuno`: `docs`, `folders`, `tags`, `pictures`; `zuno-more`: `versions`, `notes`) so adding stores never blocks tabs running older versions, and note edits never rewrite large media blobs.
+  - Saves are per-record with `durability: 'strict'`. `writeDoc` enforces optimistic concurrency via `rev`. `onclose` clears the cached handle so saves recover after cleared site data.
+  - Generate IDs with `crypto.getRandomValues` (`newId`), not `crypto.randomUUID`, so self-hosted HTTP deployments work without a secure context.
+- **Server database:** Not chosen or built yet ([docs/engineering/backend.md](docs/engineering/backend.md) and [docs/engineering/stack.md](docs/engineering/stack.md) hold proposals only).
+
+### Backend, API, Auth & Authorization *(foundation only)*
+- Core server foundation lives in `server/` (`app.ts` routes, `index.ts` Node entrypoint, `app.test.ts` tests) using **TypeScript + Node.js 24 + Hono 5 + `@hono/node-server`**. Do not add database, auth, validation, or CRDT packages until the lesson/feature that needs them is approved ([docs/product/prd.md](docs/product/prd.md) §25, [docs/engineering/backend.md](docs/engineering/backend.md) §8).
+- Keep it a modular monolith (single deployable program, vendor-neutral for self-hosting), keep `server/` and `src/` cleanly separated (no importing browser modules from `server/` or server modules from `src/`), enforce every authorization check on the server, separate identity from storage grants, and keep secrets strictly in `.env` (gitignored — copy from `.env.example`; never in code, docs, tests, logs, or client bundles).
+
+### Validation & Error Handling
+- **Validate at real boundaries:** imported files (encoding, structure, 200 MB cap in `src/editor/open.ts`), external data, user-supplied names, and `viewType` allowlists. Skip redundant checks on trusted internal types.
+- **Real failure modes must be handled honestly:** lost connections, sync/tab conflicts, storage full/blocked/cleared mid-save, and corrupt imports. Never swallow errors silently or display fake success (e.g. never say "Sent" or "Saved" when nothing was sent or saved).
+- Surface save failures via `stuck` state and retry safely (`library.ts`). Catch unexpected errors visibly (`console.error` + clear user-facing message explaining what stayed safe).
+
+### Security
+- **Untrusted file rendering:** Never open HTML, SVG, or XML in an app tab (scripts could read IndexedDB). Gate previews strictly through `viewType` in `src/library/files.ts`; offer everything else as a download only.
+- **Referrer & secrets:** Preserve `<meta name="referrer" content="no-referrer" />` in `index.html`. Never commit `.env`, `*.pem`, `*.db`, tokens, or credentials.
+
+### Performance
+- Keep startup, typing, and navigation smooth on long documents and large workspaces (baseline benchmarks in [docs/engineering/stack.md](docs/engineering/stack.md) §11).
+- Lazy-load heavy optional libraries (`mammoth`, `docx`, `temml`, `lowlight`). Keep metadata/notes separated from binary file blobs. Measure before introducing optimizations.
+
+### Testing & Verification
+- **Command:** `npm test` runs `tsc && node --test "src/**/*.test.ts" "server/**/*.test.ts"` (requires **Node.js 24+**). Single file: `node --test server/app.test.ts` or `node --test src/library/library.test.ts`.
+- Node runs `.test.ts` files directly without a bundler: value imports need explicit `.ts` extensions, and `.tsx` cannot be imported — keep testable logic in `.ts` files.
+- [src/modules.test.ts](src/modules.test.ts) must keep passing; update it only when a new top-level module is intentionally approved.
+- For bugs, write a test demonstrating the failure before fixing it when feasible.
+- A passing build or `tsc` does not prove workflows work — verify affected flows directly (and for UI changes, check light/dark themes and phone width).
+
+### Build & Deployment
+- `npm run dev`: Vite dev server on fixed port **`5280`** (`strictPort: true` in [vite.config.ts](vite.config.ts) because IndexedDB is origin-scoped).
+- `npm run dev:server`: Node 24 backend server (`--watch --env-file-if-exists=.env`) on port **`5281`** (`PORT` override in `.env`).
+- `npm run build`: type-checks `src/`, `server/`, and `vite.config.ts`, and emits the frontend bundle to `dist/` (gitignored).
+- `npm run preview`: serves `dist/` on port `5280`.
+- No deployment pipeline or server container exists yet. Keep `node_modules/`, `dist/`, `.env`, `*.db`, and local agent files out of Git (see `.gitignore`).
+
+---
+
+## 8. Final Code Review Checklist
+
+Before reporting a change complete:
+
+- Is the change unnecessarily complex, or could straightforward code achieve the same result?
+- Is every new file, abstraction, function, branch, and variable genuinely justified?
+- Can a human follow the execution flow without jumping through unnecessary layers?
+- Are there redundant validations, transformations, or duplicate logic?
+- Did we preserve existing behavior, contracts, and unrelated code?
+- Did we fix root causes rather than adding a workaround?
+- Were relevant tests, type checks, and (for UI) light/dark/mobile checks actually run?
+- Are any assumptions or unverified checks stated explicitly?
+- Do affected docs (`docs/engineering/frontend.md`, `docs/product/prd.md`, `docs/product/roadmap.md`, `docs/engineering/backend.md`) still match the code?
+
+Remove unnecessary complexity before finishing.

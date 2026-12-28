@@ -1,15 +1,15 @@
 # Backend plan for Zuno Docs
 
-**Status:** a proposal, written 2026-12-25. None of it is built yet, and nothing in it is decided unless it says so. [PRD.md](PRD.md) holds what is decided.
+**Status:** a proposal, written 2026-12-25. None of it is built yet, and nothing in it is decided unless it says so. [prd.md](../product/prd.md) holds what is decided.
 
 The *backend* is the part of Zuno that you don't see: the server, and everything that saves, syncs and shares. This note says how it could work, feature by feature, and in which order we build it together.
 
 How to read this:
 
 - **The drawings** go from top to bottom. Follow the numbers. Each arrow starts at whoever is speaking, and each place keeps its colour.
-- **Drawings that show up as code** mean that your viewer can't draw them. GitHub and Obsidian can. The [picture page](docs/backend-plan.html) shows the same plan in any browser, with steps you can play. If the two ever differ, this note counts.
+- **Drawings that show up as code** mean that your viewer can't draw them. GitHub and Obsidian can. The [picture page](../assets/backend.html) shows the same plan in any browser, with steps you can play. If the two ever differ, this note counts.
 - **"My suggestion"** and "I" mean Claude, who wrote this plan. You decide.
-- New words are explained in [section 11](#11-new-words). `§` numbers point to [PRD.md](PRD.md).
+- New words are explained in [section 11](#11-new-words). `§` numbers point to [prd.md](../product/prd.md).
 
 **Contents**
 
@@ -313,7 +313,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 | What has to keep working if Zuno's server goes away? | Everything you write on your own, as in [section 6](#6-what-still-works-when-something-breaks). |  |
 | What if a file is changed or removed outside Zuno? | Compare fingerprints, never overwrite, and ask before letting anything go. |  |
 | When does Zuno say "Saved"? | Only after your storage has confirmed it. |  |
-| Which tools do we build the server with? | The ones listed in [section 9](#9-suggested-tools). |  |
+| Which tools do we build the server with? | The ones listed in [section 9](#9-suggested-tools). | **Partly decided 2026-12-28 (`DEC-20261228-01`, `DEC-20261228-02`):** core backend in **TypeScript + Node.js 24 + Hono 5** (foundation set up in `server/`); optional future AI service (`1.1`) in **Python + FastAPI**. `Zod` and `SQLite` driver (`node:sqlite` vs `better-sqlite3`) are added when their lessons start; auth (Lesson 6) and CRDT (Lesson 4) remain open. |
 | [Sign in](#sign-in): Which sign-in comes first? | Google. It stays a separate question from storage, as the PRD asks. |  |
 | [Connect your storage](#connect-your-storage): Which storage comes first? | Google Drive. I expect most people to have it already, and this permission needs only Google's lightest review. |  |
 | [Two devices, one document](#two-devices-one-document): Which tool joins the changes? | Yjs, if it passes prototype 1. Otherwise Automerge. |  |
@@ -377,7 +377,7 @@ You don't have to answer these now. I ask each one when we get there. When you d
 
 ## 9. Suggested tools
 
-Suggestions only. All of them are free, and none of them blocks a paid edition later. [STACK.md](STACK.md) has the research behind them.
+Suggestions only. All of them are free, and none of them blocks a paid edition later. [stack.md](stack.md) has the research behind them.
 
 | Job | Suggestion | Why | License |
 |---|---|---|---|
@@ -468,7 +468,7 @@ Suggestions only. All of them are free, and none of them blocks a paid edition l
 
 # Every feature, step by step
 
-The releases come from [ROADMAP.md](ROADMAP.md). To find a feature, search for its name or use the list at the top. 0.7 has no part here, because footnotes, citations and charts need no backend.
+The releases come from [roadmap.md](../product/roadmap.md). To find a feature, search for its name or use the list at the top. 0.7 has no part here, because footnotes, citations and charts need no backend.
 
 ## 0.1 Write
 
