@@ -86,6 +86,9 @@ export function createAuth(
     trustedOrigins: [frontendURL, baseURL],
     database: prismaAdapter(db, { provider: 'postgresql' }),
 
+    // A sign-in that took too long or was opened twice ends on Zuno's page, not on Better Auth's own error page.
+    onAPIError: { errorURL: new URL('/sign-in/', frontendURL).href },
+
     // Keep auth self-contained with zero usage data sent to Better Auth.
     telemetry: { enabled: false },
 

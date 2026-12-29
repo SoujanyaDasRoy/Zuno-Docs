@@ -26,6 +26,7 @@ import { fileName, hand, takeOut } from '../library/takeout.ts';
 import { count } from '../library/text.ts';
 import type { Doc } from '../library/types.ts';
 import { ask } from '../ui/Ask.tsx';
+import { didntLoad, sayWhy } from '../ui/late.ts';
 import { toast, working } from '../ui/Toast.tsx';
 import { go, leave } from './route.ts';
 
@@ -251,7 +252,8 @@ export async function downloadAll() {
     toast('Your ZIP file is with your other downloads.');
   } catch (error) {
     console.error(error);
-    toast('Zuno couldn’t make the ZIP file. It may be too big for this browser. You can still download documents one by one.');
+    if (didntLoad(error)) void sayWhy();
+    else toast('Zuno couldn’t make the ZIP file. It may be too big for this browser. You can still download documents one by one.');
   }
 }
 

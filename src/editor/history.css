@@ -76,3 +76,25 @@
 .dock.walk-c > span { display: block; padding: 0; line-height: 1.25rem; }
 .dock.walk-c b { display: block; font-size: 0.9375rem; font-weight: 600; }
 .dock.walk-c small { display: block; line-height: 1.125rem; }
+
+/* Two versions next to each other. What you keep has the colour of its side and a tick, what you leave out is crossed out. */
+.versus { position: relative; flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.versus > .lay-d { padding: 62px 26px 60px; }
+.versus > .lay-d + .lay-d { border-inline-start: 1px solid var(--border); }
+.versus .sheet-o { padding: 40px 36px 60px; }
+.versus .sheet-o .title { font-size: calc(34 * var(--px)); }
+.versus .tab small { font-weight: 400; font-size: 0.8125rem; }
+.versus [data-n] { --mine: var(--c-soft); --line: none; --ink: var(--foreground); --sign: '\2713'; --says: '\2713\2002Only here'; cursor: pointer; }
+.versus .sheet-o :is(ins, del) { background: var(--mine); color: var(--ink); text-decoration: var(--line); }
+.versus .sheet-o :is(ins, del) .sign-1::before { content: var(--sign); color: var(--ink); }
+.versus .sheet-o :is(.came-in, .came-out) { --went: var(--mine); }
+.versus .sheet-o :is(.came-in, .came-out)::before { content: var(--says); background: var(--foreground); }
+.versus > .walk-c { position: absolute; inset-inline: 0; }
+.versus > .walk-c .seg { margin-inline-end: 6px; }
+.ph .versus > .lay-d { padding: 52px 18px 150px; }
+.ph .versus > .walk-c { inset: auto 10px calc(10px + env(safe-area-inset-bottom)); }
+.ph .versus > .dock.walk-c { flex-wrap: wrap; justify-content: flex-start; }
+.ph .versus > .walk-c > span { flex: 1; }
+.ph .versus > .walk-c .seg { order: 1; flex: 1 0 100%; display: flex; margin: 4px 0 0; }
+.ph .versus > .walk-c .seg button { flex: 1; height: 44px; }
+.ph .ph-bar .btn.primary { padding: 0 12px; font-size: 0.875rem; color: var(--primary-foreground); }

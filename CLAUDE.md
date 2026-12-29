@@ -20,10 +20,12 @@ accessibility, or maintainability.*
 
 ## 1. Current State & Working Notes
 
--   **Stage:** Phase 0 --- frontend baseline complete through Parts 1--3
-    (44/68 items in
-    [docs/engineering/frontend.md](docs/engineering/frontend.md)); 24
-    items remain (Parts 4--6).
+-   **Stage:** Phase 0 --- frontend Parts 1--3 are complete, plus most
+    of Part 4 and the two-version compare screen from Part 5 (50/68
+    items in
+    [docs/engineering/frontend.md](docs/engineering/frontend.md)); 18
+    items remain, nearly all waiting for the server or the storage
+    design. The owner builds the backend themself.
 -   **Persistence today:** Frontend is browser-only (IndexedDB +
     `localStorage` for small UI preferences). Backend in `server/` has
     Hono 5 + **PostgreSQL 17 (Docker) + Prisma 7.10.1** set up on port
@@ -42,8 +44,16 @@ accessibility, or maintainability.*
     Discord on Postgres, `DEC-20261228-05`; safe `/api/me` and
     `/api/sessions` routes hiding `session.token`; real socket IP
     capture; `vite.config.ts` `/api` proxy + `src/library/auth.ts`
-    client bridge). **Hosting & storage (`DEC-20261229-02`):** static
-    frontend on **Cloudflare Pages** (`$0`, no credit card); `0.1`
+    client bridge). The frontend for it is built on branch
+    `feat/home-and-sign-in` (`DEC-20261229-03`): public home page `/`,
+    `/sign-in/`, `/sign-up/`, the app at `/app/`, and the account in the
+    bottom-left corner. Signing in moves no documents. The local
+    `.env` has keys for all three; only Google was ever signed in with
+    for real, before these pages existed.
+    **Hosting & storage (`DEC-20261229-02`):** static
+    frontend on **Cloudflare Pages** (`$0`, no credit card; build with
+    `npx vite build`, folder `dist`, Node 24 from `.node-version`,
+    optional `SITE` for the link picture); `0.1`
     backend finalists **Leapcell + Neon Postgres** vs. **Cloudflare
     Workers + Hyperdrive + Neon** (`$0`, no card); `0.1` storage =
     IndexedDB + local/NAS folder picker + **S3-compatible** (Cloudflare
@@ -51,8 +61,8 @@ accessibility, or maintainability.*
     `0.2` Docker `server/files`; `0.8` Nextcloud/WebDAV; **Google Drive
     (`drive.file`)** publicly once community support funds a verified
     domain. **Next:** finalize storage/sync architecture design, then
-    wire frontend Sign-In & storage/sync. Add the standalone AGPL-3.0
-    `LICENSE` file before accepting contributions.
+    build storage/sync. The AGPL-3.0 text is in `LICENSE`; outside
+    code still waits for the contributor license agreement.
 
 ### Documentation map (read before acting)
 
@@ -353,7 +363,7 @@ Breaking any of these is a bug, regardless of task:
 -   **AI (§12):** Every workflow functions with AI disabled. Future AI
     edits arrive strictly as suggestions (accept/reject/edit), never
     direct overwrites.
--   **License & scope (§22):** AGPL-3.0; do not merge outside code
+-   **License & scope (§22):** AGPL-3.0-only; do not merge outside code
     without a signed contributor license agreement. Check every library
     license before adding it --- ask before introducing GPL, AGPL, or
     non-open-source packages. In
@@ -388,6 +398,8 @@ decided and built.
     -   Screen modules (`home`, `editor`, `assets`, `search`, `share`,
         `settings`) import only `library` and `ui`.
     -   `src/app` is the only module that wires screens together.
+    -   `src/site` (public home page, sign in, sign up) imports only
+        `library` and `ui`; no module imports it.
 -   **UI primitives:** Custom browser-native components live in
     `src/ui`. Keep styling driven by theme tokens in `src/ui/ui.css`; do
     not hardcode colors. Fragment components only when separation
@@ -414,7 +426,8 @@ decided and built.
 -   `localStorage` holds only small `zuno.*` preferences
     (e.g. `zuno.theme`, `zuno.size`, `zuno.strong`, `zuno.keys`,
     `zuno.tools`, `zuno.you`, `zuno.space`, `zuno.list`, `zuno.started`)
-    --- never documents or assets.
+    and the name, email and picture address of the signed-in account
+    (`zuno.account`) --- never documents, assets, or tokens.
 -   Cross-tab updates propagate via `BroadcastChannel('zuno')`; handle
     races through `rev` checks rather than assuming a single open tab.
 
@@ -482,7 +495,10 @@ decided and built.
     `viewType` in `src/library/files.ts`; offer everything else as a
     download only.
 -   **Referrer & secrets:** Preserve
-    `<meta name="referrer" content="no-referrer" />` in `index.html`.
+    `<meta name="referrer" content="no-referrer" />` in all four HTML
+    pages (`index.html`, `app/`, `sign-in/`, `sign-up/`) and `404.html`.
+-   **Page rules on Cloudflare:** `public/_headers` holds the
+    Content-Security-Policy. It allows no inline scripts.
     Never commit `.env`, `*.pem`, `*.db`, tokens, or credentials.
 
 ### Performance
@@ -516,7 +532,7 @@ decided and built.
 
 -   `npm run dev`: Vite dev server on fixed port **`5280`**
     (`strictPort: true` in [vite.config.ts](vite.config.ts) because
-    IndexedDB is origin-scoped).
+    IndexedDB is origin-scoped). The home page is `/`, the app `/app/`.
 -   `npm run dev:server`: Node 24 backend server
     (`--watch --env-file-if-exists=.env`) on port **`5281`** (`PORT`
     override in `.env`).

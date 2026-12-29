@@ -11,6 +11,10 @@ const shelves = { zuno: ['docs', 'folders', 'tags', 'pictures'], 'zuno-more': ['
 type Base = keyof typeof shelves;
 type Store = (typeof shelves)[Base][number];
 
+/** The browser closed the database under an open tab: someone cleared this site's data, most likely. library.ts looks what is left. */
+let closed = () => {};
+export const whenClosed = (look: () => void) => (closed = look);
+
 const opened: Partial<Record<Base, Promise<IDBDatabase>>> = {};
 const db = (base: Base) =>
   (opened[base] ??= new Promise((ok, fail) => {
@@ -23,8 +27,11 @@ const db = (base: Base) =>
       }
     };
     ask.onsuccess = () => {
-      // Clearing this site's data closes the database under an open tab. Open it again for the next save.
-      ask.result.onclose = () => delete opened[base];
+      // Open it again for the next save.
+      ask.result.onclose = () => {
+        delete opened[base];
+        closed();
+      };
       ok(ask.result);
     };
     ask.onerror = () => fail(ask.error);
@@ -41,7 +48,8 @@ const answer = <T>(ask: IDBRequest<T>) =>
 const finished = (job: IDBTransaction) =>
   new Promise<void>((ok, fail) => {
     job.oncomplete = () => ok();
-    job.onabort = job.onerror = () => fail(job.error);
+    // Anything that goes wrong ends here, and only then does the job know what it was.
+    job.onabort = () => fail(job.error);
   });
 
 export const readAll = async <T>(store: Store) => answer<T[]>((await work(store)).objectStore(store).getAll());

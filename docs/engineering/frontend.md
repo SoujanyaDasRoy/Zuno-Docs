@@ -1,6 +1,6 @@
 # Finishing the front end
 
-**Status:** a list, made 2026-12-25. Parts 1 and 2 (2026-12-26) and part 3 (2026-12-27) are built. Parts 4 to 6 are still to do.
+**Status:** a list, made 2026-12-25. Parts 1 and 2 (2026-12-26) and part 3 (2026-12-27) are built, and most of part 4 with the comparing of two versions from part 5 (2026-12-29). What is left waits for the server or the storage design, except suggesting changes, locks and passwords (64 to 66).
 
 **Decided 2026-12-25:** the front end gets finished first, with no dead button, page or setting. The backend comes after it.
 
@@ -21,10 +21,10 @@ How I found them: I pressed every button on every screen, at computer and phone 
 | [1. Finding your way](#part-1-finding-your-way) | 0 | 0 | 0 |
 | [2. Writing and pages](#part-2-writing-and-pages) | 0 | 0 | 0 |
 | [3. Files, old versions and templates](#part-3-files-old-versions-and-templates) | 0 | 0 | 0 |
-| [4. Getting in, and where documents live](#part-4-getting-in-and-where-documents-live) | 1 | 0 | 6 |
-| [5. Together](#part-5-together) | 4 | 2 | 7 |
+| [4. Getting in, and where documents live](#part-4-getting-in-and-where-documents-live) | 0 | 1 | 1 |
+| [5. Together](#part-5-together) | 4 | 1 | 7 |
 | [6. Control](#part-6-control) | 0 | 0 | 4 |
-| **Left: 24 of 68** | **5** | **2** | **17** |
+| **Left: 18 of 68** | **4** | **2** | **12** |
 
 ## The dead ones, in a picture
 
@@ -38,7 +38,7 @@ How someone moves through Zuno, and where they get stopped today.
 
 ```mermaid
 flowchart TB
-  welcome["Welcome<br/><b>missing</b>"]:::no --> signin["Sign in<br/><b>missing</b>"]:::no --> where["Where documents live<br/><b>missing</b>"]:::no --> home["Home<br/><b>works</b>"]:::yes
+  site["Home page<br/><b>works</b>"]:::yes --> signin["Sign in, make an account<br/><b>works</b>"]:::yes --> welcome["Welcome<br/><b>works</b>"]:::yes --> where["Where documents live<br/><b>this browser only</b>"]:::no --> home["Recents<br/><b>works</b>"]:::yes
   home --> you["Your menu, Settings<br/><b>works</b>"]:::yes
   home --> find["Folders, tags, search, bin<br/><b>works</b>"]:::yes
   home --> doc["Document in Canvas<br/><b>works</b>"]:::yes
@@ -51,6 +51,68 @@ flowchart TB
   classDef no fill:#d6003f14,stroke:#d6003f,stroke-width:2px,stroke-dasharray:6 4
 ```
 
+## The plan for what is left
+
+My suggestion, 2026-12-29. You haven't decided on it yet. The steps follow the releases in the [roadmap](../product/roadmap.md), so each one can go out as soon as its server part works.
+
+| Step | Numbers | Release | What it waits for |
+|---|---|---|---|
+| **1. Online, for you alone** | [Part A](#putting-zuno-online) of putting Zuno online. My part is done | 0.1 | One answer: Cloudflare Pages or Workers? |
+| **2. A good start** | **Built 2026-12-29:** 45, 46, 50, 51, 56, and a page about your account: your devices, sign out everywhere, delete the account | 0.1 | One answer: may people write without an account? Today they can |
+| **3. Where documents live** | The rest of 48 | 0.1 | The design for storage and sync |
+| **4. Open to everyone** | [Parts B and C](#putting-zuno-online) of putting Zuno online | 0.1 | A place for the server, and a web address of your own |
+| **5. Several accounts** | 49 | 0.2 | Step 3, and a server that keeps several sign-ins at once |
+| **6. Together** | 52 to 55, the rest of 57, 58 to 63 | 0.5 | The server that passes shared documents on. I'd build these screens together with it, which would change the decision of 25 December for this step |
+| **7. Control** | 64 to 68 | 0.6 | One answer: may a forgotten password mean a lost document? |
+
+### Putting Zuno online
+
+The pages go on Cloudflare, as you decided on 2026-12-29 (`DEC-20261229-02` in [stack.md](stack.md)). Nothing is online yet. What will run where:
+
+```mermaid
+flowchart LR
+  code["Your code<br/>on GitHub"] -- "every change to main" --> cf["Cloudflare<br/>makes the pages and hands them out"]
+  cf -- "home page, sign-in, the app" --> browser["A visitor's browser<br/><b>the documents are here</b>"]
+  browser -- "/api: who am I?" --> cf
+  cf -. "from part B on" .-> server["Zuno's server"] --> people[("PostgreSQL<br/>accounts only")]
+```
+
+**One answer first: Pages or Workers?** Both belong to Cloudflare, and both hand out finished pages for free. You chose Pages. Its own documentation now says: ["For new static sites and full-stack applications, start with Cloudflare Workers."](https://developers.cloudflare.com/pages/) I found no date on which Pages stops. My suggestion is Workers: it costs the same, and Zuno's server could later run in the same place.
+
+| | Pages | Workers |
+|---|---|---|
+| Handing out the pages | [Free, without a limit](https://developers.cloudflare.com/pages/functions/pricing/) | [The same](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) |
+| Making a new version | [500 times a month](https://developers.cloudflare.com/pages/platform/limits/) | [3,000 minutes a month](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/). On this computer, Zuno needs 15 seconds |
+| Size | [20,000 files, 25 MB each](https://developers.cloudflare.com/pages/platform/limits/). Zuno has 97 files, 5 MB in all | [The same](https://developers.cloudflare.com/workers/platform/limits/) |
+| The free address | `name.pages.dev` | `name.account.workers.dev`, which Cloudflare [calls fine for personal and hobby projects](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) |
+| An address of your own | [Can stay managed elsewhere, if it starts with a word such as `docs.`](https://developers.cloudflare.com/pages/configuration/custom-domains/) | [Has to be managed at Cloudflare](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) |
+
+**A. Online, for you alone.** Signing in can't work yet, and the page says so. Anyone who knows the address can open it, but there is nothing of yours to see: documents stay in each browser.
+
+| | Who | What |
+|---|---|---|
+| 1 | I | **Done:** `404.html`, a page for addresses that don't exist. Without it, Cloudflare shows the home page there, and it falls apart (tried) |
+| 2 | I | **Done:** `public/_headers`. It holds the safety rules that go along with every page, lets browsers keep the parts that never change, and asks search engines to wait until part C. Pages and Workers both read this file |
+| 3 | I | **Done:** the build settings are command `npx vite build` and folder `dist`. The file `.node-version` asks for Node 24. `npm run build` stops on a fresh copy, because it also checks the server's code and needs files that Git leaves out (tried) |
+| 4 | You | Say yes to the commit, and merge the branch into `main` |
+| 5 | You | Make a Cloudflare account, and let it see [only this repository](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/). If it asks for a payment card, stop and tell me: I couldn't confirm on Cloudflare's own pages that the free plan never does |
+| 6 | I | Press every button at the real address, on computer and phone sizes |
+
+**B. The server online, so that signing in works.** This waits for your choice between Leapcell and Cloudflare Workers for the server.
+
+- Cloudflare passes `/api` on to the server, so that both keep one address. That takes a small program: [a setting alone](https://developers.cloudflare.com/pages/configuration/redirects/) only reaches addresses on the same site. It is free up to [100,000 requests a day](https://developers.cloudflare.com/pages/functions/pricing/).
+- The server has to see each visitor's real address, in a way that nobody can fake. Otherwise all visitors look like one person, and share one limit of 10 sign-ins a minute.
+- You enter the new address at Google, GitHub and Discord. I tell you which lines, for the server's settings too.
+
+**C. Open to everyone,** after steps 2 and 3:
+
+- A web address of your own, chosen for good. Browsers keep documents per address, so whoever wrote at the free address finds an empty Zuno at the new one. "Download everything" saves it all, but Zuno can't open that file again. So only you should write at the free address. [Cloudflare sells addresses at cost](https://developers.cloudflare.com/registrar/); other sites say $10 to $12 a year for a .com, which I couldn't confirm.
+- A privacy page and terms, linked from the home page. Google [requires both links](https://support.google.com/cloud/answer/15549049?hl=en) from every app that is open to everyone, on a web address you own. Discord probably asks for a privacy page too: I found that in search results, but its [terms](https://support-dev.discord.com/hc/en-us/articles/8562894815383-Discord-Developer-Terms-of-Service) didn't open for me.
+- The picture for shared links is made (`public/share.jpg`). It only shows once Cloudflare knows the web address: add a setting called `SITE` there, such as `https://zuno.example`.
+- A list of the pages for search engines, and `X-Robots-Tag` out of `public/_headers`.
+- Google's own font on its button. It's about 3 KB, and needs your yes to download.
+- A try on a real phone, in Firefox and in Safari.
+
 ## The list
 
 The parts are in the order I suggest building them.
@@ -59,13 +121,13 @@ The parts are in the order I suggest building them.
 
 **Without the backend:** all of it works for real.
 
-**Built 2026-12-26.** The button "See the code" on the About page waits until Zuno's code has a public home. Checked too: the downloaded ZIP file opens in Windows, a workspace saved by the older version still opens, and a finger can drag the lines of "Your list". The finger was a simulated one, not yet a real phone.
+**Built 2026-12-26.** Checked too: the downloaded ZIP file opens in Windows, a workspace saved by the older version still opens, and a finger can drag the lines of "Your list". The finger was a simulated one, not yet a real phone.
 
 | # | What | Today | What it needs to do |
 |---|---|---|---|
 | 1 | **Settings** (sidebar, phone menu) | **Works.** | Open a page with [every setting](#what-goes-in-settings). |
 | 2 | **Workspace name** (top of the sidebar and phone) | **Works.** | Open a menu to rename the workspace and change its colour. Switching comes with number 49. |
-| 3 | **Your name** (bottom of the sidebar) | **Works.** | Open that same menu: you, light or dark, Settings. |
+| 3 | **Your name** (bottom of the sidebar) | **Works.** | Open that same menu: you, light or dark, Settings, signing in and out. |
 | 4 | **Tags** on a document or a card | **Works.** | Show every document with that tag. |
 | 5 | **A document in the Recycle Bin** | **Works.** | Open it to read, with "Put it back" and "Delete for good". |
 | 6 | **Who you are** | **Works.** | Your own name and colour or picture, changed in Settings. |
@@ -82,7 +144,7 @@ The parts are in the order I suggest building them.
 | Page | What you can change there | Built in part |
 |---|---|---|
 | **You** | Your name, colour or picture | 1 |
-| **Look** | Light, dark, or the same as your device. Text size. High contrast (§18.4) | 1 |
+| **Look** | Dark (what everyone starts with), light, or the same as your device. Text size. High contrast (§18.4) | 1 |
 | **Workspace** | Its name and colour | 1 |
 | **Keyboard** | See every shortcut, and change it (§18.3) | 1 |
 | **Your data** | How much room Zuno takes in this browser. Download everything. Remove the examples. Delete everything | 1 |
@@ -102,7 +164,7 @@ There is no switch for AI until there is AI. A switch with nothing behind it wou
 
 Good to know:
 
-- **Printing** uses the browser's own print window. To get a PDF, choose "Save as PDF" there.
+- **Printing** uses the browser's own print window. To get a PDF, choose "Save as PDF" there. Ctrl+P and Zuno's own Print make proper pages. Printing from the browser's own menu, in Canvas, prints only what is on the screen: still to do.
 - **Pages** start at the same word at every zoom, on every screen and on paper.
 - **Formulas** use a maths font your computer already has. On another computer they can look a little different, and now and then move something to the next page.
 - **A joined table cell taller than a page** can't be split. On the screen that page gets longer; on paper the cell takes a second sheet, which has no page number.
@@ -188,23 +250,29 @@ Good to know:
 
 ### Part 4: Getting in, and where documents live
 
-**Without the backend:** 45, 46, 49 and 51 work for real on this device. Signing in and cloud storage are complete screens that [wait for the backend](#until-the-backend-exists). **Hosting decided 2026-12-29:** the static frontend ships on **Cloudflare Pages** (`$0`, unlimited bandwidth, no credit card); sign-in/API backend evaluation targets **Leapcell + Neon Postgres** vs. **Cloudflare Workers + Hyperdrive + Neon** (`$0`, no credit card).
+**Built 2026-12-29:** number 47, and two things that weren't on this list: a public home page, and the account's name, email and picture in the corner at the bottom left. [architecture.md](architecture.md) has their addresses (`DEC-20261229-03`). Tried with made-up people on Zuno's real server code, on computer and phone sizes, light and dark. With the keys in `.env`, all three buttons open the company's own sign-in page. No real account has gone through the new pages yet.
+
+**Also built 2026-12-29:** 45, 46, 50, 51, the warning of 48, and an account page in Settings. Zuno opens without internet once it has been open with it: `public/offline.js` keeps Zuno's own files in the browser. That only works on `https` and on this computer's own `localhost`, and not while developing. Tried on a finished build with the server switched off, with a newer version arriving while Zuno was open, with a full browser, and with cleared data. The account page was tried with a pretend server only.
+
+**Without the backend:** 49 works for real on this device. Signing in needs Zuno's server, and says so when it can't be reached. Cloud storage is a complete screen that [waits for the backend](#until-the-backend-exists). **Hosting decided 2026-12-29** ([the plan](#putting-zuno-online))**:** the static frontend ships on **Cloudflare Pages** (`$0`, unlimited bandwidth, no credit card); sign-in/API backend evaluation targets **Leapcell + Neon Postgres** vs. **Cloudflare Workers + Hyperdrive + Neon** (`$0`, no credit card).
 
 **Decide first:** when Zuno says "Saved" (`storage` and sign-in order updated `2026-12-29`: **S3-compatible** buckets + **Dropbox `app_folder`** + local/NAS folder picker first in `0.1`; **Google Drive `drive.file`** stays in Testing mode for ≤100 testers until verified domain funding). See [backend.md](backend.md#8-what-you-decide-and-when).
 
 | # | What | Today | What it needs to do |
 |---|---|---|---|
-| 45 | **The "Saved" sign** | **Dead.** Nothing happens. | Open a small panel: where this document is kept, when it was saved, and what still waits to sync (§14.1). |
-| 46 | **Welcome** | **Missing.** A new person lands in someone else's made-up library. | Say what Zuno is, ask your name and your workspace's name, and start empty or with examples. |
-| 47 | **Sign in and sign out** | **Missing.** | Continue with an account you already have (§3.2). |
-| 48 | **Where documents live** | **Missing.** Nothing warns you that clearing the browser's data deletes your documents. | Choose browser storage (with that warning in plain words), local/NAS folder, **S3-compatible** bucket (Cloudflare R2, AWS S3, GCS, MinIO, Backblaze B2), **Dropbox**, or your own server (`0.2` Docker / `0.8` Nextcloud/WebDAV) (§3.4). |
+| 45 | **The "Saved" sign** | **Works.** | Open a small panel: where this document is kept, when it was saved, and what still waits to sync (§14.1). |
+| 46 | **Welcome** | **Works.** | Say what Zuno is, ask your name and your workspace's name, and start empty or with examples. |
+| 47 | **Sign in and sign out** | **Works.** | Continue with an account you already have (§3.2). |
+| 48 | **Where documents live** | **Stuck.** Settings, Your data warns that clearing the browser's data deletes everything, and can ask the browser to keep it. There is no other place to choose yet. | Choose browser storage (with that warning in plain words), local/NAS folder, **S3-compatible** bucket (Cloudflare R2, AWS S3, GCS, MinIO, Backblaze B2), **Dropbox**, or your own server (`0.2` Docker / `0.8` Nextcloud/WebDAV) (§3.4). |
 | 49 | **Several accounts** | **Missing.** | Add one, switch, sign out. Each has its own workspace (§3.1). |
-| 50 | **When something goes wrong** | **Missing.** | A clear screen for each: no internet, storage full, storage disconnected, a file that's gone (§14.1). |
-| 51 | **Opening Zuno without internet** | **Missing.** An open page keeps working, but Zuno can't start. | Start and work without internet. |
+| 50 | **When something goes wrong** | **Works.** "Storage disconnected" comes with 48. | A clear screen for each: no internet, storage full, storage disconnected, a file that's gone (§14.1), and a new version of Zuno that went online while it was open. |
+| 51 | **Opening Zuno without internet** | **Works.** | Start and work without internet. |
 
 ### Part 5: Together
 
-**Without the backend:** 56, 57 and 64 work for real. The others are complete screens that [wait for the backend](#until-the-backend-exists).
+**Built 2026-12-29:** 56, and what 57 can show without sharing. When a tab moves to its own version in the middle of a sentence, the cursor and every key press come along (tried at five typing speeds).
+
+**Without the backend:** 64 works for real. The others are complete screens that [wait for the backend](#until-the-backend-exists).
 
 **Decide first** (§25): what people can be allowed to do, and whether a document can be handed over to someone else. My suggestions: view, comment or edit; and yes, if the new owner accepts.
 
@@ -214,8 +282,8 @@ Good to know:
 | 53 | **Anyone with the link** (Share) | **Dead.** Switched off. | Make a link, copy it, switch it off again. |
 | 54 | **Guests can comment** (Share) | **Dead.** Switched off. | Let people without an account comment. They can never edit (§3.3). |
 | 55 | **Inbox** (sidebar, phone) | **Dead.** Says it isn't built yet. | Replies, mentions, invitations and access changes in one list (§13.7). |
-| 56 | **Two versions that don't fit together** | **Stuck.** Both are kept, but as two documents that you compare by eye. | Show them side by side: keep one, keep both, or pick piece by piece (§14.2). |
-| 57 | **Recents** | **Stuck.** Only shows what was opened or edited. | Also what was commented, shared or put back (§4.3). |
+| 56 | **Two versions that don't fit together** | **Works.** | Show them side by side: keep one, keep both, or pick piece by piece (§14.2). |
+| 57 | **Recents** | **Stuck.** Shows what was opened, edited, commented on or put back, but not yet what was shared. | Also what was commented, shared or put back (§4.3). |
 | 58 | **What a guest sees** | **Missing.** | The document without the writing tools. |
 | 59 | **No access** | **Missing.** | Say so, and let people ask the owner. |
 | 60 | **Sharing a folder** | **Missing.** | The same window, saying that it covers everything inside (§13.1). |

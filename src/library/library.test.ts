@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { madeBy } from './activity.ts';
+import { lastDone, madeBy } from './activity.ts';
 import { doc, h, p } from './build.ts';
 import { askable, choicesFor, factsIn, hueOf, sayFact, waysToAsk, without } from './facts.ts';
 import { branch } from './folders.ts';
 import { inside } from './library.ts';
 import { plain, reorder, tidy } from './list.ts';
 import { merge } from './merge.ts';
-import { initialsOf, me } from './people.ts';
+import { initialsOf, me, youAre } from './people.ts';
 import { isLive } from './places.ts';
 import { sample, untouched } from './sample.ts';
-import { fits, named, search, type Filter } from './search.ts';
+import { activity, fits, named, search, type Filter } from './search.ts';
 import { pack, zip } from './takeout.ts';
 import { thingAt } from './links.ts';
 import { sizesOf } from './text.ts';
@@ -203,6 +203,18 @@ test('initials come from the first and last name, in any writing', () => {
   assert.deepEqual(names.map(initialsOf), ['AR', 'A', 'AC', '🦊F', '']);
 });
 
+test('you are who you chose to be, else who your account says, else just You', () => {
+  const account = { id: 'n1', name: 'Nila Berg', email: 'nila@example.org', picture: 'https://example.org/nila.png', provider: 'google' } as const;
+  assert.deepEqual(youAre(null, {}), { name: 'You', initials: '', hue: 'green', picture: undefined });
+  assert.deepEqual(youAre(account, {}), { name: 'Nila Berg', initials: 'NB', hue: 'green', picture: account.picture });
+  assert.equal(youAre({ ...account, name: '' }, {}).name, 'nila@example.org');
+
+  const own = { name: 'Captain', hue: 'pink', picture: 'data:image/webp,1' } as const;
+  assert.deepEqual(youAre(account, own), { ...own, initials: 'C' });
+  // An empty picture means you chose your initials, so the account's picture stays away.
+  assert.equal(youAre(account, { picture: '' }).picture, '');
+});
+
 test('the Recycle Bin counts its thirty days down, and never says zero', () => {
   const now = Date.now();
   assert.deepEqual([0, 0.5, 26, 29.9, 40].map((days) => daysLeft(now - days * DAY, now)), [30, 30, 4, 1, 1]);
@@ -351,4 +363,24 @@ test('the ZIP file is one that every computer can open', async () => {
   assert.deepEqual(found, [['a.txt', 0xcbf43926, '123456789'], ['کہانی.md', 0x8cdc1683, 'x']]);
   assert.equal(bytes.getUint16(12, true), ((2026 - 1980) << 9) + (12 << 5) + 25);
   assert.equal(bytes.getUint16(10, true), (15 << 11) + (30 << 5) + 4);
+});
+
+test('Recents says what happened last: opening, editing, a comment or an answer, or coming back from the Recycle Bin', () => {
+  const now = Date.now();
+  const at = (minutes: number) => now - minutes * 60_000;
+  const d: Doc = { ...base, comments: [], opened: at(60), edited: at(120), by: me };
+  assert.match(lastDone(d), /^You opened it/);
+  assert.match(lastDone({ ...d, edited: at(30) }), /^You edited it/);
+  const talk = { id: 'c', by: me, at: at(20), text: 'Hm', replies: [] };
+  // A comment is saved with the document, so that counts as an edit a moment later.
+  const said = { ...d, comments: [talk], edited: at(20) + 900 };
+  assert.match(lastDone(said), /^You commented on it 20 minutes ago/);
+  assert.match(lastDone({ ...said, edited: at(5) }), /^You edited it/);
+  const answered = { ...said, edited: at(10), comments: [{ ...talk, replies: [{ by: 'meera', at: at(10), text: 'Yes' }] }] };
+  assert.match(lastDone(answered), /commented on it 10 minutes ago/);
+  const back = { ...said, back: at(2) };
+  assert.match(lastDone(back), /^You put it back 2 minutes ago/);
+  assert.equal(activity(back), at(2));
+  // Two tabs: putting it back in one doesn't make a second version of what someone writes in the other.
+  assert.ok(merge(d, { ...d, back: at(1) }, { ...d, back: at(2), edited: at(1) }));
 });

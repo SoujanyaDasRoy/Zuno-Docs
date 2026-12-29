@@ -9,6 +9,7 @@ import { sizes, useLook } from '../ui/look.ts';
 import { bouncy } from '../ui/motion.ts';
 import { plain } from '../ui/paper.ts';
 import { About, version } from './About.tsx';
+import { Account } from './Account.tsx';
 import { Data, useRoom } from './Data.tsx';
 import { Keyboard } from './Keyboard.tsx';
 import { Look } from './Look.tsx';
@@ -36,9 +37,10 @@ export function Settings({ page, phone, toggle, onDownload }: Props) {
   useLayoutEffect(() => void scroller.current?.scrollTo(0, 0), [page]);
 
   const now = pages.find((p) => p.id === page) ?? pages[0];
-  const hue = { you: you.hue, look: 'violet', workspace: space.hue, pages: 'pink', keyboard: 'orange', data: 'blue', about: 'lime' }[now.id];
+  const hue = { you: you.hue, account: 'green', look: 'violet', workspace: space.hue, pages: 'pink', keyboard: 'orange', data: 'blue', about: 'lime' }[now.id];
   const body = {
     you: <You />,
+    account: <Account />,
     look: <Look />,
     workspace: <Workspace />,
     pages: <Pages phone={phone} />,
@@ -116,8 +118,10 @@ function Index() {
   const you = useLibrary((l) => l.people[me]);
   const space = useLibrary((l) => l.space);
   const { mode, size } = useLook();
+  const account = useLibrary((l) => l.account);
   const room = useRoom();
   const rows: Record<Exclude<PageId, 'you'>, [hue: string, now: string]> = {
+    account: ['green', account ? account.email : 'Not signed in'],
     look: ['violet', `${{ light: 'Light', dark: 'Dark', auto: 'Automatic' }[mode]}, ${sizes[size].toLowerCase()} text`],
     workspace: [space.hue, space.name],
     pages: ['pink', `${(space.paper ?? plain).size} for new documents`],

@@ -45,18 +45,22 @@ import {
 } from './actions.ts';
 import { Catch } from './Catch.tsx';
 import { Facts } from './Facts.tsx';
+import { Guard } from './Guard.tsx';
 import { Lost } from './Lost.tsx';
 import { More, SpaceMenu, YouMenu } from './menus.tsx';
 import { Mine } from './Mine.tsx';
 import { move, MoveDialog } from './MoveDialog.tsx';
+import { Notice } from './Notice.tsx';
 import { back, go, goInstead, useRoute, type Route } from './route.ts';
 import { Sidebar } from './Sidebar.tsx';
 import { nameTemplate, TemplateDialog } from './TemplateDialog.tsx';
+import { Welcome } from './Welcome.tsx';
 
 const loadEditor = () => import('../editor/Editor.tsx');
 const Editor = lazy(loadEditor);
 const loadHistory = () => import('../editor/History.tsx');
 const History = lazy(loadHistory);
+const Compare = lazy(() => import('../editor/Compare.tsx'));
 
 /** The pages that search can take you to. */
 const places: Page[] = [
@@ -74,11 +78,14 @@ export function App() {
   const doc = useLibrary((l) => (route.name === 'doc' ? l.docs.get(route.id) : undefined));
   /** The document whose old versions show. */
   const old = useLibrary((l) => (route.name === 'versions' ? l.docs.get(route.id) : undefined));
+  /** The second version of a document, when you choose between two. */
+  const second = useLibrary((l) => (route.name === 'compare' ? l.docs.get(route.id) : undefined));
   // An address can be wrong, or point to something that was deleted for good.
   const lost = useLibrary(
     (l) =>
       route.name === 'lost' ||
       ((route.name === 'doc' || route.name === 'versions') && !l.docs.has(route.id)) ||
+      (route.name === 'compare' && !l.docs.has(l.docs.get(route.id)?.twin ?? '')) ||
       (route.name === 'asset' && !l.files.has(route.id)) ||
       (route.name === 'folder' && !l.folders.some((f) => f.id === route.id)) ||
       (route.name === 'tag' && !l.tags.some((t) => t.id === route.id)),
@@ -88,7 +95,7 @@ export function App() {
   const space = useLibrary((l) => l.space);
   const you = useLibrary((l) => l.people[me]);
   const phone = usePhone();
-  const roomy = useMedia(['doc', 'versions', 'asset'].includes(route.name) ? '(min-width: 1281px)' : '(min-width: 1101px)');
+  const roomy = useMedia(['doc', 'versions', 'compare', 'asset'].includes(route.name) ? '(min-width: 1281px)' : '(min-width: 1101px)');
   const [side, setSide] = useStored<boolean | null>('sidebar', null);
   const [finding, setFinding] = useState(false);
   const [sharing, setSharing] = useState<Doc | null>(null);
@@ -131,11 +138,14 @@ export function App() {
     if (route.name === 'doc' && route.id === split.from) go(to.doc(split.copy));
     else {
       movedOn();
-      toast('This document was changed in another tab too, so Zuno kept both versions.', 'Open the other', () => go(to.doc(split.from)));
+      // In that copy, a line at the top says it.
+      if (route.name === 'doc' && route.id === split.copy) return;
+      toast('This document was changed in another tab too, so Zuno kept both versions.', 'Compare them', () => go(to.compare(split.copy)));
     }
   }, [split, route]);
 
   if (state === 'opening') return null;
+  if (state === 'new') return <Welcome />;
   if (state === 'blocked')
     return (
       <main className="halt">
@@ -249,6 +259,8 @@ export function App() {
       onCopy={(version) => go(to.doc(copyVersion(old!, version).id))}
       onBack={() => back(to.doc(route.id))}
     />
+  ) : route.name === 'compare' ? (
+    <Compare key={route.id} second={second!} phone={phone} onDone={(id) => goInstead(to.doc(id))} onBack={() => back(to.doc(route.id))} />
   ) : route.name === 'settings' ? (
     <Settings page={route.page} phone={phone} toggle={toggle} onDownload={downloadAll} />
   ) : route.name === 'assets' ? (
@@ -307,14 +319,17 @@ export function App() {
           </>
         )}
         <div className="panel" inert={changing && !phone}>
-          <Suspense>{page}</Suspense>
+          <Notice />
+          <Guard at={location.hash}>
+            <Suspense>{page}</Suspense>
+          </Guard>
           {changing && !phone && <div className="hush" />}
           <Catch
-            way={['assets', 'asset'].includes(route.name) ? 'add' : ['doc', 'versions', 'settings'].includes(route.name) ? undefined : 'open'}
+            way={['assets', 'asset'].includes(route.name) ? 'add' : ['doc', 'versions', 'compare', 'settings'].includes(route.name) ? undefined : 'open'}
             onDrop={(files) => void (route.name === 'assets' || route.name === 'asset' ? addFiles(files) : openFiles(files, route.name === 'folder' ? route.id : null))}
           />
         </div>
-        {phone && (lost || !['doc', 'versions', 'asset', 'settings', 'sidebar'].includes(route.name)) && <Tabs route={under} lost={lost} />}
+        {phone && (lost || !['doc', 'versions', 'compare', 'asset', 'settings', 'sidebar'].includes(route.name)) && <Tabs route={under} lost={lost} />}
       </div>
       <Search open={finding} onClose={() => setFinding(false)} actions={actions} pages={places} phone={phone} />
       <Search

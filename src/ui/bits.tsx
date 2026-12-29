@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon.tsx';
 import { bouncy } from './motion.ts';
 
@@ -20,11 +20,19 @@ export const Sign = ({ hue, small }: { hue: string; small?: boolean }) => (
 );
 
 type AvatarProps = { initials: string; hue: string; picture?: string; size?: 20 | 24 | 28 | 32 | 48 | 64 };
-export const Avatar = ({ initials, hue, picture, size = 24 }: AvatarProps) => (
-  <span className={`av s${size} c-${hue}`} aria-hidden="true">
-    {picture ? <img src={picture} alt="" /> : initials || <Icon name="user-round" size={14} />}
-  </span>
-);
+export function Avatar({ initials, hue, picture, size = 24 }: AvatarProps) {
+  // An account's picture comes from Google, GitHub or Discord, so it can be missing: offline, for example.
+  const [missing, setMissing] = useState<string>();
+  return (
+    <span className={`av s${size} c-${hue}`} aria-hidden="true">
+      {picture && picture !== missing ? (
+        <img src={picture} alt="" onError={() => setMissing(picture)} />
+      ) : (
+        initials || <Icon name="user-round" size={size < 48 ? 14 : 28} />
+      )}
+    </span>
+  );
+}
 
 export const FolderMark = ({ hue, open, solid }: { hue: string; open?: boolean; solid?: boolean }) => (
   <span className={`ft c-${hue} ${solid ? 'solid' : ''}`}>

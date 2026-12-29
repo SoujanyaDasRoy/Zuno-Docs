@@ -38,10 +38,16 @@ export const About = () => (
           If you give others a changed version, give them its code too.
         </li>
       </ul>
-      <a className="btn outline" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noreferrer">
-        <Icon name="file-text" />
-        Read the licence (AGPL-3.0)
-      </a>
+      <div className="row">
+        <a className="btn outline" href="https://github.com/SoujanyaDasRoy/Zuno-Docs" target="_blank" rel="noreferrer">
+          <Icon name="code" />
+          See the code
+        </a>
+        <a className="btn outline" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noreferrer">
+          <Icon name="file-text" />
+          Read the licence (AGPL, version 3 only)
+        </a>
+      </div>
       <table className="made">
         <thead>
           <tr>

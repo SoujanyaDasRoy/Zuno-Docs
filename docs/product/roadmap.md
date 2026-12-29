@@ -54,7 +54,7 @@ No dates: they depend on who is building and for how many hours a week.
 **Decide first**
 - Architecture: how the main parts work together, above all how shared documents reach other people. Options and open questions are in [architecture.md](../engineering/architecture.md).
 - The rest of the tech stack. It can't depend on services that only one cloud vendor offers, because self-hosting is supported. On hold until the architecture is settled; [stack.md](../engineering/stack.md) holds the research so far.
-- "AGPL version 3 only" or "or later" (§25 G), before the repository goes public.
+- **Decided 2026-12-29:** "AGPL version 3 only" (§25 G, `DEC-20261229-04`).
 - How one workspace holds several people (§25 D). Sharing, company sign-on and any per-user pricing depend on it.
 - What Zuno's own service may keep (§25 B). Recommended: account details, storage connections and sharing permissions only, never document content.
 - What happens when a file is changed, moved or deleted directly in the user's storage (§25 B).
@@ -69,7 +69,7 @@ No dates: they depend on who is building and for how many hours a week.
 **Decided 2026-12-24**
 - Shared documents may pass through a Zuno server in readable form but are never stored there; unshared ones don't pass through it (§3.4).
 - Zuno may keep a storage key for people who share, which must not reach their unshared documents (§3.4).
-- AGPL-3.0 license (§22). Add the license file before the repository goes public.
+- AGPL-3.0 license (§22). The file `LICENSE` was added 2026-12-29.
 - Contributor license agreement (§22). Its text must be ready before accepting any outside code.
 - Guests can view, and comment if the owner allows it. Editing requires an account (§3.3).
 
@@ -99,7 +99,7 @@ Built 2026-12-25 at your request. It follows the approved screens, which belong 
 
 | Release | Works now | Still missing |
 |---|---|---|
-| **0.1** | Writing on the Canvas, the / menu, Markdown shortcuts, moving and converting blocks, folders inside folders, right-to-left text, saving at every change, old versions, Recycle Bin, light and dark, phone and tablet layouts, opening and downloading Markdown | Signing in, choosing where documents live, sync between devices, opening Zuno without a connection |
+| **0.1** | Writing on the Canvas, the / menu, Markdown shortcuts, moving and converting blocks, folders inside folders, right-to-left text, saving at every change, old versions, Recycle Bin, light and dark, phone and tablet layouts, opening and downloading Markdown, a public home page, signing in | Choosing where documents live, sync between devices, opening Zuno without a connection |
 | **0.2** | Tags, stars, recents, a sidebar of your own, search with filters and commands, version history, links and backlinks, pages inside pages, descriptions and facts of your own, your own templates, text size and high contrast | Several accounts, documents on your own server |
 | **0.3** | Pictures you can resize, crop and replace, sound and video, files on a card, an asset library, tables with joined and coloured cells, coloured code in many languages, equations, writing in the Markdown source | Diagrams |
 | **0.4** | Switching between Canvas and Pages, paper size and margins, headers, footers and page numbers, page breaks, text and tables that continue on the next page, text beside a picture, fonts, sizes, colours and line spacing, outline, table of contents, printing and PDF, Word files and web pages in and out | New sections with their own page setup |

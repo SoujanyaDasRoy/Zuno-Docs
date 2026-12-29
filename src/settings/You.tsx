@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { providers } from '../library/auth.ts';
 import { changeYou, useLibrary } from '../library/library.ts';
 import { me } from '../library/people.ts';
 import { Avatar, hueNames, Hues } from '../ui/bits.tsx';
@@ -27,6 +28,7 @@ async function square(file: File) {
 
 export function You() {
   const you = useLibrary((l) => l.people[me]);
+  const account = useLibrary((l) => l.account);
   const file = useRef<HTMLInputElement>(null);
   const choose = async (picked: File) => {
     try {
@@ -53,13 +55,18 @@ export function You() {
               <Icon name="image" />
               {you.picture ? 'Choose another picture' : 'Choose a picture'}
             </button>
-            {you.picture && (
+            {account?.picture && you.picture !== account.picture && (
               <button type="button" className="btn outline" onClick={() => changeYou({ picture: undefined })}>
+                Use your {providers[account.provider]} picture
+              </button>
+            )}
+            {you.picture && (
+              <button type="button" className="btn outline" onClick={() => changeYou({ picture: '' })}>
                 Use your initials
               </button>
             )}
           </div>
-          {!you.picture && <small>Or keep your initials.</small>}
+          {!you.picture && you.initials && <small>Or keep your initials.</small>}
           <input
             ref={file}
             type="file"

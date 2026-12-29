@@ -29,26 +29,8 @@ export function Printer({ prints, onPrint, ...props }: Props & { prints: number;
       e.preventDefault();
       print.current();
     };
-    // Paper is white, whatever the theme. This also helps people who print from the menu of their browser.
-    const page = document.documentElement.classList;
-    let dark = false;
-    const before = () => {
-      dark ||= page.contains('dark');
-      page.remove('dark');
-    };
-    const after = () => {
-      if (dark) page.add('dark');
-      dark = false;
-    };
     addEventListener('keydown', key);
-    addEventListener('beforeprint', before);
-    addEventListener('afterprint', after);
-    return () => {
-      removeEventListener('keydown', key);
-      removeEventListener('beforeprint', before);
-      removeEventListener('afterprint', after);
-      after();
-    };
+    return () => removeEventListener('keydown', key);
   }, []);
   return prints > 0 && <Copy key={prints} {...props} />;
 }

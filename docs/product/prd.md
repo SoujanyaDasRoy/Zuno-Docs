@@ -1095,6 +1095,7 @@ The editor should prioritize content rather than decorative UI.
 - **Dark theme:** truly black, with a charcoal sidebar. Lime marks the main button and the selected item. Other colours appear as thin lines and small tabs rather than large areas.
 - **Document pages in the dark theme:** dark too. Canvas is black; Paginated pages are charcoal, so their edges show against the black behind them. This covers the screen only. Printed pages are always white, whatever the theme (decided 2026-12-26).
 - Neither theme uses large areas of dark green.
+- **Dark is what people see first** (decided 2026-12-29), on the home page and the sign-in pages too, whatever their computer prefers. Light and Automatic are in the menu at the bottom left and in Settings, and Zuno remembers the choice.
 - Folders and tags are colour-coded but always show their name. Colour is never the only clue.
 
 The following design details remain open:
@@ -1146,7 +1147,7 @@ The following decisions remain open:
 
 **Decided 2026-12-24** (reasoning in [monetization.md](monetization.md)):
 
-- The product is licensed under AGPL-3.0.
+- The product is licensed under AGPL-3.0, version 3 only (`DEC-20261229-04`, section 25 G).
 - Outside contributors sign a contributor license agreement before their code is accepted. It lets Zuno also license their code commercially, and promises to keep releasing contributions as open source.
 
 **Proposed 2026-12-23, awaiting approval:**
@@ -1285,13 +1286,20 @@ The following questions must be answered before the PRD is considered fully fina
 
 - **Decided 2026-12-25:** in the dark theme, document pages are dark too: black in Canvas, charcoal in Paginated (see section 20).
 - **Decided 2026-12-26:** printed pages are always white, whatever the theme.
+- **Decided 2026-12-29:** Zuno is dark until someone chooses Light or Automatic (see section 20).
 - **Decided 2026-12-26:** fonts, sizes, colours and line spacing belong to the words, so they look the same in Canvas and in Pages. Paper size, margins, headers, footers and page numbers show only in Pages.
 - **Decided 2026-12-26:** switching modes changes nothing in the document. A page break or a table of contents stays where it is; Canvas shows it as a line or a list without page numbers.
 
 ### G. Open-source strategy
 
 - **Decided 2026-12-24:** AGPL-3.0, with a contributor license agreement (see section 22).
-- Should the license be "AGPL version 3 only" or "version 3 or later"?
+- **Decided 2026-12-29 (`DEC-20261229-04`, `2026-12-29T15:24:07+05:30`):** "AGPL version 3 only".
+  - **Status:** Approved *(you asked for whichever suits the product's identity better; the choice is Claude's)*
+  - **Context:** The `LICENSE` file holds the same text either way. The sentence beside it says whether people may also choose a later version of the license.
+  - **Decision:** Zuno is under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`).
+  - **Reasoning:** Zuno promises people that they stay in control and that nothing changes behind their backs. "Only" fits that: the terms are exactly the ones everyone can read today. "Or later" would also accept terms that somebody else has yet to write.
+  - **Alternatives:** "Version 3 or later". It mixes more easily with projects that move to a newer version, if there ever is one.
+  - **Consequences:** You can still allow later versions one day, for code you own or have an agreement for. The other way round doesn't work for code that is already released. Code that is only offered under another version of the AGPL can't be mixed in.
 - **Decided 2026-12-23:** self-hosting is supported.
 - Should developers be able to create extensions?
 - What should the public API expose?

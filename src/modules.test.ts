@@ -10,6 +10,8 @@ const may: Record<string, string[]> = {
   library: [],
   ...Object.fromEntries(screens.map((name) => [name, ['ui', 'library']])),
   app: ['ui', 'library', ...screens],
+  // The public pages: home, and signing in or up.
+  site: ['ui', 'library'],
 };
 
 test('each module uses only the modules it is allowed to', () => {
@@ -18,7 +20,7 @@ test('each module uses only the modules it is allowed to', () => {
     const [from, ...rest] = file.split(/[\\/]/);
     if (!rest.length || !/\.tsx?$/.test(file)) continue;
     assert.ok(may[from], `“${from}” is a new module. Say here what it may use.`);
-    for (const [, to] of readFileSync(join(import.meta.dirname, file), 'utf8').matchAll(/['"]\.\.\/(\w+)\//g)) {
+    for (const [, to] of readFileSync(join(import.meta.dirname, file), 'utf8').matchAll(/['"]\.\.\/(\w+)\/\w/g)) {
       if (to !== from && !may[from].includes(to)) wrong.push(`${from}/${rest.join('/')} uses ${to}`);
     }
   }

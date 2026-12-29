@@ -274,7 +274,7 @@ export default function History({ doc, phone, onCopy, onBack }: Props) {
 }
 
 /** One version, or two in one. Its first line is the title (`withTitle`). */
-function Sheet({ body }: { body: Piece }) {
+export function Sheet({ body }: { body: Piece }) {
   const isTitle = (line: Piece) => line.attrs?.level === 1;
   const text = useMemo(() => ({ ...body, content: body.content?.filter((line) => !isTitle(line)) }), [body]);
   const title = body.content?.filter(isTitle).flatMap((line) => line.content ?? []) ?? [];

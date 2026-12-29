@@ -2,7 +2,7 @@ import type { Doc } from './types.ts';
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 /** Where both sides changed one of these, the later change wins. No one's words are in them. */
-const small = new Set(['opened', 'edited', 'by', 'view', 'star', 'paper', 'rev']);
+const small = new Set(['opened', 'edited', 'by', 'view', 'star', 'paper', 'back', 'rev']);
 
 /**
  * Joins two changed versions of a document when that is safe: when no part of it was changed in both.

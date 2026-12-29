@@ -86,6 +86,10 @@ export type Doc = {
   opened: number;
   /** When it went to the Recycle Bin. */
   binned?: number;
+  /** When it last came back out of it. */
+  back?: number;
+  /** The document this is a second version of, until someone chooses between them. `join` in library.ts makes these. */
+  twin?: string;
   /** Goes up by one with every save, so a save can tell that another tab got there first. */
   rev: number;
 };

@@ -5,7 +5,7 @@ import { EditorContent, useEditor, type UseEditorOptions } from '@tiptap/react';
 import { AnimatePresence, motion, useAnimate } from 'motion/react';
 import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState, type ComponentType, type CSSProperties, type DragEvent, type MouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { edit, library, nameOf, save, settle, typed, useLibrary } from '../library/library.ts';
+import { edit, library, nameOf, save, settle, twinOf, typed, useLibrary } from '../library/library.ts';
 import { docIn, to } from '../library/links.ts';
 import { folderOf, isLive, pathOf } from '../library/places.ts';
 import { count, langOf, linesOf } from '../library/text.ts';
@@ -43,6 +43,7 @@ import { Picker, Pickers } from './Picker.tsx';
 import { Cropping, Describe, PictureTools } from './Picture.tsx';
 import { TableTools, TableTray } from './Table.tsx';
 import { Printer } from './Print.tsx';
+import { Saved } from './Saved.tsx';
 import { Edge, edges, HeadsCard, HeadsSheet, Papers, Ruler, type Trial } from './Sheets.tsx';
 import { show } from './show.tsx';
 import { Receipt, shutSlip, SlipTray } from './Slip.tsx';
@@ -168,12 +169,17 @@ const extensions = [
   }),
 ];
 
+/** Where someone was writing when this tab had to move to its own version of the document, and what they typed before that one was up. */
+let cursor: { id: string; from: number; to: number; keys: string } | undefined;
+const hear = (e: KeyboardEvent) => {
+  if (cursor && e.key.length === 1 && !e.ctrlKey && !e.metaKey) cursor.keys += e.key;
+};
+
 export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, onMove, onBin, onPutBack, onErase, onDuplicate, onTemplate, onBack }: Props) {
   const people = useLibrary((l) => l.people);
   const folder = useLibrary((l) => folderOf(doc, l));
   /** The documents this one is a page inside of. */
   const path = pathOf(doc, useLibrary((l) => l.docs));
-  const stuck = useLibrary((l) => l.stuck.has(doc.id));
   const split = useLibrary((l) => l.split);
   const paged = doc.view === 'pages';
   const touch = useMedia('(pointer: coarse)');
@@ -244,7 +250,7 @@ export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, on
     // The cursor starts in the first line. The tools can do nothing with a picture or a contents list above it.
     onCreate: ({ editor: e }) => {
       const first = firstLine(e.state.doc);
-      if (first) e.commands.setTextSelection(first);
+      if (first && !e.isFocused) e.commands.setTextSelection(first);
     },
     onUpdate: ({ editor: e }) => !faulty.current && typed(target.current, () => (own.current = e.getJSON() as Piece)),
     editorProps: {
@@ -313,20 +319,41 @@ export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, on
     if (!editor || split?.from === doc.id || doc.body === own.current) return;
     const changed = JSON.stringify(doc.body) !== JSON.stringify(own.current);
     own.current = doc.body;
-    if (changed) editor.commands.setContent(doc.body, { emitUpdate: false });
+    if (!changed) return;
+    // The new text puts the cursor at the top, in the middle of someone's sentence.
+    const { from, to } = editor.state.selection;
+    editor.chain().setContent(doc.body, { emitUpdate: false }).setTextSelection({ from, to }).run();
   }, [editor, doc.body, doc.id, split]);
+  // When this tab moves to its own version, the last words and the cursor come along. Otherwise the next ones would go nowhere.
+  useLayoutEffect(
+    () => () => {
+      const e = live.current;
+      if (target.current === doc.id || !e) return;
+      if (e.view.hasFocus()) {
+        cursor = { id: target.current, from: e.state.selection.from, to: e.state.selection.to, keys: '' };
+        document.addEventListener('keydown', hear);
+      }
+      settle(target.current);
+      save(target.current, {});
+    },
+    [doc.id],
+  );
+  useEffect(() => {
+    if (!editor || cursor?.id !== doc.id) return;
+    // The focus comes a moment later. Until then, keep hearing what is typed.
+    const land = () => {
+      document.removeEventListener('keydown', hear);
+      const typed = cursor?.keys;
+      cursor = undefined;
+      if (typed) editor.commands.insertContent(typed);
+    };
+    editor.once('focus', land);
+    editor.chain().setTextSelection({ from: cursor.from, to: cursor.to }).focus(undefined, { scrollIntoView: false }).run();
+  }, [editor]);
   const takeAway = () => {
     settle(target.current);
     setDialog('download');
   };
-  useEffect(() => {
-    if (stuck)
-      toast(
-        'Zuno can’t save right now. It keeps trying. Leave this page open, or download a copy to be safe.',
-        'Download',
-        takeAway,
-      );
-  }, [stuck]);
 
   // In a window narrower than the paper, start zoomed out so the whole width shows. On a phone it always does.
   const widest = () => Math.floor(((stage.current!.offsetWidth - 32) / sheet.width) * 100) / 100;
@@ -402,6 +429,7 @@ export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, on
   const comments = doc.binned ? [] : openOnes(doc.comments);
   // One thing at a time beside the text: the details, the card about the margins, the comments, what came along from a file, or the outline.
   const talking = !phone && !doc.binned && !outline && !about && ((talk ?? comments.length > 0) || !!draft);
+  const twin = useLibrary((l) => twinOf(doc, l.docs));
   const slip = slips.use()[doc.id];
   const slipped = !!slip && !phone && !doc.binned && !writing && !talking && !about;
   const beside = writing || talking || slipped;
@@ -507,16 +535,7 @@ export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, on
     ...(doc.binned ? [] : ['line' as const, { text: 'Move to Recycle Bin', icon: 'trash-2' as const, red: true, pick: () => onBin(doc) }]),
   ];
 
-  const state = (
-    <span
-      className={`state ${stuck ? 'bad' : ''}`}
-      role="status"
-      title={stuck ? 'Zuno keeps trying to save' : 'Saved in this browser, on this device'}
-    >
-      <Icon name={stuck ? 'triangle-alert' : 'circle-check'} size={phone ? 14 : 16} />
-      <span>{stuck ? 'Not saved' : 'Saved'}</span>
-    </span>
-  );
+  const state = <Saved doc={doc} phone={phone} onDownload={takeAway} />;
   const views = (
     <Segmented
       label="Document view"
@@ -748,6 +767,15 @@ export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, on
             Done
           </a>
         </div>
+      )}
+      {twin && !doc.binned && (
+        <p className="strip">
+          <Icon name="columns-2" />
+          <span className="grow">Two tabs changed this at the same moment, so Zuno kept two versions.</span>
+          <a className="btn outline sm" href={to.compare(doc.twin ? doc.id : twin.id)}>
+            Compare them
+          </a>
+        </p>
       )}
       {broken && (
         <p className="strip">

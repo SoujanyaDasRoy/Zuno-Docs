@@ -7,7 +7,7 @@ import { Icon } from '../ui/Icon.tsx';
 import { Modal } from '../ui/Modal.tsx';
 import './share.css';
 
-/** The approved design, switched off. Sharing needs Zuno's server and accounts, which don't exist yet, so nothing here pretends to work. */
+/** The approved design, switched off. Zuno's server can't share documents yet, so nothing here pretends to work. */
 export function Share({ doc, onClose, phone }: { doc: Doc | null; onClose: () => void; phone: boolean }) {
   const folder = useLibrary((l) => folderOf(doc ?? undefined, l));
   const you = useLibrary((l) => l.people[me]);
@@ -24,7 +24,7 @@ export function Share({ doc, onClose, phone }: { doc: Doc | null; onClose: () =>
       <p className="notice">
         <Icon name="info" />
         <span>
-          <b>Sharing isn’t connected yet.</b> It needs accounts and Zuno’s server, which come later. This is how it will look.
+          <b>Sharing isn’t built yet.</b> This is how it will look.
         </span>
       </p>
       <fieldset disabled>

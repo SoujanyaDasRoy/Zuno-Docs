@@ -13,6 +13,8 @@ export const to = {
   doc: (id: string) => `#/doc/${id}`,
   /** The old versions of a document. */
   versions: (id: string) => `#/versions/${id}`,
+  /** A second version of a document, next to the first one. */
+  compare: (id: string) => `#/compare/${id}`,
   /** One picture or other file. */
   asset: (id: string) => `#/asset/${id}`,
   folder: (id: string) => `#/folder/${id}`,

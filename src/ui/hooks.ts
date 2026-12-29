@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { toast, working } from './Toast.tsx';
+import { sayWhy } from './late.ts';
+import { working } from './Toast.tsx';
 
+const paper = matchMedia('print');
 /** Follows a CSS media query. */
 export function useMedia(query: string) {
   const media = useMemo(() => matchMedia(query), [query]);
@@ -8,7 +10,9 @@ export function useMedia(query: string) {
     (f: () => void) => (media.addEventListener('change', f), () => media.removeEventListener('change', f)),
     [media],
   );
-  return useSyncExternalStore(watch, () => media.matches);
+  // Paper is as narrow as a phone, but printing is no reason to change to the phone's layout.
+  const last = useRef(media.matches);
+  return useSyncExternalStore(watch, () => (paper.matches ? last.current : (last.current = media.matches)));
 }
 
 /** A part of the app that loads when someone first needs it. `fail` puts things back if it doesn't come. */
@@ -25,7 +29,7 @@ export function useLate<T>(needed: boolean, load: () => Promise<{ default: T }>,
       () => {
         done();
         fail();
-        toast('Zuno couldn’t get this part. Check your connection and try again.');
+        void sayWhy();
       },
     );
   }, [needed]);

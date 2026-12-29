@@ -113,7 +113,7 @@ Zuno's server acts only as a **front desk** (sign-in &amp; active devices). It n
 ```bash
 git clone https://github.com/SoujanyaDasRoy/Zuno-Docs.git
 cd Zuno-Docs && npm install
-npm run dev   # http://localhost:5280
+npm run dev   # http://localhost:5280 (the app itself is at /app/)
 ```
 
 <details>
@@ -147,10 +147,10 @@ docker compose up -d && npm run db:migrate && npm run dev:server
 
 ## Sponsors &amp; Community
 
-Zuno Docs is built independently by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) under planned **AGPL-3.0** — no VC funding, no paywalled files. Privacy shouldn't require a home server: browser storage, Dropbox, and free `10 GB` R2/B2 buckets work for `$0`. Community support directly funds:
+Zuno Docs is built independently by [@SoujanyaDasRoy](https://github.com/SoujanyaDasRoy) under the [**GNU AGPL, version 3 only**](LICENSE) — no VC funding, no paywalled files. Privacy shouldn't require a home server: browser storage, Dropbox, and free `10 GB` R2/B2 buckets work for `$0`. Community support directly funds:
 
 - **Verified public domain** — unlocks public **Google Drive (`drive.file`)** &amp; unlimited **Dropbox**.
 - **Community VPS / relay** — powers shared auth sessions &amp; optional live collaboration.
 - **More cloud connectors** — expands S3, WebDAV, and NAS support.
 
-**Star &amp; share** &nbsp;&bull;&nbsp; **Contribute** *(PRs open once `LICENSE` &amp; CLA land)* &nbsp;&bull;&nbsp; **Sponsor / donate** *(links coming soon)* &nbsp;&bull;&nbsp; [`docs/`](docs/) · [`CLAUDE.md`](CLAUDE.md)
+**Star &amp; share** &nbsp;&bull;&nbsp; **Contribute** *(PRs open once the CLA lands)* &nbsp;&bull;&nbsp; **Sponsor / donate** *(links coming soon)* &nbsp;&bull;&nbsp; [`docs/`](docs/) · [`CLAUDE.md`](CLAUDE.md)

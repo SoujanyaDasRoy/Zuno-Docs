@@ -1,3 +1,4 @@
+import { lastDeed } from './activity.ts';
 import { holdsAll, sayFact, type Asked } from './facts.ts';
 import { branch } from './folders.ts';
 import { folderOf, isLive } from './places.ts';
@@ -23,7 +24,7 @@ export const near = ([before, match, after]: Cut): Cut => [
 
 export const wordsIn = (query: string) => query.toLowerCase().split(/\s+/).filter(Boolean);
 
-export const activity = (doc: Doc) => Math.max(doc.edited, doc.opened);
+export const activity = (doc: Doc) => lastDeed(doc).at;
 
 type Shelves = { docs: ReadonlyMap<string, Doc>; folders: Folder[] };
 

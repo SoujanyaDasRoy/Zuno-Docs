@@ -16,24 +16,21 @@ const stored = (name: string) => {
     return null;
   }
 };
-const store = (name: string, value: string | null) => {
+const store = (name: string, value: string) => {
   try {
-    if (value === null) localStorage.removeItem(`zuno.${name}`);
-    else localStorage.setItem(`zuno.${name}`, value);
+    localStorage.setItem(`zuno.${name}`, value);
   } catch {
     // Storage is blocked. The choice still works for this visit.
   }
 };
 
-/** index.html reads the same choices, before anything is drawn. Change both together. */
-const read = () => {
-  const theme = stored('theme');
-  return {
-    mode: (theme === 'light' || theme === 'dark' ? theme : 'auto') as Mode,
-    size: Number(stored('size') ?? 1),
-    strong: (stored('strong') ?? String(matchMedia('(prefers-contrast: more)').matches)) === 'true',
-  };
-};
+/** public/early.js reads the same choices, before anything is drawn. Change both together. */
+const read = () => ({
+  // Dark until you choose something else
+  mode: (stored('theme') ?? 'dark') as Mode,
+  size: Number(stored('size') ?? 1),
+  strong: (stored('strong') ?? String(matchMedia('(prefers-contrast: more)').matches)) === 'true',
+});
 type Look = ReturnType<typeof read>;
 const isDark = ({ mode }: Look) => (mode === 'auto' ? device.matches : mode === 'dark');
 
@@ -47,12 +44,15 @@ function show(next: Look) {
   page.dataset.size = String(next.size);
 }
 device.addEventListener('change', () => show(look.get()));
+// Paper is white, whatever the theme.
+addEventListener('beforeprint', () => page.classList.remove('dark'));
+addEventListener('afterprint', () => show(look.get()));
 addEventListener('storage', (e) => /^zuno\.(theme|size|strong)$/.test(e.key ?? '') && show(read()));
 
 /** Changes the look and remembers it. A new theme opens like an iris from the button you pressed. */
 export function changeLook(change: Partial<Look>, from?: Element) {
   const next = { ...look.get(), ...change };
-  if (change.mode) store('theme', next.mode === 'auto' ? null : next.mode);
+  if (change.mode) store('theme', next.mode);
   if (change.size !== undefined) store('size', String(next.size));
   if (change.strong !== undefined) store('strong', String(next.strong));
 

@@ -5,6 +5,7 @@ import { fileName, hand, holdsFiles } from '../library/takeout.ts';
 import type { Doc, Piece } from '../library/types.ts';
 import { Yes } from '../ui/bits.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { didntLoad, sayWhy } from '../ui/late.ts';
 import { first } from '../ui/Modal.tsx';
 import { toast } from '../ui/Toast.tsx';
 import { SIGNS, toMarkdown } from './markdown.ts';
@@ -54,7 +55,8 @@ export default function Download({ doc, phone, onPrint, onClose }: Props) {
     } catch (error) {
       console.error(error);
       if (!here.current) return;
-      toast(`Zuno couldn’t make ${kind === 'word' ? 'a Word file' : 'this file'} of it. Your document is as it was. Try another kind of file.`);
+      if (didntLoad(error)) void sayWhy();
+      else toast(`Zuno couldn’t make ${kind === 'word' ? 'a Word file' : 'this file'} of it. Your document is as it was. Try another kind of file.`);
       setBusy(false);
     }
   };

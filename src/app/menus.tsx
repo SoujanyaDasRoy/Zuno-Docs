@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { changeFolder, changeSpace, changeTag, library, removeFolder, removeTag, useLibrary } from '../library/library.ts';
+import { providers } from '../library/auth.ts';
+import { changeFolder, changeSpace, changeTag, library, removeFolder, removeTag, signOut, useLibrary } from '../library/library.ts';
 import { to } from '../library/links.ts';
 import { me } from '../library/people.ts';
 import { isLive } from '../library/places.ts';
@@ -12,6 +13,7 @@ import { Icon } from '../ui/Icon.tsx';
 import { changeLook, useLook, type Mode } from '../ui/look.ts';
 import { Menu, type MenuItem } from '../ui/Menu.tsx';
 import { Segmented } from '../ui/Segmented.tsx';
+import { toast, working } from '../ui/Toast.tsx';
 import { newDoc, newFolder } from './actions.ts';
 import { move } from './MoveDialog.tsx';
 import { go, leave } from './route.ts';
@@ -196,32 +198,58 @@ export function SpaceMenu({ className, children }: ButtonProps) {
   );
 }
 
+/** Your name, and which account this is. That line stays empty until Zuno's server has said. */
+export function Who() {
+  const you = useLibrary((l) => l.people[me]);
+  const account = useLibrary((l) => l.account);
+  return (
+    <span className="grow">
+      <b className="cut" dir="auto">
+        {you.name}
+      </b>
+      <small className="cut">{account ? account.email : account === null ? 'Not signed in' : '\u00a0'}</small>
+    </span>
+  );
+}
+
+async function leaveAccount() {
+  const done = working('Signing out…');
+  try {
+    await signOut();
+    done();
+    toast('You’re signed out. Your documents are still in this browser.');
+  } catch (error) {
+    console.error(error);
+    done();
+    toast('Zuno’s server didn’t answer, so you’re still signed in. Try again in a moment.');
+  }
+}
+
 export function YouMenu({ className, children }: ButtonProps) {
   const you = useLibrary((l) => l.people[me]);
+  const account = useLibrary((l) => l.account);
   const phone = usePhone();
   return (
     <Menu
-      label={`${you.name}, your menu`}
+      label={account ? `${you.name}, ${account.email}, your menu` : `${you.name}, your menu`}
       className={className}
       align="start"
       head={
         <>
           <Avatar {...you} size={32} />
-          <span className="grow">
-            <b className="cut" dir="auto">
-              {you.name}
-            </b>
-            <small>Saved in this browser</small>
-          </span>
+          <Who />
         </>
       }
       items={[
         { show: <ModeSwitch /> },
+        ...(account === null ? [{ text: 'Sign in', icon: 'log-in' as const, pick: () => location.assign('../sign-in/') }] : []),
         { text: 'Your name and colour', icon: 'user-round', pick: () => go(to.settings('you')) },
+        ...(account ? [{ text: 'Your account', icon: 'lock-keyhole' as const, pick: () => go(to.settings('account')) }] : []),
         ...(phone ? [] : [{ text: 'Keyboard shortcuts', icon: 'keyboard' as const, pick: () => go(to.settings('keyboard')) }]),
         'line',
         ...(phone ? [{ text: 'Recycle Bin', icon: 'trash-2' as const, pick: () => go(to.bin) }] : []),
         { text: 'Settings', icon: 'settings', pick: () => go(to.settings()) },
+        ...(account ? [{ text: 'Sign out', small: `Signed in with ${providers[account.provider]}`, icon: 'log-out' as const, pick: leaveAccount }] : []),
       ]}
     >
       {children}

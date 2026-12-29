@@ -18,6 +18,6 @@ test('every address leads to its page, and a wrong one is never taken for anothe
   assert.deepEqual(routeAt(to.settings('keyboard')), { name: 'settings', page: 'keyboard' });
   assert.deepEqual([to.bin, to.starred, to.folders, to.sidebar].map((a) => routeAt(a).name), ['bin', 'starred', 'folders', 'sidebar']);
   assert.deepEqual([to.assets, to.templates].map((a) => routeAt(a).name), ['assets', 'templates']);
-  assert.deepEqual([to.asset('lamp'), to.versions('night')].map(routeAt), [{ name: 'asset', id: 'lamp' }, { name: 'versions', id: 'night' }]);
+  assert.deepEqual([to.asset('lamp'), to.versions('night'), to.compare('night')].map(routeAt), [{ name: 'asset', id: 'lamp' }, { name: 'versions', id: 'night' }, { name: 'compare', id: 'night' }]);
   for (const wrong of ['#/nowhere', '#/doc', '#/doc/a/b', '#/bin/x', '#/settings/nothing', '#here']) assert.equal(routeAt(wrong).name, 'lost', wrong);
 });

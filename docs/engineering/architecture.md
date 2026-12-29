@@ -17,6 +17,14 @@
 - **Reasoning:** Preserves `prd.md` §3.3 without forcing guests onto S3 buckets, Dropbox, or Google Drive, and keeps self-hosting to a single server program.
 - **Consequences:** The relay holds shared document data in **RAM only** while active — it is never the authoritative document store or a persistent disk copy. Plaintext passes through relay memory until an audited end-to-end encryption layer (e.g. future Keyhive) is ready. Unshared documents never pass through the relay.
 
+**Decided 2026-12-29 (`DEC-20261229-03`, `2026-12-29T13:38:12+05:30`):**
+- **Status:** Approved *(you asked for the pages and for the account in the corner; the addresses are Claude's choice, and can change until launch)*
+- **Context:** Zuno opened straight into the app. Nothing said what it is, and there was no way to sign in. The app can't be the page that explains Zuno: it needs JavaScript, and what it shows is private.
+- **Decision:** Four pages at one web address: `/` says what Zuno is, `/sign-in/` and `/sign-up/` let people in, and the app moves from `/` to `/app/`. The home page is plain HTML and CSS. Signing in only says who you are; it moves no documents. The corner at the bottom left shows the account's name, email and picture.
+- **Reasoning:** Search engines and slow phones get a finished page at once. Browsers keep saved documents per web address, not per page, so moving to `/app/` loses nothing, and old links are sent on.
+- **Alternatives:** Next.js for everything: a rewrite, while the documents are in the browser, where a server can't see them. The app on an address of its own, such as `app.…`: browsers would treat it as another site, and the documents saved so far would seem gone.
+- **Consequences:** Choose the web address before launch, because changing it later leaves people's documents at the old one. Zuno's server has to answer at that same address, under `/api`. The browser loads an account's picture from Google, GitHub or Discord. Still open: may people write without an account? §3.1 of the PRD says no, and the app allows it today.
+
 ## Offline-First Sync Direction (2026-12-28 — Proposed, Gated by POC 0–4)
 
 Detailed research lives in [offline-first-handoff.md](offline-first-handoff.md) and exact package compatibility in [stack.md](stack.md). **No CRDT code is installed yet** (`package-lock.json` contains zero `yjs`, `hocuspocus`, `automerge`, or `rxdb` packages; earlier Yjs/Hocuspocus mentions were markdown proposals only).
@@ -293,6 +301,7 @@ A guest is someone who opens a shared document without a Zuno account. The PRD s
 1. `library` and `ui` use no other module.
 2. A screen uses only `library` and `ui`, never another screen.
 3. Only `app` uses the screens.
+4. `site` stands apart: the look of the public home page, and the page to sign in or make an account. It uses only `library` and `ui`, and no module uses it.
 
 [A test](../../src/modules.test.ts) checks these rules whenever `npm test` runs, so the parts can't grow together by accident.
 

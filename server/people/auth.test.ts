@@ -1,4 +1,6 @@
 import { serve } from '@hono/node-server';
+import { betterAuth } from 'better-auth';
+import { memoryAdapter } from 'better-auth/adapters/memory';
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -64,6 +66,21 @@ test('createAuth locks down scopes, telemetry, cookie cache, and account linking
   assert.deepEqual(auth.options.advanced?.ipAddress?.ipAddressHeaders, ['x-zuno-client-ip']);
   assert.equal(auth.options.advanced?.defaultCookieAttributes?.httpOnly, true);
   assert.equal(auth.options.advanced?.defaultCookieAttributes?.sameSite, 'lax');
+});
+
+// Happens when someone needs more than ten minutes at Google, or opens the same return address twice.
+test('a sign-in the server no longer knows ends on Zuno’s own page, not on Better Auth’s', async () => {
+  const auth = betterAuth({
+    ...createAuth(TEST_ENV, {} as Database).options,
+    database: memoryAdapter({ verification: [], rateLimit: [] }),
+    logger: { disabled: true },
+  });
+
+  const response = await auth.handler(
+    new Request('http://localhost:5281/api/auth/callback/google?code=made-up&state=forgotten'),
+  );
+
+  assert.equal(response.headers.get('location'), 'http://localhost:5280/sign-in/?error=state_mismatch');
 });
 
 test('formatDeviceLabel turns browser User-Agent strings into plain labels', () => {

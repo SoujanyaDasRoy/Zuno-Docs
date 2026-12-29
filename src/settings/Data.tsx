@@ -74,7 +74,7 @@ export function Data({ onDownload }: { onDownload: () => Promise<void> }) {
     <div className="data">
       <div className="much">
         <h2 className="h num">{room.total}</h2>
-        <p className="mut big">Zuno keeps no copy of it. Clearing this browser’s data deletes it too.</p>
+        <p className="mut big">That’s everything you have in Zuno.</p>
       </div>
       <div className="drawer">
         <div className="graph">
@@ -92,6 +92,7 @@ export function Data({ onDownload }: { onDownload: () => Promise<void> }) {
           </span>
         </div>
       </div>
+      <Safe />
       <Pair
         icon="download"
         hue="blue"
@@ -142,6 +143,37 @@ export function Data({ onDownload }: { onDownload: () => Promise<void> }) {
   );
 }
 
+/** What can make all of this disappear, and whether the browser promised not to do it by itself. */
+function Safe() {
+  const [safe, setSafe] = useState<boolean>();
+  useEffect(() => {
+    // Only a page with https has this. Without it there is no promise.
+    void Promise.resolve(navigator.storage?.persisted?.() ?? false).then(setSafe);
+  }, []);
+  const promise = async () => {
+    const yes = (await navigator.storage?.persist?.()) ?? false;
+    setSafe(yes);
+    toast(yes ? 'This browser won’t clear Zuno away by itself.' : 'This browser didn’t promise it. Download everything now and then to be safe.');
+  };
+  return (
+    <div className="heed">
+      <Icon name="triangle-alert" size={20} />
+      <div className="grow">
+        <b>Clearing this browser’s data deletes everything here</b>
+        <p>Zuno has no copy. Keeping documents in a folder on your computer, or in your own cloud storage, comes later.</p>
+        {safe !== undefined && (
+          <p>{safe ? 'This browser promised not to clear them away by itself.' : 'If your device runs out of room, this browser may clear them away by itself.'}</p>
+        )}
+      </div>
+      {safe === false && (
+        <button type="button" className="btn outline" onClick={() => void promise()}>
+          Ask it not to
+        </button>
+      )}
+    </div>
+  );
+}
+
 type PartProps = { name: string; icon: IconName; hue: string; bytes: number; count: number; thing: string };
 /** One folder in the drawer, as wide as the room it takes. */
 const Part = ({ name, icon, hue, bytes, count: n, thing }: PartProps) => (
@@ -156,7 +188,7 @@ const Part = ({ name, icon, hue, bytes, count: n, thing }: PartProps) => (
 );
 
 type PairProps = { icon: IconName; hue: string; name: string; about: string; children: ReactNode };
-const Pair = ({ icon, hue, name, about, children }: PairProps) => (
+export const Pair = ({ icon, hue, name, about, children }: PairProps) => (
   <div className="pair">
     <span className={`tile c-${hue}`}>
       <Icon name={icon} size={20} />

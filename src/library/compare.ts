@@ -1,5 +1,5 @@
 import { fileIn } from './files.ts';
-import type { Piece } from './types.ts';
+import type { Comment, Piece } from './types.ts';
 import { wordsOf, type Version } from './versions.ts';
 
 /**
@@ -156,6 +156,9 @@ const split = (line: Piece[]): Word[] =>
 const blank = (word: Word) => !word.text.trim();
 const say = (all: Word[]) => all.map((w) => w.text).join('');
 
+/** The spaces that only one of two versions has. They carry no mark, because nobody has to see them. */
+const spaces = new WeakMap<Piece, Way>();
+
 /** Two lines as one. */
 function words(a: Piece[] = [], b: Piece[] = []): Piece[] {
   const [was, is] = [split(a), split(b)];
@@ -183,10 +186,12 @@ function words(a: Piece[] = [], b: Piece[] = []): Piece[] {
     return (['out', 'in'] as const).flatMap((way) => {
       // A space at the start is not marked, so the sign stands right before the first word.
       const first = run[way].findIndex((w) => !blank(w));
-      if (first < 0) return glue(run[way]);
+      const space = glue(first < 0 ? run[way] : run[way].slice(0, first));
+      space.forEach((piece) => spaces.set(piece, way));
+      if (first < 0) return space;
       const text = say(run[way]);
       const [head, ...rest] = glue(run[way].slice(first));
-      return [...glue(run[way].slice(0, first)), marked(head, way, [left + text + right, left + text, text + right]), ...rest.map((p) => marked(p, way))];
+      return [...space, marked(head, way, [left + text + right, left + text, text + right]), ...rest.map((p) => marked(p, way))];
     });
   });
 }
@@ -259,4 +264,83 @@ export function whose<T extends Pick<Version, 'body'>>(change: Change, old: Pick
     all.map((text) => later.findIndex((v) => (times(v, text) - times(old, text)) * more > 0)).filter((at) => at >= 0);
   const at = Math.min(...(change.added.length ? first(change.added, 1) : first(change.removed, -1)));
   return later[at] ?? later.at(-1)!;
+}
+
+// ---------- choosing between two versions ----------
+
+/** What stays of a change: what the first version says ('out'), what the second one says ('in'), or both. */
+export type Choice = Way | 'both';
+
+/** What a change starts with. What only one version has stays. Where both have something, and for a tick, the newer version counts. */
+export const first = ({ added, removed, say }: Change, newer: Way): Choice =>
+  (added.length && removed.length) || say === 'Ticked' || say === 'Unticked' ? newer : 'both';
+
+type Keeps = (note: Note & { n: number }) => boolean;
+const numbered = (piece?: Piece) => piece && (noteOf(piece) as (Note & { n: number }) | undefined);
+/** Nothing to read or see in it. */
+const bare = (piece: Piece): boolean => !inLine(piece) && !boxes[piece.type] && (piece.content ?? []).every(bare);
+
+/** The number of the change that a space belongs to. */
+function beside(all: Piece[], i: number) {
+  for (const step of [1, -1])
+    for (let k = i + step; all[k] && (spaces.has(all[k]) || numbered(all[k])); k += step) {
+      const note = numbered(all[k]);
+      if (note) return note.n;
+    }
+  return 0;
+}
+
+/** A comparison without the changes that nobody wants to keep. `clean` also takes off the marks of the others. */
+function sift(piece: Piece, keeps: Keeps, clean: boolean): Piece | undefined {
+  const note = numbered(piece);
+  let next = piece;
+  if (note && inLine(piece)) {
+    if (!keeps(note)) return undefined;
+    const { marks, ...rest } = piece;
+    const others = marks!.filter((m) => m.type !== 'change');
+    if (clean) next = others.length ? { ...rest, marks: others } : rest;
+  } else if (note) {
+    const { change, ...attrs } = piece.attrs!;
+    if (piece.type === 'taskItem') attrs.checked = keeps(note) === !!attrs.checked;
+    else if (!keeps(note)) return undefined;
+    next = { ...piece, attrs: clean ? attrs : { ...attrs, change } };
+  }
+  if (!piece.content) return next;
+
+  const content: Piece[] = [];
+  piece.content.forEach((child, i, all) => {
+    const own = numbered(child);
+    // A space goes where the change next to it goes. Without one, only the spaces differ, and that is change 0.
+    const space = spaces.get(child);
+if (space && !keeps({ way: space, n: beside(all, i) })) return;
+    const kept = sift(child, keeps, clean);
+    if (!kept) return;
+    // Words from both versions don't run into each other.
+    const last = numbered(all[i - 1]);
+    if (clean && inLine(child) && own?.way === 'in' && last?.way === 'out' && keeps(last)) content.push({ type: 'text', text: ' ' });
+    content.push(kept);
+  });
+  // A line, a row or a list that has nothing left goes too. A cell stays, or the table breaks.
+  const cell = piece.type === 'tableCell' || piece.type === 'tableHeader';
+  if (piece.type !== 'doc' && !cell && piece.content.some(hasNote) && content.every(bare)) return undefined;
+  if (cell && !content.length) content.push({ type: 'paragraph' });
+  return { ...next, content: clean ? glue(content.map((c) => ({ text: '', piece: c }))) : content };
+}
+
+/** One of the two versions of a comparison, with its own words still marked. */
+export const only = (body: Piece, way: Way) => sift(body, (note) => note.way === way, false)!;
+
+/** One text out of a comparison, with for every change what you chose. */
+export const settled = (body: Piece, choice: (n: number) => Choice) => sift(body, ({ n, way }) => ['both', way].includes(n ? choice(n) : 'in'), true)!;
+
+/** The comments of two versions together, with every answer. */
+export function bothTalks(a: Comment[], b: Comment[]): Comment[] {
+  const own = (all: Comment[], { id }: Comment) => all.find((c) => c.id === id);
+  return [
+    ...a.map((c) => {
+      const more = (own(b, c)?.replies ?? []).filter((r) => !c.replies.some((x) => x.by === r.by && x.at === r.at));
+      return more.length ? { ...c, replies: [...c.replies, ...more].sort((x, y) => x.at - y.at) } : c;
+    }),
+    ...b.filter((c) => !own(a, c)),
+  ];
 }

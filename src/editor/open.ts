@@ -77,7 +77,7 @@ export async function read(file: Blob, name: string, as: Reading): Promise<Found
 
 const part = <T>(loading: Promise<T>) =>
   loading.catch(() => {
-    throw new Refused('can’t be opened right now. Check your connection and try again.');
+    throw new Refused('can’t be opened right now, because a part of Zuno didn’t load. Check your connection, or load this page again.');
   });
 
 /** The most text that stays quick to edit. Pictures don't count: they are kept apart. */

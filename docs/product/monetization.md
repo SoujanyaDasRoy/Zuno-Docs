@@ -185,7 +185,7 @@ Once organizations are using Zuno, talk to at least ten of them. Start building 
 ## 9. What a lawyer should check
 
 1. **The contributor agreement,** including the promise to keep contributions open source.
-2. **The boundary between AGPL and paid code:** how the two may connect, and whether to use "AGPL version 3 only" or "or later".
+2. **The boundary between AGPL and paid code:** how the two may connect. (Decided 2026-12-29: "AGPL version 3 only", see §25 G of the [PRD](prd.md).)
 3. **Library licenses** in the finished product.
 4. **The Enterprise contract:** liability, support terms, refunds and what happens when it ends.
 5. **The name:** a trademark search, and rules for how others may use it.

@@ -15,7 +15,7 @@ import { flipTheme, useLook } from '../ui/look.ts';
 import { bouncy, spring } from '../ui/motion.ts';
 import { soon } from '../ui/Toast.tsx';
 import { newDoc, newFolder, putIn } from './actions.ts';
-import { More, SpaceMenu, YouMenu } from './menus.tsx';
+import { More, SpaceMenu, Who, YouMenu } from './menus.tsx';
 import { Mine } from './Mine.tsx';
 import type { Route } from './route.ts';
 
@@ -232,12 +232,7 @@ function Full({ route, onSearch }: Props) {
       <div className="me">
         <YouMenu className="me-b">
           <Avatar {...you} size={28} />
-          <span className="grow">
-            <b className="cut" dir="auto">
-              {you.name}
-            </b>
-            <small>Saved in this browser</small>
-          </span>
+          <Who />
         </YouMenu>
         <ThemeButton />
       </div>

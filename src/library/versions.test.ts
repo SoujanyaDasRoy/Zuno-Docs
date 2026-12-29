@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bullets, doc, h, p, table, todo } from './build.ts';
-import { compare, whose, withTitle } from './compare.ts';
+import { bothTalks, compare, first, only, settled, whose, withTitle } from './compare.ts';
 import { sample, sampleVersions } from './sample.ts';
 import type { Piece } from './types.ts';
 import { moved, nothingIn, rowsOf, thin, versionOf, type Version } from './versions.ts';
@@ -156,4 +156,53 @@ test('says who made a change, and when', () => {
   const last = v(4, 'asha', 'Open until midnight, three nights a week, for now.');
   const { changes } = compare(old.body, last.body);
   assert.deepEqual(changes.map((c) => whose(c, old, [...later, last]).by), ['meera', 'tomas', 'asha', 'tomas']);
+});
+
+const pic: Piece = { type: 'figure', attrs: { src: 'picture:a' }, content: [{ type: 'text', text: 'Plan' }] };
+/** Pairs of texts that differ in every way a comparison knows. */
+const twos: [Piece, Piece][] = [
+  [doc(p('Open until eleven, two nights a week.'), h('Costs'), p('Same.')), doc(p('Open until midnight, three nights a week, as a trial.'), h('Costs'), p('Same.'))],
+  [doc(p('First.'), p('This one goes away completely.'), bullets('milk', 'bread'), p('Last.')), doc(p('First.'), pic, bullets('milk', 'eggs and cheese', 'bread'), p('Last.'))],
+  [doc(table(['Item', 'Cost'], ['Light', '3'])), doc(table(['Item', 'Cost'], ['Heat', ''], ['Light', '3']))],
+  [doc(todo(['Call'], ['x Pay'])), doc(todo(['x Call'], ['x Pay'], ['Write']))],
+  [doc(p('For two weeks now.')), doc(p('For two weeks.'))],
+  [doc(p('Three nights a week, starting soon.')), doc(p('Three nights a week,  My own words here.starting soon.'))],
+  [doc(table(['Item', 'Cost'], ['Light', '3'])), doc(p('No table any more.'))],
+];
+
+test('two versions side by side: all the pieces of one side together are that version again', () => {
+  for (const [a, b] of twos) {
+    const { body } = compare(a, b);
+    assert.deepEqual(settled(body, () => 'out'), a);
+    assert.deepEqual(settled(body, () => 'in'), b);
+  }
+});
+
+test('each change can come from another side, or from both', () => {
+  const [[a, b]] = twos;
+  const { body } = compare(a, b);
+  const choose = (...ways: ('in' | 'out' | 'both')[]) => said(settled(body, (n) => ways[n - 1]));
+  assert.equal(choose('out', 'in', 'out'), 'Open until eleven, three nights a week.|Costs|Same.|');
+  // Two words that both stay don't run into each other.
+  assert.equal(choose('both', 'in', 'in'), 'Open until eleven midnight, three nights a week, as a trial.|Costs|Same.|');
+});
+
+test('each side shows its own words, still marked as a change', () => {
+  const [[a, b]] = twos;
+  const { body } = compare(a, b);
+  assert.equal(said(only(body, 'out')), 'Open until [-1 eleven-], [-2 two-] nights a week.|Costs|Same.|');
+  assert.equal(said(only(body, 'in')), 'Open until [+1 midnight+], [+2 three+] nights a week[+3 , as a trial+].|Costs|Same.|');
+});
+
+test('what only one side has starts as kept, and where both have something the newer one does', () => {
+  const [[a, b]] = twos;
+  const { changes } = compare(a, b);
+  assert.deepEqual(changes.map((c) => first(c, 'out')), ['out', 'out', 'both']);
+  assert.deepEqual(changes.map((c) => first(c, 'in')), ['in', 'in', 'both']);
+});
+
+test('joining two versions keeps every comment and every answer', () => {
+  const c = (id: string, ...answers: string[]) => ({ id, by: 'asha', at: 1, text: id, replies: answers.map((text, at) => ({ by: 'meera', at, text })) });
+  const both = bothTalks([c('x', 'one', 'two'), c('y')], [c('x', 'one', 'two', 'three'), c('z')]);
+  assert.deepEqual(both.map((t) => [t.id, t.replies.map((r) => r.text)]), [['x', ['one', 'two', 'three']], ['y', []], ['z', []]]);
 });

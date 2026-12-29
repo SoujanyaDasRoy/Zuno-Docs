@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import { erase, listVersions, readAll, readOne, readVersions, under, wipe, write, writeDoc } from './disk.ts';
+import { deleteMyAccount, fetchMe, signOutCurrent, signOutEverywhere } from './auth.ts';
+import { erase, listVersions, readAll, readOne, readVersions, under, whenClosed, wipe, write, writeDoc } from './disk.ts';
 import { without } from './facts.ts';
 import type { Asset } from './files.ts';
 import { branch } from './folders.ts';
 import { thingAt, type Thing } from './links.ts';
 import { tidy, type List, type Section } from './list.ts';
 import { merge } from './merge.ts';
-import { initialsOf, me, others, type Person } from './people.ts';
+import { me, others, youAre, type Account, type Person } from './people.ts';
 import { folderOf, isLive, nameOf, rename, together } from './places.ts';
 import { sample, sampleVersions, untouched } from './sample.ts';
 import { hues, type Doc, type Folder, type Hue, type Paper, type Piece, type Tag } from './types.ts';
@@ -15,7 +16,8 @@ import { date, DAY, KEPT_DAYS } from './when.ts';
 
 /** Everything in the workspace, in memory. The rest of the app reads it from here and changes it only through this file. */
 export type Library = {
-  state: 'opening' | 'open' | 'blocked';
+  /** 'new' is a browser nobody has used Zuno in yet. It opens once `begin` has run. */
+  state: 'opening' | 'new' | 'open' | 'blocked';
   docs: ReadonlyMap<string, Doc>;
   folders: Folder[];
   tags: Tag[];
@@ -23,12 +25,20 @@ export type Library = {
   files: ReadonlyMap<string, Asset>;
   /** You, and the made-up people of the sample workspace. */
   people: Record<string, Person>;
+  /** The account you are signed in with. Null if there is none, and undefined until Zuno's server has said. */
+  account?: Account | null;
+  /** What you chose about yourself in Settings. */
+  own: Partial<Person>;
   /** The workspace's name, the colour of its sign, and the paper of new documents if you chose any. */
   space: { name: string; hue: Hue; paper?: Paper };
   /** What your sidebar shows. */
   list: List;
   /** Documents with changes that could not be saved, and "shelves" if that goes for folders, tags or files. Zuno keeps trying. */
   stuck: ReadonlySet<string>;
+  /** Whether that is because this browser has no room left. */
+  full: boolean;
+  /** Someone cleared this browser's data while Zuno was open. Everything is only in this page now, until `saveAgain`. */
+  cleared: boolean;
   /** Set when two tabs changed one document at once and both versions were kept. */
   split?: { from: string; copy: string };
 };
@@ -48,13 +58,23 @@ const remember = (name: string, value: unknown) => {
     // Storage is full or blocked. The change still works until the page closes.
   }
 };
-const yours = (): Pick<Library, 'people' | 'space' | 'list'> => ({
-  people: { ...others, [me]: recall('you') ?? { name: 'Asha Rao', initials: 'AR', hue: 'green' } },
+/** Each account keeps its own choices in Settings, and so does this browser for when nobody is signed in. */
+const ownKey = (account: Library['account']) => (account ? `you.${account.id}` : 'you');
+const ownOf = (account: Library['account']): Partial<Person> => {
+  const own = recall(ownKey(account)) ?? {};
+  // Before there were accounts, everyone was the made-up Asha Rao until they chose a name.
+  return own.name === 'Asha Rao' && own.initials ? { ...own, name: undefined, initials: undefined } : own;
+};
+const you = (account: Library['account'], own = ownOf(account)) => ({ account, own, people: { ...others, [me]: youAre(account, own) } });
+const yours = (): Pick<Library, 'account' | 'own' | 'people' | 'space' | 'list'> => ({
+  ...you(recall('account')),
   space: recall('space') ?? { name: 'Riverside Library', hue: 'lime' },
   list: tidy(recall('list')),
 });
 
-let now: Library = { state: 'opening', docs: new Map(), folders: [], tags: [], files: new Map(), stuck: new Set(), ...yours() };
+let now: Library = { state: 'opening', docs: new Map(), folders: [], tags: [], files: new Map(), stuck: new Set(), full: false, cleared: false, ...yours() };
+// With nobody remembered, someone may still be signed in. Only the server knows.
+if (!now.account) now.account = undefined;
 const watchers = new Set<() => void>();
 /** Calls `w` after every change, until you call what it gives back. Components use useLibrary instead. */
 export const watch = (w: () => void) => (watchers.add(w), () => watchers.delete(w));
@@ -93,14 +113,12 @@ async function lookAtShelves() {
   if (found && !lookLater) set(found);
 }
 
-export async function openLibrary() {
+/** Reads everything out of the database and opens the workspace. */
+async function takeIn() {
   try {
-    let [docs, { folders, tags, files }] = await Promise.all([readAll<Doc>('docs'), shelves()]);
-    // Only the very first time. Clearing everything out later doesn't bring the examples back.
-    if (!docs.length && !folders.length && !tags.length && !recall('started')) {
-      ({ docs, folders, tags } = sample());
-      await Promise.all([write('docs', ...docs), write('folders', ...folders), write('tags', ...tags), write('versions', ...sampleVersions())]);
-    }
+    const [docs, { folders, tags, files }] = await Promise.all([readAll<Doc>('docs'), shelves()]);
+    // Only the very first time. An empty workspace opens like any other.
+    if (!docs.length && !folders.length && !tags.length && !files.size && !recall('started')) return set({ state: 'new' });
     remember('started', true);
     const expired = ({ binned }: { binned?: number }) => !!binned && binned < Date.now() - KEPT_DAYS * DAY;
     for (const doc of docs) if (!expired(doc)) saved.set(doc.id, doc);
@@ -110,8 +128,22 @@ export async function openLibrary() {
   } catch (error) {
     console.error(error);
     set({ state: 'blocked' });
-    return;
   }
+}
+
+/** The first time in this browser: starts with an empty workspace, or with the examples. */
+export async function begin(examples: boolean) {
+  if (examples) {
+    const { docs, folders, tags } = sample();
+    await Promise.all([write('docs', ...docs), write('folders', ...folders), write('tags', ...tags), write('versions', ...sampleVersions())]);
+  }
+  remember('started', true);
+  await takeIn();
+}
+
+export async function openLibrary() {
+  await takeIn();
+  if (now.state === 'blocked') return;
 
   // Ask the browser not to clear this data when it runs low on space.
   void navigator.storage?.persist?.();
@@ -127,10 +159,45 @@ export async function openLibrary() {
     if (busy.has(data.doc)) missed.add(data.doc);
     else await lookAgain(data.doc);
   };
-  addEventListener('storage', (e) => /^zuno\.(you|space|list)$/.test(e.key ?? '') && set(yours()));
-  addEventListener('beforeunload', (e) => {
-    if (waiting.size || shelving) e.preventDefault();
+  addEventListener('storage', (e) => {
+    if (/^zuno\.(account|you|space|list)/.test(e.key ?? '')) set(yours());
+    // Someone answered the first questions in another tab.
+    if (e.key === 'zuno.started' && now.state === 'new') void takeIn();
   });
+  addEventListener('beforeunload', (e) => {
+    if (waiting.size || shelving || now.cleared) e.preventDefault();
+  });
+  whenClosed(lookForLoss);
+}
+
+/** The database closed by itself. Is everything still in it? While the browser is clearing it, it doesn't answer, so ask again. */
+async function lookForLoss() {
+  await new Promise((r) => setTimeout(r, 500));
+  const left = await readAll<Doc>('docs').catch(() => undefined);
+  if (!left) return lookForLoss();
+  const ids = new Set(left.map((d) => d.id));
+  if ([...saved.keys()].some((id) => !ids.has(id))) set({ cleared: true });
+}
+
+/** Saves everything this page still knows. The old versions are gone. Says how many files can't be read any more. */
+export async function saveAgain() {
+  [...typing.keys()].forEach(settle);
+  const { docs, folders, tags, files, space, list, account, own } = now;
+  await write('docs', ...docs.values());
+  await write('folders', ...folders);
+  await write('tags', ...tags);
+  let lost = 0;
+  for (const { file, ...note } of files.values())
+    try {
+      await write('pictures', { ...note, file });
+      await write('notes', note);
+    } catch (error) {
+      console.error(error);
+      lost++;
+    }
+  for (const [name, value] of Object.entries({ started: true, space, list, account, [ownKey(account)]: own })) remember(name, value);
+  set({ cleared: false });
+  return lost;
 }
 
 async function lookAgain(id: string) {
@@ -193,12 +260,14 @@ export function settle(id: string) {
   put({ ...doc, body: read(), edited: Date.now(), by: me });
 }
 
-function stick(id: string, yes: boolean) {
-  if (now.stuck.has(id) === yes) return;
+/** Something couldn't be saved, and why, or without a reason: now it is. */
+function stick(id: string, error?: unknown) {
+  const full = error ? (error as Error).name === 'QuotaExceededError' : now.stuck.size > 1 && now.full;
+  if (now.stuck.has(id) === !!error && now.full === full) return;
   const stuck = new Set(now.stuck);
-  if (yes) stuck.add(id);
+  if (error) stuck.add(id);
   else stuck.delete(id);
-  set({ stuck });
+  set({ stuck, full });
 }
 
 function keep(id: string) {
@@ -225,11 +294,11 @@ async function saveWaiting(id: string) {
         put({ ...now.docs.get(id)!, rev: mine.rev });
         tabs?.postMessage({ doc: id });
       }
-      stick(id, false);
+      stick(id);
     } catch (error) {
       console.error(error);
       waiting.add(id);
-      stick(id, true);
+      stick(id, error);
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
@@ -249,14 +318,14 @@ function join(id: string, theirs: Doc) {
     set({ docs: new Map(now.docs) });
   } else {
     waiting.delete(id);
-    const copy = createDoc({ ...ours, ...rename(ours, `${nameOf(ours)} (second version)`) });
+    const copy = createDoc({ ...ours, ...rename(ours, `${nameOf(ours)} (second version)`) }, id);
     set({ split: { from: id, copy: copy.id } });
   }
 }
 
 // ---------- documents ----------
 
-export function createDoc(from: Partial<Doc> = {}): Doc {
+export function createDoc(from: Partial<Doc> = {}, twin?: string): Doc {
   const time = Date.now();
   const doc: Doc = {
     title: '',
@@ -275,6 +344,7 @@ export function createDoc(from: Partial<Doc> = {}): Doc {
     author: me,
     by: me,
     id: newId(),
+    twin,
     rev: 0,
   };
   put(doc);
@@ -310,7 +380,7 @@ export function restore(id: string) {
   const back = together(doc, now.docs);
   // The document it was a page inside of is still in there, so it goes where that one was.
   if (now.docs.get(doc.parent ?? '')?.binned) place(id, { folder: folderOf(doc, now)?.id });
-  back.forEach((d) => save(d.id, { binned: undefined }));
+  back.forEach((d) => save(d.id, { binned: undefined, back: Date.now() }));
 }
 
 /** Gone for good, with its old versions and the pages that went to the Recycle Bin with it. Only for documents that are in there. */
@@ -372,6 +442,31 @@ export async function putVersionBack({ doc: id, title, body, paper, heads }: Ver
   // If someone has written in it by then, what they wrote becomes a version too.
   return () =>
     void (now.docs.get(id)?.edited === edited ? edit(id, { title: was.title, body: was.body, paper: was.paper, heads: was.heads }) : putVersionBack(was));
+}
+
+/** The other of two versions of the same document, if Zuno had to make two and nobody has chosen yet. */
+export const twinOf = (doc: Doc, docs: ReadonlyMap<string, Doc>) =>
+  [docs.get(doc.twin ?? ''), ...[...docs.values()].filter((d) => d.twin === doc.id)].find((d) => d && !d.binned);
+
+/** Both versions stay, as two documents that have nothing to do with each other any more. */
+export const keepBoth = (id: string) => save(id, { twin: undefined });
+
+/**
+ * Makes one document of two versions again. The first one stays, so links to it still work, and gets this text if there is one.
+ * What it said before becomes an old version, and the second document goes to the Recycle Bin. Gives back a way to undo it.
+ */
+export async function oneAgain(id: string, text?: Pick<Doc, 'title' | 'body' | 'paper' | 'heads' | 'comments'>) {
+  const from = now.docs.get(now.docs.get(id)!.twin!)!;
+  const undo = text && (await putVersionBack({ ...versionOf(from), ...text }));
+  if (text) save(from.id, { comments: text.comments });
+  // Pages someone made inside the second one stay.
+  for (const d of now.docs.values()) if (d.parent === id) place(d.id, { parent: from.id });
+  bin(id);
+  return () => {
+    restore(id);
+    if (text) save(from.id, { comments: from.comments });
+    undo?.();
+  };
 }
 
 /** How much room all old versions take. */
@@ -450,11 +545,11 @@ async function shelve(job: () => Promise<unknown>) {
   for (;;) {
     try {
       await job();
-      stick('shelves', false);
+      stick('shelves');
       break;
     } catch (error) {
       console.error(error);
-      stick('shelves', true);
+      stick('shelves', error);
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
@@ -520,13 +615,56 @@ export async function removeTag(tag: Tag) {
   await shelve(() => erase('tags', tag.id));
 }
 
-// ---------- your name, the workspace's sign, and your sidebar ----------
+// ---------- your account, your name, the workspace's sign, and your sidebar ----------
+
+const become = (account: Account | null) => {
+  set(you(account));
+  remember('account', account);
+};
+
+/** Asks Zuno's server who is signed in. Without an answer, you stay who you were last time. */
+export async function checkAccount() {
+  const before = now.account;
+  const answer = await fetchMe();
+  // You signed out while the answer was on its way.
+  if (now.account !== before) return;
+  if (answer.status !== 'signed-in') return become(answer.status === 'signed-out' ? null : (before ?? null));
+  const { id, name, email, image } = answer.user;
+  const provider = answer.providers[0];
+  become({ id, name, email, picture: image ?? undefined, provider });
+  // The sign-in page marks the button you used.
+  remember('with', provider);
+}
+
+/** Signs you out in this browser. Your documents stay. If the server can't do it now, this fails and you are still signed in. */
+export async function signOut() {
+  await signOutCurrent();
+  become(null);
+}
+
+/** The same on every device where you are signed in. */
+export async function signOutOfAll() {
+  await signOutEverywhere();
+  become(null);
+}
+
+/** Deletes your account on Zuno's server, and what this browser remembers about it. Your documents stay. */
+export async function deleteAccount() {
+  const { account } = now;
+  const answer = await deleteMyAccount();
+  if (answer !== 'deleted') return answer;
+  become(null);
+  try {
+    localStorage.removeItem(`zuno.${ownKey(account)}`);
+  } catch {
+    // Storage is blocked, so it never held anything.
+  }
+  return answer;
+}
 
 export function changeYou(change: Partial<Person>) {
-  const you = { ...now.people[me], ...change };
-  you.initials = initialsOf(you.name);
-  set({ people: { ...now.people, [me]: you } });
-  remember('you', you);
+  set(you(now.account, { ...now.own, ...change }));
+  remember(ownKey(now.account), now.own);
 }
 
 export function changeSpace(change: Partial<Library['space']>) {
@@ -592,7 +730,6 @@ export async function eraseAll() {
   await shelve(wipe);
   for (const key of Object.keys(localStorage)) if (key.startsWith('zuno.')) localStorage.removeItem(key);
   remember('started', true);
-  remember('you', { name: 'You', initials: 'Y', hue: 'green' });
   remember('space', { name: 'My workspace', hue: 'lime' });
   tabs?.postMessage({ gone: true });
 }
