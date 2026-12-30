@@ -499,6 +499,7 @@ button.about:hover { color: var(--foreground); }
 .pages .cover { --c-mat: inherit; --c-line: inherit; height: auto; bottom: 0; box-shadow: none; }
 .dark .pages .cover { --c-line: color-mix(in srgb, var(--c) 27%, transparent); }
 .pages .desk { flex: none; align-items: stretch; }
+.desk > .props { align-self: flex-start; margin: 20px 0 14px; padding: 7px 14px; border-radius: 13px; background: var(--popover); box-shadow: 0 0 0 1px var(--hair), var(--shadow-sm); }
 .pages .col { display: grid; width: var(--w); max-width: none; }
 /* `article`, because dialogs that come up from the bottom of a phone are sheets too. */
 .papers, .pages article.sheet { grid-area: 1 / 1; min-width: 0; }
@@ -542,7 +543,6 @@ button.about:hover { color: var(--foreground); }
 .pages article.sheet { position: relative; padding: var(--mt) var(--mr) var(--mb) var(--ml); }
 .pages .title { margin-top: 0; font-size: calc(32 * var(--px)); line-height: 1.06; letter-spacing: -0.035em; }
 .pages .title:lang(ur) { font-size: calc(30 * var(--px)); line-height: 2; letter-spacing: 0; }
-.pages .props { margin-top: 13px; }
 .pages .words { margin-top: 18px; }
 .pages .type { --size: calc(14.667 * var(--px)); --own: 1.65; --flow: 1.15; }
 .pages .type h2 { font-size: 1.36em; }
@@ -698,11 +698,13 @@ textarea.md-t::selection { background: rgb(18 100 255 / 0.24); }
 .ph.pages .cover { height: auto; }
 .ph.pages .col { display: block; width: auto; }
 .ph.pages article.sheet { min-height: 60vh; padding: 36px 24px; border-radius: 2px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--shadow-md); }
+.ph.pages .props { width: fit-content; margin: 0 0 14px; }
 .ph.pages .title { font-size: calc(28 * var(--px)); }
 .ph.pages .type { --size: calc(16 * var(--px)); }
 /* Pages: whole sheets as wide as the screen */
 .fit .stage { padding: 16px 12px calc(90px + env(safe-area-inset-bottom)); }
 .fit .col { cursor: pointer; }
+.fit .props { display: none; }
 /* Close up, a page ends in the flow of the text: its number, a strip of the desk, and the top of the next sheet. That is drawn from one
    edge of the sheet to the other, whatever the text around it stands in. */
 .ph.pages { --desk: var(--c-mat); --desk-line: var(--c-line); }

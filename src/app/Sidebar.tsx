@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
+import { docMenu } from '../home/docMenu.ts';
 import { inside, nameOf, useLibrary } from '../library/library.ts';
 import { dropThing, to, type Kind } from '../library/links.ts';
 import { me } from '../library/people.ts';
@@ -12,11 +13,12 @@ import { useStored } from '../ui/hooks.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { capsOf, hint, keysOf, useKeys } from '../ui/keys.ts';
 import { flipTheme, useLook } from '../ui/look.ts';
+import { Menu } from '../ui/Menu.tsx';
 import { bouncy, spring } from '../ui/motion.ts';
-import { soon } from '../ui/Toast.tsx';
-import { newDoc, newFolder, putIn } from './actions.ts';
+import { binDoc, newDoc, newFolder, putIn } from './actions.ts';
 import { More, SpaceMenu, Who, YouMenu } from './menus.tsx';
 import { Mine } from './Mine.tsx';
+import { move } from './MoveDialog.tsx';
 import type { Route } from './route.ts';
 
 type Props = { open: boolean; onOpen: () => void; route: Route; onSearch: () => void };
@@ -73,8 +75,13 @@ function Full({ route, onSearch }: Props) {
   const holds = (folder: Folder): boolean =>
     home === folder.id || here === folder.id || folders.some((f) => f.parent === folder.id && holds(f));
 
+  const more = (doc: Doc) => (
+    <Menu label={`More for ${nameOf(doc)}`} align="start" items={docMenu(doc, (d) => move('doc', d.id), binDoc)}>
+      <Icon name="ellipsis" />
+    </Menu>
+  );
   const line = (kind: Kind, id: string, name: string, hue: string) => (
-    <Row key={id} href={to[kind](id)} on={here === id} mark={<Mark kind={kind} hue={hue} />} lang={langOf(name)}>
+    <Row key={id} href={to[kind](id)} on={here === id} mark={<Mark kind={kind} hue={hue} />} lang={langOf(name)} menu={kind === 'doc' && more(docs.get(id)!)}>
       {name}
     </Row>
   );
@@ -94,6 +101,7 @@ function Full({ route, onSearch }: Props) {
         name={nameOf(doc)}
         open={open}
         onFlip={() => flip(doc.id, open)}
+        menu={more(doc)}
       >
         {within.map(nest)}
       </Branch>
@@ -220,7 +228,7 @@ function Full({ route, onSearch }: Props) {
       <div className="side-s">
         <Rows>
           {(row, id) => (
-            <Row key={id} href={row.href} onClick={row.onClick} on={here === id} mark={<Icon name={row.icon} />}>
+            <Row key={id} href={row.href} on={here === id} mark={<Icon name={row.icon} />}>
               {row.name}
             </Row>
           )}
@@ -240,11 +248,11 @@ function Full({ route, onSearch }: Props) {
   );
 }
 
-type Top = { name: string; icon: IconName; href?: string; onClick?: () => void };
+type Top = { name: string; icon: IconName; href: string };
 /** The lines at the very top, by the name your list knows them by. */
 export const tops: Record<string, Top> = {
   recents: { name: 'Recents', icon: 'clock', href: to.recents },
-  inbox: { name: 'Inbox', icon: 'inbox', onClick: () => soon('The inbox') },
+  inbox: { name: 'Inbox', icon: 'inbox', href: to.inbox },
   assets: { name: 'Assets', icon: 'images', href: to.assets },
 };
 function Rows({ children }: { children: (row: Top, id: string) => ReactNode }) {
@@ -338,26 +346,25 @@ const Section = ({ id, name, count, open, onFlip, extra, drop, children }: Secti
   </div>
 );
 
-type RowProps = { mark: ReactNode; children: string; href?: string; onClick?: () => void; on?: boolean; lang?: string };
-function Row({ mark, children, href, onClick, on, lang }: RowProps) {
-  const inside = (
-    <>
+type RowProps = { mark: ReactNode; children: string; href: string; on?: boolean; lang?: string; menu?: ReactNode };
+const Row = ({ mark, children, href, on, lang, menu }: RowProps) => {
+  const look = `ni ${on ? 'on' : ''}`;
+  const link = (
+    <a href={href} className={menu ? 'go' : look} aria-current={on ? 'page' : undefined}>
       {mark}
       <span className="grow cut" dir="auto" lang={lang}>
         {children}
       </span>
-    </>
-  );
-  return href ? (
-    <a href={href} className={`ni ${on ? 'on' : ''}`} aria-current={on ? 'page' : undefined}>
-      {inside}
     </a>
-  ) : (
-    <button type="button" className="ni" onClick={onClick}>
-      {inside}
-    </button>
   );
-}
+  if (!menu) return link;
+  return (
+    <div className={`${look} fr`}>
+      {link}
+      {menu}
+    </div>
+  );
+};
 
 function Rail({ route, onSearch, onOpen }: Props) {
   const list = useLibrary((l) => l.list);
@@ -389,7 +396,7 @@ function Rail({ route, onSearch, onOpen }: Props) {
       {button('search', 'Search', hint('Search', 'search'), onSearch)}
       {button('square-pen', 'New document', hint('New document', 'new'), () => newDoc())}
       <span className="vsep" />
-      <Rows>{(row, id) => (row.href ? link(row.icon, row.name, row.href, id) : button(row.icon, row.name, row.name, row.onClick!))}</Rows>
+      <Rows>{(row, id) => link(row.icon, row.name, row.href, id)}</Rows>
       {!list.off.includes('starred') && link('star', 'Starred', to.starred, 'starred')}
       {!list.off.includes('folders') && button('folder', 'Folders', 'Folders', onOpen)}
       <span className="grow" />

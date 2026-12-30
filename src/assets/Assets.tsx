@@ -1,10 +1,11 @@
 import { AnimatePresence } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import { askable } from '../library/facts.ts';
-import { filesIn, kindOf, licences, sayKind, timesUsed, type FileFilter } from '../library/files.ts';
+import { filesIn, kindOf, licences, sayKind, timesUsed, type Asset, type FileFilter } from '../library/files.ts';
 import { nameOf, useLibrary } from '../library/library.ts';
 import { to } from '../library/links.ts';
 import { spanNames, type Span } from '../library/search.ts';
+import { hand } from '../library/takeout.ts';
 import { count, langOf, sizeOf } from '../library/text.ts';
 import { ago } from '../library/when.ts';
 import { Sign, strip } from '../ui/bits.tsx';
@@ -16,6 +17,7 @@ import { Icon } from '../ui/Icon.tsx';
 import { Menu, type MenuItem } from '../ui/Menu.tsx';
 import { Segmented } from '../ui/Segmented.tsx';
 import { Card, Uses } from './Card.tsx';
+import { fileMenu } from './fileMenu.ts';
 import { listed, orderNames, perKind, view } from './list.ts';
 import './assets.css';
 
@@ -27,6 +29,11 @@ type Props = {
   workspace: ReactNode;
   account: ReactNode;
   onAdd: (files: File[]) => void;
+  /** Asks which document it should go in. */
+  onUse: (file: Asset) => void;
+  /** Makes a document from it. */
+  onOpen: (file: Asset) => void;
+  onBin: (file: Asset) => void;
 };
 
 /** Enough to fill a big screen a few times over. The rest wait behind a button, so many photos don't all load at once. */
@@ -34,7 +41,7 @@ const MANY = 60;
 const kinds = Object.keys(fileKinds) as FileKind[];
 
 /** Every picture and file you use, to find again and use again. */
-export function Assets({ phone, toggle, workspace, account, onAdd }: Props) {
+export function Assets({ phone, toggle, workspace, account, onAdd, onUse, onOpen, onBin }: Props) {
   const files = useLibrary((l) => l.files);
   const docs = useLibrary((l) => l.docs);
   const space = useLibrary((l) => l.space);
@@ -53,6 +60,19 @@ export function Assets({ phone, toggle, workspace, account, onAdd }: Props) {
   const narrow = (part: FileFilter) => view.set({ ...now, filter: { ...filter, ...part } });
   const add = () => choose(onAdd);
 
+  const more = (file: Asset) => (
+    <Menu
+      label={`More for ${file.name}`}
+      className={`btn ghost icon ${phone ? '' : 'sm'}`}
+      items={[
+        { text: 'Put in a document', icon: 'file-text', pick: () => onUse(file) },
+        { text: 'Download', icon: 'download', pick: () => hand(file.file, file.name) },
+        ...fileMenu(file, onOpen, onBin),
+      ]}
+    >
+      <Icon name="ellipsis" />
+    </Menu>
+  );
   const kind = (id: FileKind | undefined, name: string, n: number) => (
     <button key={name} type="button" className="btn outline" aria-pressed={filter.kind === id} onClick={() => narrow({ kind: id })}>
       {id && <KindMark kind={id} />}
@@ -195,6 +215,7 @@ export function Assets({ phone, toggle, workspace, account, onAdd }: Props) {
                     <Uses times={times.get(file.id) ?? 0} />
                   </>
                 }
+                more={more(file)}
               />
             ))}
           </AnimatePresence>
@@ -219,6 +240,9 @@ export function Assets({ phone, toggle, workspace, account, onAdd }: Props) {
                 Added
               </th>
               <th scope="col">Used in</th>
+              <th scope="col" className="w-m">
+                <span className="said-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -240,6 +264,7 @@ export function Assets({ phone, toggle, workspace, account, onAdd }: Props) {
                 <td>
                   <Uses times={times.get(file.id) ?? 0} />
                 </td>
+                <td className="w-m">{more(file)}</td>
               </tr>
             ))}
           </tbody>

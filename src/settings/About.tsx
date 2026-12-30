@@ -1,6 +1,5 @@
 import { version } from '../../package.json';
-import { Zed } from '../ui/bits.tsx';
-import { Icon } from '../ui/Icon.tsx';
+import { Icon, Zed } from '../ui/Icon.tsx';
 
 /** The open-source projects inside Zuno, with the licence each one gives. */
 const made = [

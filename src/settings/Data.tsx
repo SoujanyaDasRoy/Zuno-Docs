@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { clearExamples, clearVersions, eraseAll, useLibrary, weighVersions } from '../library/library.ts';
+import { clearVersions, eraseAll, useLibrary, weighVersions } from '../library/library.ts';
 import { to } from '../library/links.ts';
 import { isLive } from '../library/places.ts';
-import { untouched } from '../library/sample.ts';
 import { count, sizeOf } from '../library/text.ts';
 import type { Asset } from '../library/files.ts';
 import type { Doc } from '../library/types.ts';
@@ -41,7 +40,6 @@ export function Data({ onDownload }: { onDownload: () => Promise<void> }) {
   const folders = useLibrary((l) => l.folders.length);
   const tags = useLibrary((l) => l.tags.length);
   const [busy, setBusy] = useState(false);
-  const examples = untouched(docs.values()).length;
 
   const download = async () => {
     setBusy(true);
@@ -107,25 +105,6 @@ export function Data({ onDownload }: { onDownload: () => Promise<void> }) {
         <Pair icon="history" hue="violet" name="Make room" about="Deletes the old versions that have no name. Your documents stay as they are.">
           <button type="button" className="btn outline" onClick={thinOut}>
             Delete {count(room.versions.count - room.versions.named, 'old version')}
-          </button>
-        </Pair>
-      )}
-      {examples > 0 && (
-        <Pair
-          icon="eraser"
-          hue="yellow"
-          name="Clear the examples away"
-          about="Removes the documents Zuno started you with. The ones you’ve written in stay."
-        >
-          <button
-            type="button"
-            className="btn outline"
-            onClick={() => {
-              const undo = clearExamples();
-              toast(`${count(examples, 'example')} went to the Recycle Bin`, 'Undo', undo);
-            }}
-          >
-            Remove {count(examples, 'example')}
           </button>
         </Pair>
       )}

@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, runnerImport, type IndexHtmlTransformContext } from 'vite';
 
 // The browser keeps documents per address. A port that moved would look like lost documents, so it is fixed.
 const preview = { port: 5280, strictPort: true };
@@ -13,8 +13,25 @@ const server = {
   proxy: { '/api': 'http://localhost:5281' },
 };
 
-// Each page is a folder with an index.html: the home page, the app, and signing in or up. 404.html is for addresses that don't exist.
-const build = { rolldownOptions: { input: ['index.html', 'app/index.html', 'sign-in/index.html', 'sign-up/index.html', '404.html'] } };
+// Each page is a folder with an index.html: the home page, the app, signing in or up, and the small print. 404.html is for addresses that don't exist.
+const pages = ['.', 'app', 'sign-in', 'sign-up', 'privacy', 'terms'].map((folder) => `${folder}/index.html`);
+const build = { rolldownOptions: { input: [...pages, '404.html'] } };
+
+/** Writes the finished HTML of the React parts into the public pages, so their words are there for search engines and before any script runs. */
+const written = {
+  name: 'written',
+  transformIndexHtml: {
+    order: 'pre' as const,
+    async handler(html: string, { server }: IndexHtmlTransformContext) {
+      if (!html.includes('<!--write:')) return html;
+      const file = '/src/site/write.tsx';
+      const { write } = server
+        ? ((await server.ssrLoadModule(file)) as typeof import('./src/site/write.tsx'))
+        : (await runnerImport<typeof import('./src/site/write.tsx')>(file, { configFile: false })).module;
+      return html.replace(/<!--write:(\w+)-->/g, (_, part) => write[part]());
+    },
+  },
+};
 
 /** The picture for shared links has to be named with its whole address, so it is added once SITE says what that is, such as https://zuno.example */
 const sharing = {
@@ -29,8 +46,8 @@ const offline = {
   apply: 'build' as const,
   closeBundle() {
     const script = 'dist/offline.js';
-    // One file that can't be fetched would stop them all, and an address for "not found" never can.
-    const paths = globSync('dist/**/*.*').map((path) => path.replaceAll('\\', '/')).filter((path) => path !== script && path !== 'dist/404.html').sort();
+    // One file that can't be fetched would stop them all, and an address for "not found" never can. The recordings are too big to keep.
+    const paths = globSync('dist/**/*.*').map((path) => path.replaceAll('\\', '/')).filter((path) => path !== script && path !== 'dist/404.html' && !path.endsWith('.mp4')).sort();
     // A page is kept under the address people use: `app/` and not `app/index.html`.
     const files = paths.map((path) => path.slice(5).replace(/index\.html$/, '') || './');
     const version = createHash('sha256');
@@ -40,4 +57,4 @@ const offline = {
   },
 };
 
-export default defineConfig({ plugins: [react(), sharing, offline], base: './', build, server, preview });
+export default defineConfig({ plugins: [react(), written, sharing, offline], base: './', build, server, preview });

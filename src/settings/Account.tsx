@@ -24,26 +24,11 @@ async function tell(job: () => Promise<string | void>) {
   }
 }
 
+/** Zuno only opens for someone who is signed in. While you sign out, there is nobody for a moment. */
 export function Account() {
   const account = useLibrary((l) => l.account);
-  if (account === undefined) return <p className="mut big data">Asking Zuno’s server who you are…</p>;
-  return account ? <SignedIn key={account.id} account={account} /> : <SignedOut />;
+  return account && <SignedIn key={account.id} account={account} />;
 }
-
-const SignedOut = () => (
-  <div className="data">
-    <h2 className="h">You’re not signed in</h2>
-    <p className="mut big">Zuno works without an account. Your documents stay in this browser either way.</p>
-    <div className="row">
-      <a className="btn primary" href="../sign-in/">
-        Sign in
-      </a>
-      <a className="btn outline" href="../sign-up/">
-        Make an account
-      </a>
-    </div>
-  </div>
-);
 
 function SignedIn({ account }: { account: Who }) {
   const you = useLibrary((l) => l.people[me]);

@@ -434,14 +434,14 @@ body {
 .doc:nth-child(3n) .pp { transform: rotate(-1deg); }
 .docs .doc:hover .pp { transform: translateY(-10px); }
 .rtl .tab { left: auto; right: 10px; }
-.doc-m { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border-radius: 14px; background: var(--card); transition: padding 0.15s; }
+.doc-m { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border-radius: 14px; background: var(--card); }
 .doc-m b, .l b { font-weight: 500; }
 .doc-m b { display: block; }
 .doc-m small { display: block; font-size: 0.78125rem; line-height: 1.125rem; color: var(--muted-foreground); }
-.doc-x { position: absolute; right: 10px; bottom: 19px; opacity: 0; }
-.doc:is(:hover, :focus-within) .doc-x, .doc:has(.doc-x [aria-expanded='true']) .doc-x { opacity: 1; }
-.doc:is(:hover, :focus-within) .doc-m, .doc:has(.doc-x [aria-expanded='true']) .doc-m { padding-right: 42px; }
-@media (hover: none) { .doc-x { opacity: 1; right: 4px; bottom: 13px; } .doc-m { padding-right: 46px; } }
+/* What you can do with it. It always shows, so nobody has to find it with the mouse first. */
+.doc-x { position: absolute; right: 10px; bottom: 19px; }
+.doc:has(.doc-x) .doc-m { padding-right: 42px; }
+@media (hover: none) { .doc-x { right: 4px; bottom: 11px; } .doc-x > .btn { width: 44px; height: 44px; } .doc:has(.doc-x) .doc-m { padding-right: 46px; } }
 .dark .doc .mat { box-shadow: inset 0 0 0 1px var(--c-line); }
 
 /* A drawer with a folder for each kind of thing: what this browser keeps for you. A folder is as wide as its --share. */
@@ -485,9 +485,6 @@ body {
 .left { display: flex; align-items: center; gap: 6px; }
 .left.soon { color: var(--red); }
 .pr .left { display: inline-flex; vertical-align: top; }
-/* The way back shows at once, not only when the mouse is on the card. */
-.doc.gone .doc-x { opacity: 1; }
-.doc.gone .doc-m { padding-right: 42px; }
 /* Something in the Recycle Bin, opened: to look at, until you put it back */
 .binbar { display: flex; align-items: center; gap: 20px; flex: none; padding: 14px 48px; }
 .binbar .crest { transform: rotate(-8deg); }
@@ -590,6 +587,20 @@ body {
   .fld .input { height: 46px; border-radius: 12px; }
   .fld .input input { font-size: 1rem; }
 }
+/* The walking sheet (Walker.tsx), and how it walks */
+.w-leg { fill: none; stroke: var(--foreground); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.w-shoe { fill: #c6fe1e; stroke: var(--foreground); stroke-width: 2.5; stroke-linejoin: round; }
+.dark .w-shoe { stroke: #000; }
+.w-sheet { fill: var(--sheet); stroke: var(--foreground); stroke-width: 2; }
+.w-fold { fill: var(--c-soft); stroke: var(--foreground); stroke-width: 2; stroke-linejoin: round; }
+.w-ink { fill: var(--foreground); }
+.w-line { fill: var(--input); }
+.walker { transform-origin: 430px 255px; }
+.w-l { transform-origin: 412px 204px; }
+.w-r { transform-origin: 446px 206px; }
+@keyframes hop { to { transform: translateY(-7px) rotate(-3deg); } }
+@keyframes stride { from { transform: rotate(0); } to { transform: rotate(22deg); } }
+
 .halt { display: grid; place-content: center; gap: 10px; height: 100%; padding: 24px; text-align: center; }
 .halt p { max-width: 440px; }
 .halt .btn { justify-self: center; margin-top: 8px; }

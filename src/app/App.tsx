@@ -8,10 +8,11 @@ import { Home, type Place } from '../home/Home.tsx';
 import { Preview } from '../home/Preview.tsx';
 import { Templates } from '../home/Templates.tsx';
 import type { Asset } from '../library/files.ts';
-import { copyVersion, duplicate, library, movedOn, nameOf, save, useLibrary } from '../library/library.ts';
+import { clearExamples, copyVersion, duplicate, library, movedOn, nameOf, save, useLibrary } from '../library/library.ts';
 import { docIn, to } from '../library/links.ts';
 import { me } from '../library/people.ts';
 import { isLive } from '../library/places.ts';
+import { count } from '../library/text.ts';
 import type { Doc } from '../library/types.ts';
 import { Search, type Action, type Page } from '../search/Search.tsx';
 import { pages } from '../settings/pages.ts';
@@ -24,7 +25,7 @@ import { Icon, type IconName } from '../ui/Icon.tsx';
 import { hint, isAnywhere, pressed, useKeys } from '../ui/keys.ts';
 import { flipTheme, useLook } from '../ui/look.ts';
 import { spring } from '../ui/motion.ts';
-import { soon, toast, Toaster } from '../ui/Toast.tsx';
+import { toast, Toaster } from '../ui/Toast.tsx';
 import {
   addFiles,
   binDoc,
@@ -44,8 +45,10 @@ import {
   throwFile,
 } from './actions.ts';
 import { Catch } from './Catch.tsx';
+import { Door } from './Door.tsx';
 import { Facts } from './Facts.tsx';
 import { Guard } from './Guard.tsx';
+import { Inbox } from './Inbox.tsx';
 import { Lost } from './Lost.tsx';
 import { More, SpaceMenu, YouMenu } from './menus.tsx';
 import { Mine } from './Mine.tsx';
@@ -54,6 +57,7 @@ import { Notice } from './Notice.tsx';
 import { back, go, goInstead, useRoute, type Route } from './route.ts';
 import { Sidebar } from './Sidebar.tsx';
 import { nameTemplate, TemplateDialog } from './TemplateDialog.tsx';
+import { showAround, Tour } from './Tour.tsx';
 import { Welcome } from './Welcome.tsx';
 
 const loadEditor = () => import('../editor/Editor.tsx');
@@ -65,6 +69,7 @@ const Compare = lazy(() => import('../editor/Compare.tsx'));
 /** The pages that search can take you to. */
 const places: Page[] = [
   { name: 'Recents', icon: 'clock', href: to.recents, words: 'home start' },
+  { name: 'Inbox', icon: 'inbox', href: to.inbox, words: 'waiting two versions replies' },
   { name: 'Assets', icon: 'images', href: to.assets, words: 'files pictures photos library' },
   { name: 'Starred', icon: 'star', href: to.starred, words: 'favourites' },
   { name: 'Templates', icon: 'layout-template', href: to.templates, words: 'start from letter minutes plan' },
@@ -74,6 +79,7 @@ const places: Page[] = [
 
 export function App() {
   const state = useLibrary((l) => l.state);
+  const signedIn = useLibrary((l) => l.account);
   const route = useRoute();
   const doc = useLibrary((l) => (route.name === 'doc' ? l.docs.get(route.id) : undefined));
   /** The document whose old versions show. */
@@ -144,8 +150,13 @@ export function App() {
     }
   }, [split, route]);
 
+  const inside = state === 'open' && !!signedIn;
+  useEffect(() => {
+    const gone = inside && clearExamples();
+    if (gone) toast(`${count(gone.count, 'example')} went to the Recycle Bin, so you start clean.`, 'Undo', gone.undo);
+  }, [inside]);
+
   if (state === 'opening') return null;
-  if (state === 'new') return <Welcome />;
   if (state === 'blocked')
     return (
       <main className="halt">
@@ -159,6 +170,10 @@ export function App() {
         </button>
       </main>
     );
+  // Until Zuno's server has said who you are, there is nothing to show yet.
+  if (signedIn === undefined) return null;
+  if (!signedIn) return <Door />;
+  if (state === 'new') return <Welcome />;
 
   const other = doc?.view === 'pages' ? 'canvas' : 'pages';
   const actions: Action[] = [
@@ -175,6 +190,7 @@ export function App() {
       : []),
     ...(doc && isLive(doc) ? [{ name: 'Share this document', icon: 'user-plus' as const, run: () => setSharing(doc) }] : []),
     { name: dark ? 'Use the light theme' : 'Use the dark theme', icon: dark ? 'sun' : 'moon', run: () => flipTheme() },
+    { name: 'Take the tour', icon: 'map-pin', run: showAround },
   ];
   const sideName = open ? 'Hide the sidebar' : 'Show the sidebar';
   const toggle = phone ? null : (
@@ -203,37 +219,37 @@ export function App() {
   );
   const account = (
     <>
-      <button type="button" className="btn icon" aria-label="Inbox" onClick={() => soon('The inbox')}>
+      <a className="btn icon" aria-label="Inbox" href={to.inbox}>
         <Icon name="inbox" size={22} />
-      </button>
+      </a>
       <YouMenu className="btn icon">
         <Avatar {...you} size={32} />
       </YouMenu>
     </>
   );
 
+  const barFor = (name: string) =>
+    phone ? (
+      <header className={`ph-bar ${strip(space.hue)}`}>
+        <Sign hue={space.hue} />
+        {workspace}
+        {account}
+      </header>
+    ) : (
+      <header className="bar two">
+        <div>
+          {toggle}
+          <nav className="crumb" aria-label="Location">
+            <b>{name}</b>
+          </nav>
+        </div>
+      </header>
+    );
+
   const page = lost ? (
-    <Lost
-      onSearch={find}
-      bar={
-        phone ? (
-          <header className={`ph-bar ${strip(space.hue)}`}>
-            <Sign hue={space.hue} />
-            {workspace}
-            {account}
-          </header>
-        ) : (
-          <header className="bar two">
-            <div>
-              {toggle}
-              <nav className="crumb" aria-label="Location">
-                <b>Not found</b>
-              </nav>
-            </div>
-          </header>
-        )
-      }
-    />
+    <Lost onSearch={find} bar={barFor('Not found')} />
+  ) : route.name === 'inbox' ? (
+    <Inbox bar={barFor('Inbox')} />
   ) : route.name === 'doc' ? (
     <Editor
       key={route.id}
@@ -264,7 +280,16 @@ export function App() {
   ) : route.name === 'settings' ? (
     <Settings page={route.page} phone={phone} toggle={toggle} onDownload={downloadAll} />
   ) : route.name === 'assets' ? (
-    <Assets phone={phone} toggle={toggle} workspace={workspace} account={account} onAdd={addFiles} />
+    <Assets
+      phone={phone}
+      toggle={toggle}
+      workspace={workspace}
+      account={account}
+      onAdd={addFiles}
+      onUse={setUsing}
+      onOpen={openKept}
+      onBin={throwFile}
+    />
   ) : route.name === 'asset' ? (
     <OneFile
       key={route.id}
@@ -330,6 +355,7 @@ export function App() {
           />
         </div>
         {phone && (lost || !['doc', 'versions', 'compare', 'asset', 'settings', 'sidebar'].includes(route.name)) && <Tabs route={under} lost={lost} />}
+        <Tour />
       </div>
       <Search open={finding} onClose={() => setFinding(false)} actions={actions} pages={places} phone={phone} />
       <Search

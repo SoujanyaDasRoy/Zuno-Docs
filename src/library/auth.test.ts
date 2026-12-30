@@ -96,6 +96,19 @@ test('you are the account you signed in with, and each account keeps what you ch
   assert.equal(library().account?.email, 'nila@example.org');
 });
 
+test('a server that never answers counts as no answer, so nobody waits in front of an empty page', async () => {
+  server(signedIn);
+  await checkAccount();
+  mock.restoreAll();
+  mock.method(AbortSignal, 'timeout', () => AbortSignal.abort());
+  mock.method(globalThis, 'fetch', (_: string, { signal }: { signal?: AbortSignal }) => new Promise((_, no) => signal?.aborted && no(signal.reason)));
+  let done = false;
+  void checkAccount().then(() => (done = true));
+  await new Promise((r) => setTimeout(r, 20));
+  assert.ok(done);
+  assert.equal(library().account?.id, 'n1');
+});
+
 test('signing out only counts once the server has done it', async () => {
   server(signedIn, broken);
   await checkAccount();

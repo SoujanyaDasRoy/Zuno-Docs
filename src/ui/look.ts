@@ -26,8 +26,8 @@ const store = (name: string, value: string) => {
 
 /** public/early.js reads the same choices, before anything is drawn. Change both together. */
 const read = () => ({
-  // Dark until you choose something else
-  mode: (stored('theme') ?? 'dark') as Mode,
+  // Light until you choose something else
+  mode: (stored('theme') ?? 'light') as Mode,
   size: Number(stored('size') ?? 1),
   strong: (stored('strong') ?? String(matchMedia('(prefers-contrast: more)').matches)) === 'true',
 });

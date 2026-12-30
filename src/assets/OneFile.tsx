@@ -1,19 +1,19 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { by } from '../library/activity.ts';
-import { describe, kindOf, opensAs, renamed, usedIn, viewType, type Asset } from '../library/files.ts';
+import { describe, kindOf, usedIn, type Asset } from '../library/files.ts';
 import { changeFile, library, useLibrary } from '../library/library.ts';
 import { to } from '../library/links.ts';
-import { hand, openFile } from '../library/takeout.ts';
+import { hand } from '../library/takeout.ts';
 import { count, langOf, sizeOf } from '../library/text.ts';
 import type { Fact } from '../library/types.ts';
 import { ago, date, daysLeft } from '../library/when.ts';
-import { ask } from '../ui/Ask.tsx';
 import { Given } from '../ui/bits.tsx';
 import { clock } from '../ui/clock.ts';
 import { fileKinds, KindMark, type FileKind } from '../ui/FileArt.tsx';
 import { Icon } from '../ui/Icon.tsx';
-import { Menu, type MenuItem } from '../ui/Menu.tsx';
+import { Menu } from '../ui/Menu.tsx';
 import { usePlayer } from '../ui/player.ts';
+import { fileMenu, renameFile } from './fileMenu.ts';
 import { beside, listed, view } from './list.ts';
 import { Look, useAddress, type Found } from './Look.tsx';
 import { Notes } from './Notes.tsx';
@@ -53,29 +53,14 @@ export function OneFile({ file, phone, toggle, Facts, onUse, onOpen, onBin, onPu
 
   const added = `Added ${ago(file.added)}${file.by ? ` ${by(file.by)}` : ''}`;
   const download = () => hand(file.file, file.name);
-  const rename = () =>
-    ask({
-      title: 'Rename this file',
-      label: 'File name',
-      value: file.name,
-      check: (name) => !name && 'Give the file a name first.',
-      button: 'Rename',
-      done: (name) => changeFile(file.id, { name: renamed(name, file.name) }),
-    });
-  const more: MenuItem[] = [
-    { text: 'Rename', icon: 'pencil', pick: rename },
-    ...(opensAs(file) ? [{ text: 'Make a document from it', icon: 'file-plus' as const, pick: () => onOpen(file) }] : []),
-    ...(viewType(file) ? [{ text: 'Open in a new tab', icon: 'arrow-up-right' as const, pick: () => openFile(file) }] : []),
-    'line',
-    { text: 'Move to Recycle Bin', icon: 'trash-2', red: true, pick: () => onBin(file) },
-  ];
+  const rename = () => renameFile(file);
   const tools = (
     <>
       <button type="button" className={phone ? 'btn icon' : 'btn ghost icon'} aria-label="Download" title="Download" onClick={download}>
         <Icon name="download" size={phone ? 20 : 16} />
       </button>
       {!file.binned && (
-        <Menu label="More for this file" className={phone ? 'btn icon' : 'btn ghost icon'} items={more}>
+        <Menu label="More for this file" className={phone ? 'btn icon' : 'btn ghost icon'} items={fileMenu(file, onOpen, onBin)}>
           <Icon name="ellipsis" size={phone ? 20 : 16} />
         </Menu>
       )}

@@ -2,14 +2,14 @@ import { startTransition, useEffect, useState } from 'react';
 import { pages, type PageId } from '../settings/pages.ts';
 
 export type Route =
-  | { name: 'recents' | 'starred' | 'bin' | 'folders' | 'assets' | 'templates' }
+  | { name: 'recents' | 'inbox' | 'starred' | 'bin' | 'folders' | 'assets' | 'templates' }
   | { name: 'folder' | 'tag'; id: string }
   | { name: 'doc' | 'versions' | 'compare' | 'asset'; id: string }
   | { name: 'settings'; page?: PageId }
   | { name: 'sidebar' }
   | { name: 'lost' };
 
-const alone = ['starred', 'bin', 'folders', 'assets', 'templates', 'sidebar'] as const;
+const alone = ['inbox', 'starred', 'bin', 'folders', 'assets', 'templates', 'sidebar'] as const;
 const things = ['doc', 'versions', 'compare', 'asset', 'folder', 'tag'] as const;
 
 /** What an address means. One that means nothing is "lost", which gets a page that says so. */

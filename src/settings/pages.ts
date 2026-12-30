@@ -8,7 +8,7 @@ export const pages = [
   { id: 'workspace', name: 'Workspace', icon: 'library', words: 'workspace name colour sign' },
   { id: 'pages', name: 'Pages', icon: 'files', words: 'paper size margins A4 letter toolbar tools print' },
   { id: 'keyboard', name: 'Keyboard', icon: 'keyboard', words: 'keyboard shortcuts keys' },
-  { id: 'data', name: 'Your data', icon: 'hard-drive', words: 'download everything backup storage space examples delete' },
+  { id: 'data', name: 'Your data', icon: 'hard-drive', words: 'download everything backup storage space delete' },
   { id: 'about', name: 'About', icon: 'info', words: 'version licence' },
 ] as const satisfies { id: string; name: string; icon: IconName; words: string }[];
 

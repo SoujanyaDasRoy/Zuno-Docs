@@ -23,7 +23,30 @@
 - **Decision:** Four pages at one web address: `/` says what Zuno is, `/sign-in/` and `/sign-up/` let people in, and the app moves from `/` to `/app/`. The home page is plain HTML and CSS. Signing in only says who you are; it moves no documents. The corner at the bottom left shows the account's name, email and picture.
 - **Reasoning:** Search engines and slow phones get a finished page at once. Browsers keep saved documents per web address, not per page, so moving to `/app/` loses nothing, and old links are sent on.
 - **Alternatives:** Next.js for everything: a rewrite, while the documents are in the browser, where a server can't see them. The app on an address of its own, such as `app.…`: browsers would treat it as another site, and the documents saved so far would seem gone.
-- **Consequences:** Choose the web address before launch, because changing it later leaves people's documents at the old one. Zuno's server has to answer at that same address, under `/api`. The browser loads an account's picture from Google, GitHub or Discord. Still open: may people write without an account? §3.1 of the PRD says no, and the app allows it today.
+- **Consequences:** Choose the web address before launch, because changing it later leaves people's documents at the old one. Zuno's server has to answer at that same address, under `/api`. The browser loads an account's picture from Google, GitHub or Discord. Whether people may write without an account was answered later the same day (`DEC-20261229-05`).
+
+**Decided 2026-12-29 (`DEC-20261229-05`, `2026-12-29T18:39:48+05:30`):**
+- **Status:** Approved *(you asked for it: "when will they sign in?", and a clean start without made-up content. How the door behaves is Claude's choice)*
+- **Context:** The app opened for anyone, and offered a workspace full of examples. So nobody had a reason to make an account, and the first thing people saw wasn't theirs.
+- **Decision:** `/app/` opens only for someone who is signed in. A new visitor goes to `/sign-up/`. Someone who signed out sees how many documents wait in this browser, and can still download them. Everyone starts empty, with a short tour. Examples from before today went to the Recycle Bin once, with Undo.
+- **Reasoning:** It follows [prd.md](../product/prd.md) §3.1 (each workspace has an account). Documents still never leave the browser.
+- **Alternatives:** Writing first and an account later: fewer steps, but you turned it down. Hiding the documents of a signed-out person without a way to download them: they could be locked out of their own words if the server were gone.
+- **Consequences:** Without Zuno's server nobody new gets in, so putting only the pages online (part A in [frontend.md](frontend.md#putting-zuno-online)) shows just the home page. Someone who signed in before still gets in without internet, because the browser remembers the account. Each time the app loads, its tab comes back into view or the internet returns, it asks the server again (added 2026-12-30), so signing out on another device closes open tabs too. The door closes the screens; it does not encrypt what the browser holds. Still open: two people who sign in on the same browser see the same documents. That belongs to the storage design.
+
+**Decided 2026-12-29 (`DEC-20261229-06`, `2026-12-29T18:39:48+05:30`):**
+- **Status:** Approved *(you asked for the new layout, movement, a theme switch, and the legal pages. Their wording is a draft by Claude, not legal advice)*
+- **Context:** The home page had too much text, no visible way to sign in and no proper footer.
+- **Decision:** The home page follows the layout of an ordinary product website and plays a short recording of the real app. A small script (`src/site/home.ts`) adds movement and the theme switch; without it the page is still complete. `/privacy/` and `/terms/` are two more plain pages. This replaces "The home page is plain HTML and CSS" in `DEC-20261229-03`. *(How the page is built is superseded by `DEC-20261230-01`.)*
+- **Alternatives:** Building the page in React: slower to open, and empty without JavaScript.
+- **Consequences:** The recordings show the app as it looked on 2026-12-29, so they need to be made again when it changes much. Before launch, both legal pages need the name and contact address of whoever runs Zuno, and someone who knows the law should read them.
+
+**Decided 2026-12-30 (`DEC-20261230-01`, `2026-12-30T08:27:52+05:30`):**
+- **Status:** Approved *(you asked for the landing page in React and TypeScript. Writing it into the HTML while building is Claude's choice)*
+- **Context:** The home page was plain HTML with a small script, while the rest of Zuno is React. Icons, the theme switch and the walking sheet existed twice.
+- **Decision:** The home page, and the bar and footer of `/privacy/` and `/terms/`, are React components in `src/site`. The build writes their finished HTML into the pages, and React then takes over in the browser. This supersedes how `DEC-20261229-06` builds the page, not how it looks.
+- **Reasoning:** One way to build every screen, and one copy of each shared part. The words still arrive at once, for search engines and for people without scripts.
+- **Alternatives:** Plain HTML: lighter, but two ways of working. React only in the browser: an empty page until it has loaded. Next.js: does the same, but means moving the whole app.
+- **Consequences:** The page loads more code: about 110 kB zipped. What it shows first can't depend on the browser.
 
 ## Offline-First Sync Direction (2026-12-28 — Proposed, Gated by POC 0–4)
 

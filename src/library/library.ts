@@ -9,7 +9,7 @@ import { tidy, type List, type Section } from './list.ts';
 import { merge } from './merge.ts';
 import { me, others, youAre, type Account, type Person } from './people.ts';
 import { folderOf, isLive, nameOf, rename, together } from './places.ts';
-import { sample, sampleVersions, untouched } from './sample.ts';
+import { sample, untouched } from './sample.ts';
 import { hues, type Doc, type Folder, type Hue, type Paper, type Piece, type Tag } from './types.ts';
 import { nothingIn, QUIET, thin, versionOf, type Version } from './versions.ts';
 import { date, DAY, KEPT_DAYS } from './when.ts';
@@ -68,7 +68,7 @@ const ownOf = (account: Library['account']): Partial<Person> => {
 const you = (account: Library['account'], own = ownOf(account)) => ({ account, own, people: { ...others, [me]: youAre(account, own) } });
 const yours = (): Pick<Library, 'account' | 'own' | 'people' | 'space' | 'list'> => ({
   ...you(recall('account')),
-  space: recall('space') ?? { name: 'Riverside Library', hue: 'lime' },
+  space: recall('space') ?? { name: 'My workspace', hue: 'lime' },
   list: tidy(recall('list')),
 });
 
@@ -131,12 +131,8 @@ async function takeIn() {
   }
 }
 
-/** The first time in this browser: starts with an empty workspace, or with the examples. */
-export async function begin(examples: boolean) {
-  if (examples) {
-    const { docs, folders, tags } = sample();
-    await Promise.all([write('docs', ...docs), write('folders', ...folders), write('tags', ...tags), write('versions', ...sampleVersions())]);
-  }
+/** The first time in this browser: opens an empty workspace. */
+export async function begin() {
   remember('started', true);
   await takeIn();
 }
@@ -691,12 +687,16 @@ export const inside = (section: Section, { docs, folders, tags }: Pick<Library, 
 // ---------- clearing out ----------
 
 /**
- * Puts the examples you haven't written in into the Recycle Bin, and takes away their folders and tags if nothing else uses them.
- * Gives back a way to undo it.
+ * Zuno used to start people with made-up documents. The first time it opens without them, this puts the ones nobody has
+ * written in into the Recycle Bin, and takes away their folders and tags if nothing else uses them.
+ * Says how many there were, with a way to undo it.
  */
 export function clearExamples() {
+  if (recall('cleared')) return;
+  remember('cleared', true);
   const { folders, tags } = now;
   const docs = untouched(now.docs.values());
+  if (!docs.length) return;
   docs.forEach((d) => bin(d.id));
   const left = [...now.docs.values()].filter((d) => !d.binned);
   const first = sample();
@@ -709,12 +709,13 @@ export function clearExamples() {
     const tag = now.tags.find((t) => t.id === id && t.name === name);
     if (tag && !left.some((d) => d.tags.includes(id))) void removeTag(tag);
   }
-  return () => {
+  const undo = () => {
     const missing = <T extends { id: string }>(was: T[], is: T[]) => was.filter((x) => !is.some((y) => y.id === x.id));
     putAway('folders', missing(folders, now.folders));
     putAway('tags', missing(tags, now.tags));
     for (const { id, folder, tags } of docs) save(id, { binned: undefined, folder, tags });
   };
+  return { count: docs.length, undo };
 }
 
 /** Forgets what is still waiting to be saved. Only for when everything goes. */
@@ -724,11 +725,11 @@ function drop() {
   set({ docs: new Map(), folders: [], tags: [], files: new Map() });
 }
 
-/** Deletes everything Zuno keeps in this browser. Load the page again afterwards: it opens as an empty workspace. */
+/** Deletes everything Zuno keeps in this browser, except who is signed in. Load the page again afterwards: it opens as an empty workspace. */
 export async function eraseAll() {
   drop();
   await shelve(wipe);
-  for (const key of Object.keys(localStorage)) if (key.startsWith('zuno.')) localStorage.removeItem(key);
+  for (const key of Object.keys(localStorage)) if (key.startsWith('zuno.') && key !== 'zuno.account') localStorage.removeItem(key);
   remember('started', true);
   remember('space', { name: 'My workspace', hue: 'lime' });
   tabs?.postMessage({ gone: true });

@@ -5,6 +5,7 @@ import type { Doc, Piece } from './types.ts';
 /** Every place in the app has an address, so links, the Back button and new tabs all work. */
 export const to = {
   recents: '#/',
+  inbox: '#/inbox',
   starred: '#/starred',
   folders: '#/folders',
   bin: '#/bin',

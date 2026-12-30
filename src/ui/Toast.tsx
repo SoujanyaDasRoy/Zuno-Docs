@@ -19,9 +19,6 @@ export function working(text: string) {
   };
 }
 
-/** For the parts of the design that don't work yet. They say so instead of doing nothing. */
-export const soon = (what: string) => toast(`${what} isn’t built yet.`);
-
 export function Toaster() {
   const now = note.use();
   useEffect(() => {

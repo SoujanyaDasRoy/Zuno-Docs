@@ -30,10 +30,10 @@ export type DeviceSession = {
   isCurrent: boolean;
 };
 
-/** Checks who is currently signed in without exposing raw session tokens. */
+/** Checks who is currently signed in without exposing raw session tokens. A server that takes too long counts as not there. */
 export async function fetchMe(): Promise<MeResult> {
   try {
-    const response = await fetch('/api/me', { credentials: 'include' });
+    const response = await fetch('/api/me', { credentials: 'include', signal: AbortSignal.timeout(8000) });
     if (response.status === 401) {
       return { status: 'signed-out' };
     }

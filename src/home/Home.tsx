@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { Fragment, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { lastDone } from '../library/activity.ts';
-import { duplicate, inside, nameOf, save, useLibrary } from '../library/library.ts';
+import { inside, nameOf, useLibrary } from '../library/library.ts';
 import { dropThing, to, type Thing } from '../library/links.ts';
 import { folderOf, isLive, isRightIn } from '../library/places.ts';
 import { activity } from '../library/search.ts';
@@ -14,6 +14,7 @@ import { Icon, type IconName } from '../ui/Icon.tsx';
 import { Menu } from '../ui/Menu.tsx';
 import { bouncy, spring } from '../ui/motion.ts';
 import { Segmented } from '../ui/Segmented.tsx';
+import { docMenu } from './docMenu.ts';
 import { Preview } from './Preview.tsx';
 import { Start, type StartProps } from './Start.tsx';
 import './home.css';
@@ -128,13 +129,7 @@ export function Home({
       <Menu
         label={`More for ${nameOf(doc)}`}
         className={`btn ghost icon ${small ? 'sm' : ''}`}
-        items={[
-          { text: doc.star ? 'Remove the star' : 'Star', icon: 'star', pick: () => save(doc.id, { star: !doc.star }) },
-          { text: 'Move to a folder', icon: 'folder-input', pick: () => onMove(doc) },
-          { text: 'Duplicate', icon: 'copy', pick: () => duplicate(doc) },
-          'line',
-          { text: 'Move to Recycle Bin', icon: 'trash-2', red: true, pick: () => onBin(doc) },
-        ]}
+        items={docMenu(doc, onMove, onBin)}
       >
         <Icon name="ellipsis" />
       </Menu>

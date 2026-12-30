@@ -10,8 +10,8 @@
     }
   };
   const wants = (what) => matchMedia('(' + what + ')').matches;
-  // Dark until you choose something else
-  const theme = kept('theme') ?? 'dark';
+  // Light until you choose something else
+  const theme = kept('theme') ?? 'light';
 
   page.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && wants('prefers-color-scheme: dark')));
   page.classList.toggle('strong', (kept('strong') ?? String(wants('prefers-contrast: more'))) === 'true');

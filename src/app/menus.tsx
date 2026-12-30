@@ -17,6 +17,7 @@ import { toast, working } from '../ui/Toast.tsx';
 import { newDoc, newFolder } from './actions.ts';
 import { move } from './MoveDialog.tsx';
 import { go, leave } from './route.ts';
+import { showAround } from './Tour.tsx';
 
 /** The menus of a folder, a tag, the workspace and yourself. Each opens from more than one place. */
 
@@ -198,7 +199,7 @@ export function SpaceMenu({ className, children }: ButtonProps) {
   );
 }
 
-/** Your name, and which account this is. That line stays empty until Zuno's server has said. */
+/** Your name, and which account this is. */
 export function Who() {
   const you = useLibrary((l) => l.people[me]);
   const account = useLibrary((l) => l.account);
@@ -207,7 +208,7 @@ export function Who() {
       <b className="cut" dir="auto">
         {you.name}
       </b>
-      <small className="cut">{account ? account.email : account === null ? 'Not signed in' : '\u00a0'}</small>
+      <small className="cut">{account?.email}</small>
     </span>
   );
 }
@@ -242,10 +243,10 @@ export function YouMenu({ className, children }: ButtonProps) {
       }
       items={[
         { show: <ModeSwitch /> },
-        ...(account === null ? [{ text: 'Sign in', icon: 'log-in' as const, pick: () => location.assign('../sign-in/') }] : []),
         { text: 'Your name and colour', icon: 'user-round', pick: () => go(to.settings('you')) },
         ...(account ? [{ text: 'Your account', icon: 'lock-keyhole' as const, pick: () => go(to.settings('account')) }] : []),
         ...(phone ? [] : [{ text: 'Keyboard shortcuts', icon: 'keyboard' as const, pick: () => go(to.settings('keyboard')) }]),
+        { text: 'Take the tour', icon: 'map-pin', pick: showAround },
         'line',
         ...(phone ? [{ text: 'Recycle Bin', icon: 'trash-2' as const, pick: () => go(to.bin) }] : []),
         { text: 'Settings', icon: 'settings', pick: () => go(to.settings()) },

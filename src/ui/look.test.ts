@@ -18,10 +18,10 @@ Object.assign(globalThis, {
 const { changeLook } = await import('./look.ts');
 const early = readFileSync(new URL('../../public/early.js', import.meta.url), 'utf8');
 
-test('Zuno is dark until you choose otherwise, before and after its code has loaded', () => {
+test('Zuno is light until you choose otherwise, before and after its code has loaded', () => {
   const cases: [chosen: string | null, computer: string, dark: boolean][] = [
-    [null, 'light', true],
-    [null, 'dark', true],
+    [null, 'light', false],
+    [null, 'dark', false],
     ['light', 'dark', false],
     ['dark', 'light', true],
     ['auto', 'light', false],
@@ -42,7 +42,7 @@ test('Zuno is dark until you choose otherwise, before and after its code has loa
   }
 });
 
-test('choosing Automatic is remembered, so Zuno doesn’t go back to dark', () => {
+test('choosing Automatic is remembered, so Zuno doesn’t go back to light', () => {
   changeLook({ mode: 'auto' });
   assert.equal(kept.get('zuno.theme'), 'auto');
 });

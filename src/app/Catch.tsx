@@ -90,7 +90,7 @@ const Goes = ({ hue, title, text, children }: { hue: string; title: string; text
 
 type Place = [x: number, y: number, turned: number];
 const put = ([x, y, turned]: Place) => ({ '--x': `${x}px`, '--y': `${y}px`, '--r': `${turned}deg` }) as CSSProperties;
-export const Leaf = ({ at, hue, icon, say, title }: { at: Place; hue: string; icon: IconName; say: string; title: string }) => (
+const Leaf = ({ at, hue, icon, say, title }: { at: Place; hue: string; icon: IconName; say: string; title: string }) => (
   <span className={`c-${hue}`} style={put(at)}>
     <Paper icon={icon} say={say}>
       <b>{title}</b>

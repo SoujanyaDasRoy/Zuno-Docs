@@ -44,10 +44,14 @@ accessibility, or maintainability.*
     Discord on Postgres, `DEC-20261228-05`; safe `/api/me` and
     `/api/sessions` routes hiding `session.token`; real socket IP
     capture; `vite.config.ts` `/api` proxy + `src/library/auth.ts`
-    client bridge). The frontend for it is built on branch
-    `feat/home-and-sign-in` (`DEC-20261229-03`): public home page `/`,
-    `/sign-in/`, `/sign-up/`, the app at `/app/`, and the account in the
-    bottom-left corner. Signing in moves no documents. The local
+    client bridge). The frontend for it is merged (`DEC-20261229-03`):
+    public home page `/`, `/sign-in/`, `/sign-up/`, the app at `/app/`,
+    and the account in the bottom-left corner. On branch
+    `feat/landing-page`, not committed yet (`DEC-20261229-05` to `-07`, `DEC-20261230-01`):
+    new home page (React, written into the HTML by the build), `/privacy/` and `/terms/` (drafts), light theme by
+    default, the app only opens with an account, an empty start with a
+    short tour, and the first part of the Inbox (documents with two
+    versions). Signing in moves no documents. The local
     `.env` has keys for all three; only Google was ever signed in with
     for real, before these pages existed.
     **Hosting & storage (`DEC-20261229-02`):** static
@@ -398,7 +402,7 @@ decided and built.
     -   Screen modules (`home`, `editor`, `assets`, `search`, `share`,
         `settings`) import only `library` and `ui`.
     -   `src/app` is the only module that wires screens together.
-    -   `src/site` (public home page, sign in, sign up) imports only
+    -   `src/site` (public pages, sign in, sign up) imports only
         `library` and `ui`; no module imports it.
 -   **UI primitives:** Custom browser-native components live in
     `src/ui`. Keep styling driven by theme tokens in `src/ui/ui.css`; do
@@ -408,7 +412,7 @@ decided and built.
     [.claude/rules/front-end.md](.claude/rules/front-end.md) for
     `editor/` constraints (fixed-size pagination measurement, `after()`
     insertion, `figure.ts` caption guard, `rem` vs `--px`, `void` before
-    `scrollTo`/`scrollIntoView`, `soon()` placeholders).
+    `scrollTo`/`scrollIntoView`).
 -   **Quality bar:** Simple first (progressive disclosure),
     keyboard-only usable, screen-reader accessible, high contrast,
     adjustable text size, reduced-motion safe, touch-friendly
@@ -425,7 +429,8 @@ decided and built.
     IndexedDB or `localStorage`.
 -   `localStorage` holds only small `zuno.*` preferences
     (e.g. `zuno.theme`, `zuno.size`, `zuno.strong`, `zuno.keys`,
-    `zuno.tools`, `zuno.you`, `zuno.space`, `zuno.list`, `zuno.started`)
+    `zuno.tools`, `zuno.you`, `zuno.space`, `zuno.list`, `zuno.started`,
+    `zuno.toured`, `zuno.cleared`)
     and the name, email and picture address of the signed-in account
     (`zuno.account`) --- never documents, assets, or tokens.
 -   Cross-tab updates propagate via `BroadcastChannel('zuno')`; handle
@@ -495,8 +500,9 @@ decided and built.
     `viewType` in `src/library/files.ts`; offer everything else as a
     download only.
 -   **Referrer & secrets:** Preserve
-    `<meta name="referrer" content="no-referrer" />` in all four HTML
-    pages (`index.html`, `app/`, `sign-in/`, `sign-up/`) and `404.html`.
+    `<meta name="referrer" content="no-referrer" />` in all six HTML
+    pages (`index.html`, `app/`, `sign-in/`, `sign-up/`, `privacy/`,
+    `terms/`) and `404.html`.
 -   **Page rules on Cloudflare:** `public/_headers` holds the
     Content-Security-Policy. It allows no inline scripts.
     Never commit `.env`, `*.pem`, `*.db`, tokens, or credentials.

@@ -14,6 +14,11 @@ import { App } from './App.tsx';
 void preloadFeatures();
 void openLibrary();
 void checkAccount();
+// You may have signed out on another device, or your sign-in ran out, while this tab stayed open.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void checkAccount();
+});
+addEventListener('online', () => void checkAccount());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

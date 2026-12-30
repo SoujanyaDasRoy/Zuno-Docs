@@ -1,9 +1,10 @@
 import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { providers, startSignIn, type AuthProvider } from '../library/auth.ts';
-import { PaperTag, Zed } from '../ui/bits.tsx';
+import { fetchMe, providers, startSignIn, type AuthProvider } from '../library/auth.ts';
+import { PaperTag } from '../ui/bits.tsx';
 import { useStored } from '../ui/hooks.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { Brand, GitHub } from './frame.tsx';
 import google from './pic/google.webp';
 import { trouble } from './trouble.ts';
 
@@ -18,14 +19,7 @@ const address = new URLSearchParams(location.search);
 /** Google, GitHub and Discord each say how their sign may look. GitHub's is black or white, the others keep their colours. */
 const signs: Record<AuthProvider, ReactNode> = {
   google: <img src={google} width="96" height="98" alt="" />,
-  github: (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="var(--hub)"
-        d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"
-      />
-    </svg>
-  ),
+  github: <GitHub fill="var(--hub)" />,
   discord: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -38,9 +32,22 @@ const signs: Record<AuthProvider, ReactNode> = {
 
 function Gate() {
   const [last] = useStored('with', '');
+  const [account] = useStored<object | null>('account', null);
+  // Someone this browser remembers is probably signed in, so they don't see the form unless the server says otherwise.
+  const [opening, setOpening] = useState(!!account && !address.has('error'));
   const [by, setBy] = useState(address.get('with'));
   const [code, setCode] = useState(address.get('error'));
   const [busy, setBusy] = useState(false);
+
+  // Someone who is signed in already goes straight on. Without an answer, the app also opens for whoever it remembers.
+  useEffect(() => {
+    if (address.has('error')) return;
+    void fetchMe().then(({ status }) => {
+      const known = status === 'signed-in' || (status === 'offline' && !!account);
+      setOpening(known);
+      if (known) location.replace('../app/');
+    });
+  }, [account]);
 
   // The browser's Back button shows this page the way you left it, still waiting for the other one.
   useEffect(() => {
@@ -61,24 +68,23 @@ function Gate() {
     setBusy(false);
   };
 
+  if (opening)
+    return (
+      <main className="opening">
+        <p role="status">Opening Zuno…</p>
+      </main>
+    );
   return (
     <div className="gate">
       <main className="ask">
-        <a className="brand" href="../">
-          <span className="z-sign">
-            <Zed />
-          </span>
-          Zuno Docs
-        </a>
+        <Brand up="../" />
         <div>
           <h1>{up ? 'Make an account' : 'Welcome back'}</h1>
           <p>{up ? 'Pick one you already have. No new password.' : 'Use the same button as last time.'}</p>
           {code && (
             <p className="say" role="alert">
               <Icon name="triangle-alert" />
-              <span>
-                {trouble(code, by)} {code === 'no_server' && <a href="../app/">Open Zuno without signing in</a>}
-              </span>
+              {trouble(code, by)}
             </p>
           )}
           <div className="with">
@@ -95,20 +101,18 @@ function Gate() {
             })}
           </div>
           {up ? (
-            <>
-              <p>
-                Already have one? <a href="../sign-in/">Sign in</a>
-              </p>
-              <p>
-                Or <a href="../app/">try it without an account</a>
-              </p>
-            </>
+            <p>
+              Already have one? <a href="../sign-in/">Sign in</a>
+            </p>
           ) : (
             <p>
               New here? <a href="../sign-up/">Make an account</a>
             </p>
           )}
-          <p className="mut">Zuno never sees your password.</p>
+          <p className="mut">
+            Zuno never sees your password. Read the <a href="../terms/">terms of service</a> and the{' '}
+            <a href="../privacy/">privacy policy</a>.
+          </p>
         </div>
       </main>
       <aside className="lid graph band c-lime shown">{up ? <Card /> : <Drawer />}</aside>

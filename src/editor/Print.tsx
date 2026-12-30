@@ -9,7 +9,7 @@ import { plainHeads, roomy } from './heads.ts';
 import { above, bodyOf, dotZoom, floats, Pages, ruler, sheetOf, showPages, type Sheet } from './pages.ts';
 import { edges, Papers } from './Sheets.tsx';
 import { show } from './show.tsx';
-import { Details, Title } from './Top.tsx';
+import { Title } from './Top.tsx';
 
 /**
  * Printing. Browsers cut a page wherever it happens to end, so Zuno does it first: it lays the document out once more, out of sight and
@@ -91,7 +91,6 @@ function Copy({ doc, hue, name }: Props) {
           <Papers heights={heights} heads={heads} />
           <article className="sheet">
             <Title doc={doc} editor={null} onChange={() => {}} />
-            <Details doc={doc} />
             <div className="words">
               <EditorContent editor={editor} />
             </div>

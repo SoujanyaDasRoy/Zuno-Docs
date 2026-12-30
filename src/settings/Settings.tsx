@@ -121,7 +121,7 @@ function Index() {
   const account = useLibrary((l) => l.account);
   const room = useRoom();
   const rows: Record<Exclude<PageId, 'you'>, [hue: string, now: string]> = {
-    account: ['green', account ? account.email : 'Not signed in'],
+    account: ['green', account?.email ?? ''],
     look: ['violet', `${{ light: 'Light', dark: 'Dark', auto: 'Automatic' }[mode]}, ${sizes[size].toLowerCase()} text`],
     workspace: [space.hue, space.name],
     pages: ['pink', `${(space.paper ?? plain).size} for new documents`],

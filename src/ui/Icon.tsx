@@ -17,3 +17,10 @@ export function Icon({
     </svg>
   );
 }
+
+/** Zuno's Z. */
+export const Zed = () => (
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+    <path d="M2.5 2.5h13v3.1L7.4 12.7h8.1v2.8h-13v-3.1l8.1-7.1H2.5z" />
+  </svg>
+);

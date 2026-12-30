@@ -1,16 +1,9 @@
 import { motion } from 'motion/react';
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { Icon, type IconName } from './Icon.tsx';
+import { Icon, Zed, type IconName } from './Icon.tsx';
 import { bouncy } from './motion.ts';
 
 // A hue is the name of a colour in ui.css, which says how it looks in both themes.
-
-/** Zuno's Z. */
-export const Zed = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-    <path d="M2.5 2.5h13v3.1L7.4 12.7h8.1v2.8h-13v-3.1l8.1-7.1H2.5z" />
-  </svg>
-);
 
 /** The workspace's sign, in the colour you gave it. */
 export const Sign = ({ hue, small }: { hue: string; small?: boolean }) => (

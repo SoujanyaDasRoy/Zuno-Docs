@@ -22,9 +22,9 @@ How I found them: I pressed every button on every screen, at computer and phone 
 | [2. Writing and pages](#part-2-writing-and-pages) | 0 | 0 | 0 |
 | [3. Files, old versions and templates](#part-3-files-old-versions-and-templates) | 0 | 0 | 0 |
 | [4. Getting in, and where documents live](#part-4-getting-in-and-where-documents-live) | 0 | 1 | 1 |
-| [5. Together](#part-5-together) | 4 | 1 | 7 |
+| [5. Together](#part-5-together) | 3 | 2 | 7 |
 | [6. Control](#part-6-control) | 0 | 0 | 4 |
-| **Left: 18 of 68** | **4** | **2** | **12** |
+| **Left: 18 of 68** | **3** | **3** | **12** |
 
 ## The dead ones, in a picture
 
@@ -38,11 +38,11 @@ How someone moves through Zuno, and where they get stopped today.
 
 ```mermaid
 flowchart TB
-  site["Home page<br/><b>works</b>"]:::yes --> signin["Sign in, make an account<br/><b>works</b>"]:::yes --> welcome["Welcome<br/><b>works</b>"]:::yes --> where["Where documents live<br/><b>this browser only</b>"]:::no --> home["Recents<br/><b>works</b>"]:::yes
+  site["Home page<br/><b>works</b>"]:::yes --> signin["Sign in, make an account<br/><b>works</b>"]:::yes --> welcome["Welcome and a tour<br/><b>works</b>"]:::yes --> where["Where documents live<br/><b>this browser only</b>"]:::no --> home["Recents<br/><b>works</b>"]:::yes
   home --> you["Your menu, Settings<br/><b>works</b>"]:::yes
   home --> find["Folders, tags, search, bin<br/><b>works</b>"]:::yes
   home --> doc["Document in Canvas<br/><b>works</b>"]:::yes
-  home --> inbox["Inbox<br/><b>dead</b>"]:::no
+  home --> inbox["Inbox<br/><b>only two versions</b>"]:::no
   home --> assets["Assets<br/><b>works</b>"]:::yes
   doc --> old["Version history<br/><b>works</b>"]:::yes
   doc --> pages["Pages<br/><b>works</b>"]:::yes --> print["Print and PDF<br/><b>works</b>"]:::yes
@@ -58,7 +58,7 @@ My suggestion, 2026-12-29. You haven't decided on it yet. The steps follow the r
 | Step | Numbers | Release | What it waits for |
 |---|---|---|---|
 | **1. Online, for you alone** | [Part A](#putting-zuno-online) of putting Zuno online. My part is done | 0.1 | One answer: Cloudflare Pages or Workers? |
-| **2. A good start** | **Built 2026-12-29:** 45, 46, 50, 51, 56, and a page about your account: your devices, sign out everywhere, delete the account | 0.1 | One answer: may people write without an account? Today they can |
+| **2. A good start** | **Built 2026-12-29:** 45, 46, 50, 51, 56, and a page about your account: your devices, sign out everywhere, delete the account | 0.1 | Nothing. Writing needs an account since 2026-12-29 (`DEC-20261229-05`) |
 | **3. Where documents live** | The rest of 48 | 0.1 | The design for storage and sync |
 | **4. Open to everyone** | [Parts B and C](#putting-zuno-online) of putting Zuno online | 0.1 | A place for the server, and a web address of your own |
 | **5. Several accounts** | 49 | 0.2 | Step 3, and a server that keeps several sign-ins at once |
@@ -87,7 +87,7 @@ flowchart LR
 | The free address | `name.pages.dev` | `name.account.workers.dev`, which Cloudflare [calls fine for personal and hobby projects](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) |
 | An address of your own | [Can stay managed elsewhere, if it starts with a word such as `docs.`](https://developers.cloudflare.com/pages/configuration/custom-domains/) | [Has to be managed at Cloudflare](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) |
 
-**A. Online, for you alone.** Signing in can't work yet, and the page says so. Anyone who knows the address can open it, but there is nothing of yours to see: documents stay in each browser.
+**A. Online, for you alone.** Signing in can't work yet, and the page says so. Because the app needs an account now, only the public pages can be used there until part B.
 
 | | Who | What |
 |---|---|---|
@@ -107,7 +107,7 @@ flowchart LR
 **C. Open to everyone,** after steps 2 and 3:
 
 - A web address of your own, chosen for good. Browsers keep documents per address, so whoever wrote at the free address finds an empty Zuno at the new one. "Download everything" saves it all, but Zuno can't open that file again. So only you should write at the free address. [Cloudflare sells addresses at cost](https://developers.cloudflare.com/registrar/); other sites say $10 to $12 a year for a .com, which I couldn't confirm.
-- A privacy page and terms, linked from the home page. Google [requires both links](https://support.google.com/cloud/answer/15549049?hl=en) from every app that is open to everyone, on a web address you own. Discord probably asks for a privacy page too: I found that in search results, but its [terms](https://support-dev.discord.com/hc/en-us/articles/8562894815383-Discord-Developer-Terms-of-Service) didn't open for me.
+- A privacy page and terms, linked from the home page. **Drafts are built** (`/privacy/`, `/terms/`). They still need the name and contact address of whoever runs Zuno, and a check by someone who knows the law. Google [requires both links](https://support.google.com/cloud/answer/15549049?hl=en) from every app that is open to everyone, on a web address you own. Discord probably asks for a privacy page too: I found that in search results, but its [terms](https://support-dev.discord.com/hc/en-us/articles/8562894815383-Discord-Developer-Terms-of-Service) didn't open for me.
 - The picture for shared links is made (`public/share.jpg`). It only shows once Cloudflare knows the web address: add a setting called `SITE` there, such as `https://zuno.example`.
 - A list of the pages for search engines, and `X-Robots-Tag` out of `public/_headers`.
 - Google's own font on its button. It's about 3 KB, and needs your yes to download.
@@ -147,7 +147,7 @@ The parts are in the order I suggest building them.
 | **Look** | Dark (what everyone starts with), light, or the same as your device. Text size. High contrast (§18.4) | 1 |
 | **Workspace** | Its name and colour | 1 |
 | **Keyboard** | See every shortcut, and change it (§18.3) | 1 |
-| **Your data** | How much room Zuno takes in this browser. Download everything. Remove the examples. Delete everything | 1 |
+| **Your data** | How much room Zuno takes in this browser. Download everything. Delete everything | 1 |
 | **About** | Version, licence and source code | 1 |
 | **Pages** | Paper size and margins for new documents. Which tools the toolbar shows (§18.3) | 2 |
 | **Storage** | Where documents live, and which services are connected (§3.4) | 4 |
@@ -178,7 +178,7 @@ Good to know:
 
 | # | What | Today | What it needs to do |
 |---|---|---|---|
-| 14 | **Print** (⋯ menu, Pages toolbar) | **Works.** | Print clean pages. The same window can save a PDF (§10.1). |
+| 14 | **Print** (⋯ menu, Pages toolbar) | **Works.** | Print clean pages. The same window can save a PDF (§10.1). Your name, the date and the tags stay on the screen (2026-12-30). |
 | 15 | **Font** | **Works.** | A short list of free fonts, each shown in its own letters, also for right-to-left writing (§19). |
 | 16 | **Text size** | **Works.** | Change the size of the words you selected. |
 | 17 | **Text colour** | **Works.** | A few colours that stay readable in both themes. |
@@ -238,7 +238,7 @@ Good to know:
 
 | # | What | Today | What it needs to do |
 |---|---|---|---|
-| 36 | **Assets** (sidebar, phone) | **Works.** | One place for every picture and file: search, filter, look closer, see where it's used, and use it again (§11). |
+| 36 | **Assets** (sidebar, phone) | **Works.** | One place for every picture and file: search, filter, look closer, see where it's used, and use it again (§11). Every file has a ⋯ menu there: put it in a document, download, rename, make a document from it, delete. Documents have one too, on their cards and in the sidebar. |
 | 37 | **Version history** (⋯ menu) | **Works.** | Old versions, by day and person. Open one, compare it with today's, and put it back without losing today's (§15). |
 | 38 | **Dropping a file that isn't a picture** | **Works.** | A card in the document that opens the file. Sound and video play right there (§8.5). |
 | 39 | **Open a file** | **Works.** | Word and web pages too. Any other file becomes a card (§10). |
@@ -252,6 +252,10 @@ Good to know:
 
 **Built 2026-12-29:** number 47, and two things that weren't on this list: a public home page, and the account's name, email and picture in the corner at the bottom left. [architecture.md](architecture.md) has their addresses (`DEC-20261229-03`). Tried with made-up people on Zuno's real server code, on computer and phone sizes, light and dark. With the keys in `.env`, all three buttons open the company's own sign-in page. No real account has gone through the new pages yet.
 
+**Rebuilt later on 2026-12-29:** the home page, now with recordings of the real app, a theme switch, visible sign-in and a proper footer; `/privacy/` and `/terms/`; a door in front of the app; an empty start; the tour (`app/Tour.tsx`); and the first part of the Inbox. Light is what people see first. Tried on a finished build with Cloudflare's safety rules, light and dark, on computer and phone sizes, with less movement, without scripts and without internet. The decisions are `DEC-20261229-05` to `-07`.
+
+**Improved on 2026-12-30:** the home page again. The first screen follows the order of Notion's page, in Zuno's own look: a flat bar, the headline in the middle, **Sign up free** and **Sign in** side by side, and the recording of the whole app on a sheet of lime graph paper, with the walking sheet on its edge. The bar marks the part of the page you are in, and has a menu in narrow windows. Signing in always shows, also when the browser remembers an account, because that sign-in may have run out; then the big button opens Zuno. The words were rewritten too: each heading says what someone gets out of it, Canvas and Pages are explained, and the page says that documents don't follow people to other devices yet. **Change that sentence once syncing works.** Later that day the page became React components, looking the same (`DEC-20261230-01`). Then the first screen got **Get Zuno free** and a quiet **See how it works**, which goes to the features. The button in the bar, **Get Zuno**, is quiet too until the big one is out of sight. Someone who is signed in already goes from the sign-in pages straight into Zuno, and a browser that remembers an account shows **Opening Zuno…** instead of the form until the server answers; the menu became Product, Privacy, Open source and FAQ; the lime ending made way for five honest questions and answers; and the footer has Product, Project, Account, Legal and who makes Zuno. **The answers about other devices, sharing and backups (`answers` in `Landing.tsx`) must change when Zuno can do more.** The features are five folders in a filing cabinet that slide over each other while you scroll; their tabs jump between them, and a switch shows one document as Canvas or Pages. Then what stays in the browser beside what Zuno's server knows, and three paper tags for the code, contributing and sponsoring. All pictures are new and show different documents. Tried the same way as before, except without internet.
+
 **Also built 2026-12-29:** 45, 46, 50, 51, the warning of 48, and an account page in Settings. Zuno opens without internet once it has been open with it: `public/offline.js` keeps Zuno's own files in the browser. That only works on `https` and on this computer's own `localhost`, and not while developing. Tried on a finished build with the server switched off, with a newer version arriving while Zuno was open, with a full browser, and with cleared data. The account page was tried with a pretend server only.
 
 **Without the backend:** 49 works for real on this device. Signing in needs Zuno's server, and says so when it can't be reached. Cloud storage is a complete screen that [waits for the backend](#until-the-backend-exists). **Hosting decided 2026-12-29** ([the plan](#putting-zuno-online))**:** the static frontend ships on **Cloudflare Pages** (`$0`, unlimited bandwidth, no credit card); sign-in/API backend evaluation targets **Leapcell + Neon Postgres** vs. **Cloudflare Workers + Hyperdrive + Neon** (`$0`, no credit card).
@@ -261,7 +265,7 @@ Good to know:
 | # | What | Today | What it needs to do |
 |---|---|---|---|
 | 45 | **The "Saved" sign** | **Works.** | Open a small panel: where this document is kept, when it was saved, and what still waits to sync (§14.1). |
-| 46 | **Welcome** | **Works.** | Say what Zuno is, ask your name and your workspace's name, and start empty or with examples. |
+| 46 | **Welcome** | **Works.** | Ask your name and your workspace's name, start empty, and show the way around in a tour of five stops. "Take the tour" in your menu shows it again. |
 | 47 | **Sign in and sign out** | **Works.** | Continue with an account you already have (§3.2). |
 | 48 | **Where documents live** | **Stuck.** Settings, Your data warns that clearing the browser's data deletes everything, and can ask the browser to keep it. There is no other place to choose yet. | Choose browser storage (with that warning in plain words), local/NAS folder, **S3-compatible** bucket (Cloudflare R2, AWS S3, GCS, MinIO, Backblaze B2), **Dropbox**, or your own server (`0.2` Docker / `0.8` Nextcloud/WebDAV) (§3.4). |
 | 49 | **Several accounts** | **Missing.** | Add one, switch, sign out. Each has its own workspace (§3.1). |
@@ -281,7 +285,7 @@ Good to know:
 | 52 | **Invite someone** (Share) | **Dead.** Switched off. | Type an email address and choose what they may do. Change it later, or remove them (§13). |
 | 53 | **Anyone with the link** (Share) | **Dead.** Switched off. | Make a link, copy it, switch it off again. |
 | 54 | **Guests can comment** (Share) | **Dead.** Switched off. | Let people without an account comment. They can never edit (§3.3). |
-| 55 | **Inbox** (sidebar, phone) | **Dead.** Says it isn't built yet. | Replies, mentions, invitations and access changes in one list (§13.7). |
+| 55 | **Inbox** (sidebar, phone) | **Stuck.** Lists documents that wait for a choice between two versions. The rest needs sharing. | Replies, mentions, invitations and access changes in one list (§13.7). |
 | 56 | **Two versions that don't fit together** | **Works.** | Show them side by side: keep one, keep both, or pick piece by piece (§14.2). |
 | 57 | **Recents** | **Stuck.** Shows what was opened, edited, commented on or put back, but not yet what was shared. | Also what was commented, shared or put back (§4.3). |
 | 58 | **What a guest sees** | **Missing.** | The document without the writing tools. |

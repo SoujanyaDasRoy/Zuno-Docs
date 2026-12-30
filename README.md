@@ -117,9 +117,9 @@ npm run dev   # http://localhost:5280 (the app itself is at /app/)
 ```
 
 <details>
-<summary><b>Optional auth backend (<code>server/</code>) &amp; scripts</b></summary>
+<summary><b>Auth backend (<code>server/</code>), needed to sign in and open the app, &amp; scripts</b></summary>
 
-Copy `.env.example` to `.env`, then start PostgreSQL + the Hono server (`http://localhost:5281`):
+Copy `.env.example` to `.env`, fill in the keys of at least one sign-in company, then start PostgreSQL + the Hono server (`http://localhost:5281`):
 
 ```bash
 docker compose up -d && npm run db:migrate && npm run dev:server

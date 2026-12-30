@@ -805,6 +805,8 @@ export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, on
           {!paged && cover}
           <div className="desk" style={sheets ? ({ zoom, '--zoom': zoom, ...edges(sheet) } as CSSProperties) : undefined}>
             {paged && !phone && <Ruler paper={paper} sheet={sheet} onTry={setTrial} onDone={setPaper} />}
+            {/* Beside the paper and not on it: a page shows only what gets printed. */}
+            {paged && <Details doc={doc} />}
             <motion.div
               ref={column}
               className="col"
@@ -833,7 +835,7 @@ export default function Editor({ doc, phone, toggle, Facts, Preview, onShare, on
                   </motion.span>
                 )}
                 <Title doc={doc} editor={editor} still={whole} onChange={(title) => edit(target.current, { title })} />
-                <Details doc={doc} />
+                {!paged && <Details doc={doc} />}
                 <style>{`${lit || 'x'}{--lit:var(--mark);--line:var(--mark-line)}${now ? `[data-comment="${now}"]{--lit:var(--mark-on);color:var(--foreground)}` : ''}`}</style>
                 {editor && (
                   <div

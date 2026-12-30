@@ -90,6 +90,8 @@ The current account model is:
 
 **Decided 2026-12-23:** one account per workspace stays. A user can be signed in to several accounts at once and switch between them whenever needed.
 
+**Decided 2026-12-29 (`DEC-20261229-05`):** writing in Zuno needs an account. Guests who open a shared document don't (see 3.3). Everyone starts with an empty workspace and a short tour. [architecture.md](../engineering/architecture.md) has the details.
+
 The distinction between account identity, workspace organization and external storage connections must remain clear in the product architecture.
 
 ### 3.2 Authentication
@@ -1095,7 +1097,7 @@ The editor should prioritize content rather than decorative UI.
 - **Dark theme:** truly black, with a charcoal sidebar. Lime marks the main button and the selected item. Other colours appear as thin lines and small tabs rather than large areas.
 - **Document pages in the dark theme:** dark too. Canvas is black; Paginated pages are charcoal, so their edges show against the black behind them. This covers the screen only. Printed pages are always white, whatever the theme (decided 2026-12-26).
 - Neither theme uses large areas of dark green.
-- **Dark is what people see first** (decided 2026-12-29), on the home page and the sign-in pages too, whatever their computer prefers. Light and Automatic are in the menu at the bottom left and in Settings, and Zuno remembers the choice.
+- **Light is what people see first** (decided 2026-12-29, `DEC-20261229-07`), whatever their computer prefers. The home page has a light and dark switch. In the app, Dark and Automatic are in the menu at the bottom left and in Settings. Zuno remembers the choice everywhere.
 - Folders and tags are colour-coded but always show their name. Colour is never the only clue.
 
 The following design details remain open:
@@ -1286,7 +1288,8 @@ The following questions must be answered before the PRD is considered fully fina
 
 - **Decided 2026-12-25:** in the dark theme, document pages are dark too: black in Canvas, charcoal in Paginated (see section 20).
 - **Decided 2026-12-26:** printed pages are always white, whatever the theme.
-- **Decided 2026-12-29:** Zuno is dark until someone chooses Light or Automatic (see section 20).
+- ~~**Decided 2026-12-29:** Zuno is dark until someone chooses Light or Automatic.~~ Superseded the same day by `DEC-20261229-07`.
+- **Decided 2026-12-29 (`DEC-20261229-07`, `2026-12-29T18:39:48+05:30`, approved):** Zuno is light until someone chooses Dark or Automatic (see section 20). You asked for it after seeing the home page: "by default the theme should be light mode". The alternative was to follow each computer's own setting. Anyone who had already chosen a theme keeps it.
 - **Decided 2026-12-26:** fonts, sizes, colours and line spacing belong to the words, so they look the same in Canvas and in Pages. Paper size, margins, headers, footers and page numbers show only in Pages.
 - **Decided 2026-12-26:** switching modes changes nothing in the document. A page break or a table of contents stays where it is; Canvas shows it as a line or a list without page numbers.
 

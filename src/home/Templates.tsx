@@ -101,7 +101,7 @@ type CardProps = {
   more?: ReactNode;
 };
 const Card = ({ hue, tab, doc, name, small, onPick, more }: CardProps) => (
-  <article className={`doc c-${hue} ${more ? 'has-x' : ''}`}>
+  <article className={`doc c-${hue}`}>
     <span className="mat graph" />
     <button type="button" onClick={onPick}>
       <span className="doc-p" aria-hidden="true">

@@ -306,7 +306,7 @@ export function sample(now = Date.now()): { folders: Folder[]; tags: Tag[]; docs
   return { folders: folders.map((f, made) => ({ ...f, made })), tags: tags.map((t, made) => ({ ...t, made })), docs };
 }
 
-/** How the proposal in Plans grew, the oldest version first. The version history shows it. */
+/** How the proposal in Plans grew, the oldest version first. Only the tests use it now. */
 export function sampleVersions(now = Date.now()): Version[] {
   const [, , , quoted, , nights, , before, , costs] = night.content!;
   const start = (till: string, often: string) =>
